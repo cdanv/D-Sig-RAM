@@ -1,0 +1,1439 @@
+# D-Sig — diário de engenharia
+
+Este arquivo é para **quem vai mexer no código**: a arquitetura, o layout de
+bits, as medições feitas no aparelho, e cada decisão com o motivo e o que ela
+substituiu. É longo de propósito — e é o lugar onde o *porquê* mora.
+
+Quem só quer usar o D-Sig deve ler o [`README.md`](README.md).
+
+### O repositório
+
+```
+index.html          o app. Contém o D-Sig embutido como template
+D-Sig.gpc           o script avulso, sem comentários, pronto para o Zen Studio
+manifest.json       \
+sw.js                >  o que o GitHub Pages precisa servir, junto do index.html
+icone-*.png         /
+README.md           a porta de entrada
+LEIAME.md           este arquivo
+ferramentas/        nada disto vai ao ar; é a bancada
+  sim/              o simulador (8 arquivos)
+  oled/             a arte do OLED
+```
+
+### A bancada
+
+| arquivo | o que faz |
+|---|---|
+| `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado. É o único arquivo que se edita à mão** |
+| `ferramentas/embutir.py` | **a única ferramenta de publicação.** Limpa, publica, embute, propaga a versão e recusa entregar algo errado |
+| `ferramentas/limpar.py` | o removedor de comentários e a lista das 11 âncoras que o app usa |
+| `ferramentas/testa_sim.py` | o portão de comportamento: 27 verificações que **executam** o script |
+| `ferramentas/gera_molde.py` | **gera o molde sintético do portão** e declara os 34 itens de cobertura que ele tem de sustentar |
+| `ferramentas/testa_tabelas.py` | confere tabela por tabela entre o app e o script, por valor |
+| `ferramentas/testa_a11y.js` | nome acessível e alvo de toque, no Chromium de verdade |
+| `ferramentas/testa_dom.js` | o nome dos domínios, pelas duas vias do app |
+| `ferramentas/verificar_gpc.py` | o verificador estrutural: `else` órfão, bloco mal aninhado e chamada para função que não existe — o que a contagem de chaves não pega e só o Zen Studio acusava. Roda no portão, sobre o avulso e o gerado |
+| `ferramentas/decodifica.py` | lê um backup `.znbk` do Zen Studio e mostra os MODs de cada slot. `--confere script.gpc` diz qual slot guarda exatamente o `Config_Inicial` daquele script |
+| `ferramentas/testa_copia.js` | copiar e colar um MOD: a cópia é independente, o ZETA acompanha o MOD e não o número, e a lista não ganha buraco |
+| `ferramentas/testa_importa.js` | o lado app da verificação do importador: gera MODs pelo `spvars()` e importa o `.znbk` que o portão monta |
+| `ferramentas/tira_foto.js` | renderiza o app e fotografa uma seção, para revisão visual |
+| `ferramentas/publicado.json` | o SHA-256 da última publicação. É com ele que o `embutir.py` recusa republicar conteúdo novo sob a mesma versão |
+| `ferramentas/oled/padrao.py` | **a fonte única da arte do OLED.** Dele saem os PNGs de revisão, o `timbre.png` e o código das telas |
+| `ferramentas/oled/png2gpc.py` | PNG de 1 bit → `const image` do GPC, no formato que o compilador exige |
+| `ferramentas/sim/` | **o simulador.** Oito arquivos: `gpc2c.py` (transpilador GPC→C), `gpcrt.h` (runtime das primitivas) e os seis cenários em C — `harness`, `fuzz`, `tri`, `zeta`, `mig`, `beta` |
+| `ferramentas/empacotar.py` | monta o repositório no layout público **e roda o `embutir.py` de dentro da cópia**, reprovando se ele não publicar o mesmo SHA-256. Roda tanto da bancada de desenvolvimento quanto de um clone: `python3 ferramentas/empacotar.py [destino]`. Recusa destino cujo apagamento levaria o projeto junto (`.`, `..`, `ferramentas`) |
+
+A cadeia da arte é reproduzível a partir do repositório: `python3 oled/padrao.py`
+grava o `timbre.png`, e o `oled/png2gpc.py` devolve deste os mesmos 319 bytes
+que estão no `const image DS_TIMBRE` do publicado.
+
+O portão precisa de `python3`, `gcc` e `npm i -g jsdom playwright`. Faltando o
+playwright, a verificação de acessibilidade **reprova em voz alta** em vez de
+pular em silêncio — teste que pula sem avisar é lido como teste que passou, e foi
+exatamente assim que o simulador ficou três versões dormindo sem ninguém notar.
+
+> **D-Sig é o nome final do projeto.** A 1.0 é a v7o reestruturada e
+> auditada — mesmo comportamento, verificado saída por saída no
+> simulador. Nenhuma referência ao nome anterior ficou no script nem no
+> app. Vindo de uma versão anterior, leia *Atualizando de uma versão
+> anterior* antes de publicar.
+
+---
+
+## Fonte de verdade
+
+Três arquivos, e a ordem entre eles é fixa:
+
+```
+D-Sig.fonte.gpc  ->  D-Sig.gpc  ->  template dentro do index.html
+  (comentado)        (limpo)        (limpo, byte a byte igual ao .gpc)
+```
+
+**Só se edita o `D-Sig.fonte.gpc`.** Os outros dois são gerados, e quem
+os gera é o `embutir.py` — uma chamada, `python3 embutir.py`. Ele falha
+em vez de entregar algo errado se:
+
+- as linhas de código do limpo não forem iguais, uma a uma, às do
+  comentado;
+- sobrar qualquer comentário no que vai ser publicado;
+- faltar uma das 11 âncoras de texto que o app usa para injetar a
+  configuração;
+- o `.gpc` e o template embutido não tiverem o mesmo SHA-256.
+
+Editar o `D-Sig.gpc` direto é trabalho perdido: a próxima chamada do
+`embutir.py` o sobrescreve.
+
+### Por que comentado e limpo
+
+Comentário em GPC **não custa byte nenhum no Zen** — o compilador os
+descarta, e o binário tem o mesmo tamanho com ou sem eles. O que eles
+custam é **peso de download do app**, porque o template viaja dentro do
+`index.html`: com comentários são 361 KB, sem eles 182 KB. Daí a divisão
+clássica entre fonte e publicado.
+
+Os scripts que o app **gera** também saem limpos, pela mesma regra
+(`limparGpc`, gêmea do `limpar.py`). Faz sentido: depois de gravado no
+Cronus o script não pode mais ser extraído nem aberto no ZenStudio,
+então comentário ali não serve a ninguém.
+
+Qualquer outro arquivo com o app dentro — `sig_router_app.html` ou
+nomes parecidos — é cópia antiga e deve ser apagado. Foi ter duas
+cópias circulando que gerou um script com `FA_Cfg_01`, variável que
+não existe desde a v5.
+
+---
+
+## Usar o app
+
+Abra `https://cdanv.github.io/D-Sig/` no navegador.
+
+No Chrome do Android, menu **⋮ → Instalar app**. No computador, o
+botão **Instalar** aparece na barra de endereço. No iPhone,
+**Compartilhar → Adicionar à Tela de Início**.
+
+Instalado, abre em janela própria e funciona offline.
+
+### Os dados
+
+Ficam no navegador que abriu o app, **por aparelho**. Celular e
+computador têm catálogos separados.
+
+**Exportar é o seu único backup completo**: o Cronus não devolve o script
+depois de gravado. Use **Exportar / importar** de vez em quando, e
+para levar o catálogo de um aparelho para outro.
+
+**O que você ajustou no aparelho volta pelo backup do Zen Studio.** Na mesma
+tela, **Importar backup do Cronus (.znbk)** cria um jogo novo para cada slot
+com MODs do D-Sig, lidos da EEPROM daquele slot, na ordem em que o OLED os
+mostra. Não vêm junto, porque não estão na EEPROM: nome dos domínios, cores,
+anotações, ZETA, GAMA BLOK e FINALIZA. Um slot cujo script ainda não rodou no
+aparelho tem as 64 SPVARs zeradas e é pulado, com o motivo.
+
+---
+
+## Atualizando de uma versão anterior
+
+O repositório passou de `sigrouter` para `D-Sig`, então o endereço mudou:
+o app agora vive em `https://cdanv.github.io/D-Sig/`. Duas consequências,
+e as duas pedem a mesma coisa — **exportar antes**:
+
+- O app instalado aponta para o endereço antigo. O GitHub redireciona o
+  endereço de um repositório renomeado, mas o service worker antigo
+  continua servindo a versão que ele guardou, do cache, mesmo online.
+  Instalar de novo a partir do endereço novo é o caminho limpo.
+- A biblioteca é guardada no navegador sob uma chave, e a chave mudou de
+  nome junto com o projeto. Não há leitura da chave antiga — foi uma
+  escolha, para que nenhuma referência ao nome anterior ficasse no
+  código.
+
+**A ordem, em cada aparelho:**
+
+1. Abra o app **antigo**, ainda instalado: **Exportar / importar →
+   Exportar**. Guarde o arquivo (WhatsApp para si mesmo serve).
+2. Desinstale o app antigo.
+3. Abra `https://cdanv.github.io/D-Sig/` e instale. A biblioteca aparece
+   **vazia** — é esperado.
+4. **Exportar / importar → Importar** o arquivo do passo 1.
+
+Rede de segurança: o navegador guarda os dados por **domínio**, não por
+pasta, e o domínio não mudou. Se o arquivo do passo 1 se perder, os dados
+antigos ainda estão ali sob a chave `sigrouter` — recuperáveis pelo
+console do navegador com
+`localStorage.setItem('dsig', localStorage.getItem('sigrouter'))`.
+
+**A EEPROM do Zen é preservada.** O layout de bits não mudou (segue em
+**5**), então os MODs já gravados continuam valendo, e o selo da
+configuração também não muda de lugar. Nada a regravar.
+
+**O cache do app se limpa sozinho** dentro do endereço novo: o
+`activate` do service worker apaga todo cache cujo nome seja diferente
+do atual, na primeira abertura.
+
+---
+
+## Gravar no Cronus
+
+1. Configure o jogo no app.
+2. **Gerar código → Baixar o D-Sig completo (.gpc)**.
+3. Abra no ZenStudio, compile e grave num slot.
+
+O script traz um selo. Ao ligar, se o selo do código diferir do
+gravado, a configuração é aplicada e o selo registrado. Nos boots
+seguintes nada é sobrescrito — então o que você editar pelo OLED e
+salvar continua valendo. Gerar configuração nova muda o selo, e ela
+volta a ser aplicada.
+
+O Cronus tem 8 slots, mas o limite é de **memória**: 256 KB de
+bytecode, e cada D-Sig compila entre 52.032 e 53.216 bytes conforme
+os MODs. Cabem **4** com folga (os quatro gravados em 10/11 somam
+209.584 bytes). Um 5º só cabe se os cinco somarem até 262.144 bytes —
+com os jogos de hoje, o Cities Skylines caberia e o Mad Max não. A
+biblioteca do app é ilimitada.
+
+---
+
+## Como a memória é usada
+
+Cada MOD ocupa **3 SPVARs** de 32 bits — 96 bits, todos em uso. Com 20
+MODs isso são 60 das 64 SPVARs. As quatro restantes:
+
+| SPVAR | conteúdo |
+|---|---|
+| 61 | permutação, slots 1-7 (base-21) |
+| 62 | permutação, slots 8-14 (base-21) |
+| 63 | permutação, slots 15-20 + nibble de guarda (bits 27-30) |
+| 64 | migração (bit 0) + selo da configuração (bits 1-31) |
+
+**Nenhuma está livre.** O teto era 21 MODs até a 1.0i; caiu para 20 na
+1.0.10 porque as SPVARs 61-63 passaram a guardar a **permutação** — qual
+posição original da tabela do app cada slot ocupa hoje. Sem ela o ZETA
+sai errado depois de deletar ou reordenar MODs no aparelho. O preço foi
+um MOD, e a conta fechou exatamente: 60 + 3 + 1 = 64.
+
+### O `init` só lê e agenda
+
+Nem grava, nem desenha. As duas saídas foram pagas com problema real:
+
+| saiu do `init` | quando | quem faz agora |
+|---|---|---|
+| **gravar** na EEPROM | 1.0 | `Boot_Persistir`, primeira chamada do `main` |
+| **desenhar** no OLED | 1.0c | `Tela_Manter`, na primeira volta do `main` |
+
+Tirar o desenho foi de graça: o `Tela_Manter` compara `CurrentMode` com `LastMode`, e
+os dois nascem **diferentes de propósito** — `0` e `-1`. A primeira volta do `main` pinta
+a tela, ~10 ms depois do boot.
+
+> **Igualar os dois apaga a tela inicial do aparelho e mais nada quebra** — regressão
+> silenciosa, a única que este projeto não tolera. O `embutir.py` recusa publicar se
+> `CurrentMode` e `LastMode` nascerem iguais, se o redesenho sair do `Tela_Manter`, ou se
+> qualquer `set_pvar`, `print`, `line_oled`, `rect_oled` ou `image_oled` voltar ao `init`.
+> O `cls_oled` é a única exceção: limpar não é desenhar, e é ele que apaga o display do
+> firmware.
+
+**Efeito colateral, e é ganho:** ligado só ao PC, onde o `main` não roda, o OLED fica
+apagado. Antes mostrava a tela de identidade, desenhada pelo `init` — aparência que
+sugeria "o script está rodando" quando só o `init` havia rodado. Agora **tela acesa
+significa `main` rodando**, e isso é informação verdadeira.
+
+### Gravação: nunca no `init`
+
+A EEPROM do Cronus é frágil — a documentação a descreve como *rated for
+1000's of* ciclos de leitura/gravação — e gravar nela é lento. Duas
+regras, as duas nascidas de uma pane real:
+
+1. **O `init` não grava.** Ele só lê e **agenda**. Quem grava é o
+   `Boot_Persistir`, na primeira linha do `main`: uma instância (3
+   SPVARs) por volta, e o selo mais a permutação no fim. As 20 levam ~200 ms.
+2. **Só se grava o que mudou.** Todo `set_pvar` passa pelo `Grava_Spv`,
+   que lê antes e desiste se o valor já está lá. Leitura não desgasta.
+
+**O que isso NÃO resolve:** a pane com a mensagem **"Zen Bootloader
+E3002"**. Esse código significa, na documentação do Cronus, que *o
+firmware está corrompido ou ausente* — causado por gravação de firmware
+interrompida, **perda de energia durante gravação**, ou arquivo corrompido.
+Um script GPC não alcança a imagem do firmware; quando o bootloader
+falha, o script nem chega a rodar. Se isso acontecer: botão de reset
+embaixo do aparelho segurado ao conectar na porta CONSOLE/PC, depois
+`firmware.modcentral.ca` no Chrome ou Edge. Falhando a gravação, a causa
+usual é **alimentação USB insuficiente** — conecte também a porta PROG,
+do lado direito.
+
+O que a gravação diferida resolveu: depois de uma **limpeza de slots** a
+EEPROM fica zerada, e nesse boot os dois caminhos de gravação do `init`
+entravam juntos — 64 gravações seguidas no script avulso, 128 no script
+do app, sem devolver o controle ao firmware. O Cronus travava piscando
+vermelho e só voltava com hardreset. Do segundo boot em diante não havia
+gravação nenhuma, e era por isso que o hardreset parecia "resolver".
+
+| cenário | antes | depois |
+|---|---|---|
+| EEPROM zerada, avulso ou InLoco | 64 | **1** |
+| EEPROM zerada, app com 20 MODs | 128 | 63, em 20 voltas |
+| migração de layout antigo | 64 | **4** |
+| regerar script com 1 MOD alterado | 64 | **2** |
+| boot normal | 0 | 0 |
+| **pico numa só passagem** | **128** | **3** |
+
+Precisando espaçar ainda mais, o passo a dividir é o `Boot_Persistir`:
+um SPVAR por volta em vez de três levaria 63 voltas (~630 ms) e exigiria
+um dispatch por SPVAR.
+
+O `Salvar_Tudo`, que gravava as 20 de uma vez, deixou de existir — era
+ele que o `init` chamava nos dois pontos que causavam a pane.
+
+## O que não é gravado na EEPROM
+
+Quatro coisas vivem em RAM: as relações **ZETA**, o botão do **GAMA
+BLOK**, o **modo FINALIZA** dos gatilhos e, desde a 1.0.23, a opção de um
+gatilho **enxergar o DELTA** de outro MOD.
+
+Se o script vier do app, eles são reaplicados a cada boot — a
+configuração do app funciona como o padrão deles. Configurando só
+pelo OLED, se perdem ao desligar.
+
+O app marca esses MODs com a etiqueta **RAM**.
+
+---
+
+## Como o script é organizado
+
+O `D-Sig.gpc` tem **19 seções numeradas na ordem física do arquivo**, e
+o índice está no cabeçalho dele. Três regras valem para tudo:
+
+- **`main` é um índice.** Nove chamadas, nenhuma lógica, e a ordem
+  delas é funcional — a última, `Saidas_Manter`, existe para que o que
+  ela escreve não possa ser sobrescrito por ninguém na mesma volta.
+- **Não há combo nenhum.** Toda saída com duração é um contador em ms
+  que perde `get_rtime()` (seção 18). Combo tem relógio próprio, uma
+  instância só, e `combo_run` num combo em curso não reinicia nada —
+  o que vira bug no dia em que o comando é repetido rápido.
+- **Todo tempo é um `define` na seção 2**, com o nome do que mede.
+
+Mexendo no script: seção nova entra no índice do cabeçalho, e o número
+segue a ordem física.
+
+---
+
+## A arte do OLED
+
+Três telas desenhadas, e o nome delas no script diz onde vivem:
+
+| função | quando aparece | o que mostra |
+|---|---|---|
+| `Tela_Identidade` | nenhum domínio ativo | o timbre "D-Sig" + régua + nome do jogo em duas linhas |
+| `Tela_Dominio(n)` | domínio 1 a 4 | quatro blocos, o ativo em **vídeo invertido**, e a derivação ativa no rodapé |
+| `Tela_Status` | menu do OPTIONS | as réguas do título e da versão + o motivo do **sinal cortado** |
+
+O motivo do sinal aparece **só onde carrega informação** — no domínio diz qual saída
+está ativa, no status diz que o sinal está interrompido. Na tela de identidade seria
+papel de parede, e papel de parede em 128×64 é desperdício de um espaço que não existe.
+
+### Primitiva, não bitmap
+
+Há **uma única imagem** no script, o timbre (`DS_TIMBRE`, 88×29, 319 bytes), e ela se
+justifica sozinha: o `print` só tem fonte 0 (10px) e fonte 1 (17px), e aquele "D-Sig"
+tem 30px de altura. Todo o resto é `line_oled` e `rect_oled`.
+
+Os dois custos, **medidos no compilador** e não estimados:
+
+| | custo |
+|---|---|
+| `const image` | 1 byte de binário por byte de dado |
+| chamada de primitiva | ~12,3 bytes |
+
+Daí a regra: **imagem compensa quando substitui mais de `bytes_da_imagem / 12` primitivas.**
+As sete telas em bitmap davam 5.849 bytes; em primitiva dão ~742. O ganho maior está nos
+domínios — quatro telas que diferem em dois detalhes viram **uma função parametrizada**
+pelo `Igual(n, k)`, 252 bytes contra 3.488. Bitmap não sabe parametrizar.
+
+### O formato do `const image`
+
+Quem o fixou foi o compilador, não a documentação, que não menciona `image_oled` nem o
+tipo `image`. A mensagem **GPC5116** diz que o número de valores é
+`2 + ceil(larg * alt / 8)` — ou seja **fluxo contínuo de bits**, MSB primeiro, sem
+enchimento no fim da linha.
+
+Toda largura de imagem é **múltipla de 8**, de propósito: aí o empacotamento por linha e
+o contínuo produzem os mesmos bytes, e a ordem dos bits no cruzamento de linha deixa de
+ser uma pergunta. Custa no máximo 7 colunas de preto e compra a garantia.
+
+### A faixa de texto é proibida, e a conferência é do `embutir.py`
+
+`print(x, y, tam, 1, ...)` pinta fundo preto próprio: **apaga o que estiver embaixo**.
+Desenhar ali não é só desperdício, é invisível — ninguém descobre o erro olhando a tela.
+
+O `embutir.py` extrai as faixas **do próprio publicado**, lendo as chamadas de `print`
+das funções de tela, e recusa publicar se qualquer `line_oled`, `rect_oled` ou
+`image_oled` cair dentro de uma. Para as strings que o app substitui (nome do jogo,
+nomes de domínio) a faixa vai até a margem, porque o conteúdo é desconhecido na hora de
+publicar; para as fixas no script, é o tamanho real do texto.
+
+> Esta checagem nasceu de uma falha: existia uma conferência com a mesma finalidade, e
+> ela **aprovou 343 pixels** de desenho que o `print` ia apagar. As faixas que a
+> alimentavam estavam num dicionário digitado à mão — duas faixas, onde o script
+> imprimia quatro linhas. Conferência vale o que vale o dado que a alimenta.
+
+### O nome do jogo tem duas linhas
+
+Eram quatro até a 1.0b, e as duas últimas estavam **mortas por construção**: o app corta
+o nome em 20 caracteres (`slice(0,10)` e `slice(10,20)`) e sempre gravava `""` nelas.
+Reservavam `y 35..59` da tela inicial para não mostrar nada — e é nesse espaço que o nome
+mora agora, com o timbre em cima. Foram **duas âncoras a menos** na lista do `limpar.py`.
+
+---
+
+## O relógio do firmware — medido, e RESOLVIDO
+
+**Os tempos estão corretos.** Com o `VM SPEED` em 10 ms, uma duração configurada em
+150 ms sai em **149,8 ms** e uma pausa de 50 ms sai em **50,1 ms**.
+
+### O que parecia errado
+
+Em 27/09 as medidas davam **1,63× mais longo que o configurado**, de forma consistente:
+16 medidas, fator médio 1,630, desvio padrão 0,030. A conclusão registrada aqui era que
+o `get_rtime()` mentia, reportando os 10 ms nominais enquanto a volta durava 16,3 ms.
+
+**Estava errada** — ou melhor, estava certa sobre aquela sessão e errada sobre o script.
+
+### Como se descobriu
+
+Repetindo a medição em 01/10 com o `VM SPEED` em 10 ms e em 40 ms, e medindo a **largura
+da rampa** do traço, que é um intervalo de amostragem (o PLOT liga dois pontos com reta,
+e o botão é binário — a subida de 0 a 100 ocupa exatamente uma amostra):
+
+| | rampa | amostras/s | ms por volta | pulso (150 ms) | pausa (50 ms) |
+|---|---|---|---|---|---|
+| captura de 27/09 | 22 px | 67 | **14,9** | 242,9 ms | 81,7 ms |
+| 01/10, VM SPEED 10 ms | 12,2 px | 102 | **9,8** | **149,8 ms** | **50,1 ms** |
+| 01/10, VM SPEED 40 ms | 43,6 px | 28,6 | **34,9** | 159,9 ms | 79,4 ms |
+
+Na captura antiga o pulso mede **15,06 voltas** e a pausa **5,06** — exatamente as 15 e 5
+voltas que 150 e 50 ms pedem a 10 ms. **O script sempre contou certo.** O que variou foi
+a duração da volta: 16,1 ms naquela sessão, 10,0 ms depois.
+
+Com 40 ms o pulso sai em 160 ms e a pausa em 80 — que são **4 e 2 voltas de 40 ms**. É
+quantização, não erro: 150 ms só é alcançado na 4ª volta. E a razão dos períodos,
+240 ÷ 200 = 1,20, bate com a previsão da quantização, 1,20.
+
+### O que isso impediu
+
+A alternativa em cima da mesa era **compensar as tabelas `TLAT` e `TPASSO`** dividindo-as
+por 1,63. Com a VM a 10 ms isso produziria tempos 63% **curtos**. A medição serviu para
+impedir uma mudança, não para autorizar uma.
+
+### O que fica em aberto
+
+**Por que a VM rodou a 16,1 ms naquela sessão.** Não se sabe, e não é reproduzível. O
+script não mede a própria velocidade — foi a razão declarada para remover o painel de
+diagnóstico da 1.0d, e continua valendo: medindo-se por dentro, ele não detecta um
+`get_rtime()` mentiroso.
+
+**O sintoma, e como conferir:** se um dia os tempos saírem longos, a primeira coisa a
+olhar é a **largura da rampa no PLOT**, não o script. Rampa larga = volta longa.
+
+### Um erro de método que vale registrar
+
+O primeiro teste proposto era ler o **FPS do PLOT** com o `VM SPEED` em 40 ms, esperando
+que caísse de 62 para 25. Caiu — e **não provou nada**: 62 também é, aproximadamente, a
+taxa de atualização da tela do navegador, então as duas hipóteses previam 25. O que
+separou foi a rampa, que mostrou 102 amostras/s a 10 ms — número que a hipótese "o PLOT
+trava em 62" não produz.
+
+*Teste que confirma as duas hipóteses não é teste.*
+
+---
+
+## PASSIVO engole os botões do GAMA
+
+O `Suprime_Gatilhos()` zera **todos** os botões de GAMA de um MOD passivo — BLOK, 2CLK,
+TOGGLE, HOLD e AFTER —, inclusive os marcados como **FINALIZA**, que só desligam. É a
+supressão da ENTRADA, e ela vale para o botão, não para o MOD: o MOD responde
+normalmente; o que não chega ao jogo é o botão.
+
+A saída do DELTA sobrevive: o `Aplicar_Acc()` roda **por último** no `Run_Pipeline()`,
+depois de toda supressão. Então um MOD pode escrever num botão que outro MOD passivo
+suprime, e a escrita vale.
+
+> Isto foi relatado como bug — *"no Mad Max o TRIANGLE não funciona"*. O `MOD_07`
+> estava em PASSIVO com o TRIANGLE no AFTER. O comportamento estava certo; faltava a
+> tela dizer. Desde a 1.0f o app mostra a observação, com o nome dos botões e dos
+> domínios afetados.
+
+---
+
+## O ZETA e a permutação
+
+Até a 1.0i, deletar ou reordenar um MOD **no aparelho** acertava as relações ZETA em RAM
+e as perdia no desligamento seguinte. Medido no simulador: deletar o MOD_05 do Mad Max
+deixava **12 de 14 slots com ZETA errado** depois de religar, cada slot herdando a fiação
+do seu antecessor.
+
+### A causa
+
+O `Config_Zeta()` é gerado pelo app com a numeração **fixa** dos MODs e roda a **cada
+boot**:
+
+```gpc
+DS_F1_EXCL_07=8; DS_F1_ASSOC_07=0; DS_F1_BLOQ_07=0;
+```
+
+Enquanto só o app edita a lista, isso funciona. No instante em que o aparelho também pode
+deletar ou reordenar, reaplicar por posição está **errado por construção** — não é um
+descuido, é uma premissa que deixou de valer. O boot carimbava a fiação antiga sobre a
+lista já deslocada.
+
+As máscaras ZETA não cabem na EEPROM: são 3 × 20 bits por MOD, e as três palavras de cada
+MOD já estão com os 96 bits ocupados. Por isso elas sempre foram reaplicadas a cada boot.
+
+### O conserto
+
+Três palavras guardam **qual posição original cada slot ocupa hoje** (dígito 0 = MOD
+criado no aparelho, que não existe na tabela do app), e o app passou a declarar de quem é
+a relação em vez de escrever no slot:
+
+```gpc
+Zeta_Limpar();              // original deletado tem de deixar o slot limpo
+Zeta_Um(7, 8, 0, 0);        // "o original 7 tinha estas relações"
+Zeta_Fin(7, 10);
+```
+
+O script resolve o destino com `Perm_Onde(7)` e remapeia os bits da máscara pela mesma
+conta. **Cada original é escrito uma vez, no lugar certo, direto da constante do app** —
+nada é lido de volta, nada se atropela. Permutar as máscaras depois exigiria rascunho, e
+não há vetor para rascunho nesta linguagem.
+
+### Base-21, e por quê
+
+5 bits por dígito dariam 6 dígitos por palavra — 18 em três palavras, faltariam dois.
+Base-21 dá **7 por palavra**, porque 21⁷ = 1.801.088.541 ainda cabe em 31 bits. E 21
+valores são exatamente o necessário: 20 posições mais o zero. Base-22 estouraria com 7
+dígitos.
+
+O bit 31 fica **fora**: ligado, a palavra vira negativa e a divisão com sinal desmonta a
+base-21 errado. O nibble de guarda mora nos bits 27-30 da palavra 63, que só usa 27.
+
+### A migração é determinística
+
+O selo é `hash(JSON.stringify(j.mods) + j.nome)`, e `j.mods` passou de 21 para 20
+entradas — então o selo **muda para todos os jogos**, obrigatoriamente, e o
+`Config_Inicial()` escreve a permutação identidade no primeiro boot.
+
+O nibble de guarda é a segunda linha: protege o jogo de selo 0 (o InLoco) e o caso de
+voltar a uma versão de letra e subir a 1.0.10 de novo, quando as SPVARs 61-63 chegam com
+configuração do antigo MOD 21. Testado nos três estados — zeradas, com configuração de
+MOD e com lixo: nos três a identidade entra.
+
+### Três armadilhas evitadas de propósito
+
+1. **Contador de laço compartilhado.** A linguagem não tem variável local, então todo
+   contador é global. `Perm_Mapear` roda um `while` e chama `Perm_Onde`, que roda outro,
+   que chama `Perm_Carga`. Três níveis, três conjuntos de auxiliares distintos. Um nome
+   repetido ali é um laço que nunca termina.
+2. **Escrita no `init`.** O `Perm_Carregar()` não grava: quando a permutação é inválida
+   ele conserta a RAM e **agenda**, e quem grava é o `Boot_Persistir`, no `main` — o mesmo
+   caminho que a configuração do app já usava.
+3. **Função órfã no script GERADO.** As chamadas-âncora estavam no `Config_Zeta` do
+   template, mas o app substitui essa função **inteira** — elas sumiam em todo script
+   gerado, e a auditoria só olhava o avulso. Quatro Builds deram 1, 1, 0 e 5 avisos
+   GPC3005. Agora o **app** emite as âncoras, e o portão tem um molde de jogo **sem
+   nenhum MOD** — porque o Mad Max usa ZETA, FIN e BLOK ao mesmo tempo e por isso nunca
+   produz órfã. *Molde que não consegue reprovar não prova nada.*
+
+---
+
+## Apagar um MOD: app e script com a mesma semântica
+
+Até a 1.0e o app fazia `j.mods[md] = modVazio()` — zerava o slot e ficava na tela. O
+script sempre fez outra coisa (`Ajustar_Refs`, `Compactar_Lista`, `Zerar_Posicao`), e a
+diferença foi **medida, não suposta**:
+
+| | app até a 1.0e | script, e app desde a 1.0f |
+|---|---|---|
+| a lista | deixava **buraco** | **compacta**: o MOD_11 vira MOD_10 |
+| as relações ZETA | mantinha os índices velhos | tira o apagado e **desce os de cima** |
+| a tela | ficava no editor, agora em branco | **volta para o jogo** |
+
+O buraco tinha consequência: gerando o script depois de apagar o MOD_10, os slots usados
+saíam `1..9, 11..17`. O `Count_Instances` conta 16, o `Print_Inst_Row` desenha as linhas
+1 a 16, a linha do slot vazio sai em branco e **o último MOD roda mas fica fora da
+lista** — inalcançável para editar ou apagar pelo OLED.
+
+E a tela que não mudava era o que fazia parecer que nada havia acontecido. Funcionava, e
+parecia não funcionar — foi assim que chegou como *"a função de deletar não está
+respondendo"*.
+
+---
+
+## O timbre
+
+Até a 1.0e era a fonte bitmap de 10 px do gerador **ampliada 3×** com NEAREST: cada pixel
+virava um quadrado de 3×3, então toda curva ganhava degrau de 3 px e todo traço tinha 3 px
+de espessura por acidente. **Ampliar não é desenhar** — a letra de 10 px foi projetada
+para 10 px.
+
+Desde a 1.0f é **DejaVu Sans Bold rasterizada em 30 px** e limiarizada em 128. A escada
+que sobra é a que o desenhista da fonte previu para este corpo. Custa **319 bytes contra
+300** — 19 bytes.
+
+> Antes disso eu tentei desenhar as letras à mão, pixel por pixel, com espessura constante
+> e cantos chanfrados. Ficou **pior** que o original: o S virou um 5 e o g não fechou a
+> tigela. Desenhar tipo é trabalho de quem desenha tipo; usar uma fonte feita não é a
+> saída preguiçosa, é a correta.
+
+---
+
+## Versionamento e publicação
+
+A versão vive em **um lugar só**, no `D-Sig.fonte.gpc`:
+
+```gpc
+const string DS_VERSAO    = "D-Sig 1.0.10";
+```
+
+São três números: `maior.menor.publicação`. O último muda em **toda**
+publicação. Dessa string saem, automaticamente:
+
+- o que aparece no **OLED**, no menu de status (OPTIONS);
+- o título e a tela de Informações do **app**, que lê a string do próprio
+  template embutido;
+- o nome do cache do service worker (`dsig-1.0.10`).
+
+Assim os três nunca discordam. Se o OLED diz `1.0.10` e o app diz
+`1.0.11`, o Cronus está com uma versão anterior gravada — e a resposta é
+olhar a tela, não abrir arquivo.
+
+### De letra para número
+
+As publicações 1.0a até 1.0i usavam letra. O problema não era estética:
+com letra, a regra "nunca anda para trás" **não era verificável** — o
+`embutir.py` só conseguia pegar *"mesma letra, conteúdo diferente"*. A
+regra estava escrita aqui como se valesse, e era intenção, não auditoria.
+
+Com número a comparação é aritmética, e o `embutir.py` **exige** que a
+nova seja estritamente maior. A sequência fecha: `a`…`i` são 1 a 9, e a
+seguinte é a 10. O formato de letra ainda é lido para comparar com o
+histórico, e recusado para publicar.
+
+| `DS_VERSAO` | decisão |
+|---|---|
+| `D-Sig 1.0i` | recusa — formato aposentado, sugere `1.0.10` |
+| `D-Sig 1.0.8` | recusa — anterior ao publicado |
+| `D-Sig 1.0.9` com conteúdo novo | recusa — mesma versão, conteúdo diferente |
+| `D-Sig 1.0.9` com conteúdo idêntico | aceita — republicação sem mudança |
+| `D-Sig 1.0.10` | aceita → cache `dsig-1.0.10` |
+
+### A versão nunca anda para trás
+
+A **1.0e era idêntica à 1.0c**: a 1.0d acrescentou um painel de diagnóstico ao menu de
+status e ele foi removido. Mesmo assim a versão avançou, em vez de a 1.0c ser
+republicada — e a razão é a função dela.
+
+**A versão não identifica o conteúdo. Identifica a publicação.**
+
+Republicar a 1.0c faria um Cronus com a 1.0d gravada mostrar `1.0d` no OLED enquanto o
+app mostra `1.0c` — versão **maior** no aparelho que no app. E este documento diz que
+versão maior no aparelho significa *app desatualizado*, que seria o contrário do que
+aconteceu. O selo passaria a mentir exatamente na pergunta que ele existe para
+responder: **qual build está gravada neste Cronus?**
+
+Reverter conteúdo é normal. Reverter a versão quebra o único instrumento que responde
+essa pergunta sem abrir arquivo.
+
+O mesmo aconteceu entre a 1.0g e a 1.0h: a 1.0g foi a poda de 21 para 20 MODs, publicada
+sozinha para ser verificada isolada, e a 1.0h trouxe a permutação. Duas publicações para
+uma entrega — o preço de fazer em duas etapas, e valeu: se o portão tivesse reprovado
+depois da segunda, saber-se-ia na hora se o defeito estava na poda ou na lógica nova.
+
+**Publicar:**
+
+1. Mexa no `D-Sig.fonte.gpc` — nunca no `D-Sig.gpc`.
+2. **Incremente o último número** em `DS_VERSAO`.
+3. Rode `python3 embutir.py`.
+
+O passo 3 limpa, embute, propaga a versão para o `sw.js` e **recusa
+publicar** se o conteúdo mudou e a versão não — ele guarda o SHA-256 da
+última publicação em `publicado.json` e compara. Mudança só de
+comentário não conta, porque não altera o publicado.
+
+---
+
+## Versões
+
+O **script**, o **layout de bits** e o **cache do app** têm numeração
+separada.
+
+O script está na **1.0.27**; o `LAYOUT_VER` está em **6** desde que as
+SPVARs 61-63 deixaram de guardar o MOD 21 e passaram a guardar a
+permutação. Incremente o `LAYOUT_VER` apenas quando um campo mudar de
+posição ou tamanho — e, ao fazer isso, atualize o app junto. App e
+script divergindo em silêncio é o único jeito deste sistema falhar sem
+dar sinal.
+
+### 1.0.10 — validada em hardware (06/10/2026)
+
+Compilada nos quatro scripts com **0 erros e 0 avisos**, e aprovada no
+Cronus: deletar e reordenar MODs no aparelho sobrevivem ao
+desligamento, que era o último defeito conhecido.
+
+| | binário | % do limite |
+|---|---|---|
+| InLoco | 52.032 | 79,42% |
+| Cities Skylines | 52.336 | 79,88% |
+| Football-FIFA-eFoot | 52.400 | 79,98% |
+| Mad Max | 52.656 | 80,37% |
+
+`Variable slots` 481/1024 (47,16%) e `peak stack` 512/1024 (50,00%) em
+todos — são as globais, que não dependem do jogo.
+
+### 1.0.11 — o nome dos domínios (06/10/2026)
+
+Os quatro domínios eram `D1`..`D4` no OLED, e nada mais. Quem usa dois ou três
+contextos no mesmo jogo não lembra qual é qual — "a pé" e "no veículo" não cabem
+num rótulo que diz `D2`.
+
+O app ganhou um campo de nome por domínio, de **9 caracteres** (o que cabe na
+linha do OLED ao lado do rótulo), saneado igual ao nome do jogo: sem `"`, sem `\`
+e sem `//`, que quebrariam a `const string` gerada.
+
+O que isto revelou, e é o motivo de a mudança valer o parágrafo: o gerador tem
+**duas vias** — o `scriptCompleto()`, do botão de baixar, e o `codigo()`, do
+"colar à mão". A segunda ainda emitia `GAME_NAME_3` e `GAME_NAME_4`, que **não
+existem no script desde a 1.0b**, e emitia os `MODE_S` como `"D1".."D4"`,
+divergindo da primeira. Quem seguisse a instrução colava duas linhas sem destino.
+Duas vias para o mesmo dado é defeito esperando a hora; o portão passou a conferir
+as duas (`testa_dom.js`).
+
+### 1.0.12 — a auditoria (06/10/2026)
+
+Uma varredura do app e do script inteiros, antes de ir a público. Oito defeitos,
+três deles com consequência real:
+
+1. **`THR_OUT = 100` gravava uma janela diferente da escolhida.** O empacotamento
+   é `a*R+b`, e o operando limitado pelo rádix é o **b**. Com `THR_IN = 5` e
+   `THR_OUT = 100`, `5*20+20 = 120` transbordava o campo e o aparelho lia
+   `THR_IN = 30, THR_OUT = OFF`. O app mostrava uma coisa e o Cronus fazia outra —
+   a forma de falha mais cara que este projeto tem.
+2. **A seta de descer no MOD_20 corrompia a biblioteca.** `trocaMod(19,20)`
+   lançava exceção no meio da troca e deixava `mods.length = 21` com
+   `mods[19] = undefined`.
+3. **O importador do backup não passava por nenhuma das sete normalizações** que
+   o carregamento normal aplica. Um JSON de uma versão anterior entrava cru.
+
+Cada um foi **reproduzido antes de consertar** — rodando o código, não lendo —
+e reprovado de novo depois do conserto.
+
+Entrou também o que a auditoria achou de acessibilidade, que num app usado no
+celular com o controle na outra mão não é conformidade e sim configuração errada
+gravada no Cronus: o botão de voltar e as setas de reordenar tinham ~29x33 px
+contra os 44 px da diretriz; o `<select>` da cor do LED e o `<textarea>` do backup
+não tinham nome acessível nenhum; e as cores de domínio na lista de jogos eram o
+**único** canal da informação — invisíveis a leitor de tela e indistinguíveis em
+várias formas de daltonismo.
+
+Duas coisas que a auditoria ensinou sobre os próprios testes:
+
+- **O molde que não consegue reprovar não prova nada.** A verificação de função
+  órfã passava num script sabotado, porque o jogo do molde (Mad Max) é justamente
+  o que usa todos os recursos. Precisou de um molde de **jogo vazio** para
+  conseguir reprovar.
+- **O nome acessível é calculado na árvore de acessibilidade, não no texto-fonte.**
+  Meu verificador aceitava o `textContent` de um `<select>` como nome — e o
+  `textContent` de um `<select>` são as suas *opções*. Tirar o `aria-label` da cor
+  do LED passava. Só a sabotagem mostrou.
+
+O portão foi de 12 para **15 verificações** — e para 16 com a verificação de que o README não contradiz o código, que entrou junto da documentação pública.
+
+### O molde do portão virou sintético (06/10/2026)
+
+O molde era o **Mad Max**, tirado da biblioteca do Daniel. Funcionava, e indo a público
+trazia dois problemas. O menor é que configuração de jogo dele não é projeto — e o GitHub
+Pages serve tudo o que está no repositório como arquivo publicamente legível.
+
+O maior é que **ninguém sabia por que cada MOD daquele estava ali**. Molde herdado de um
+jogo real cobre o que aquele jogo precisava, não o que o portão precisa verificar. A
+cobertura era coincidência — e coincidência não se mantém: bastava o Daniel reconfigurar
+o Mad Max para o portão passar a verificar outra coisa, sem avisar.
+
+O `gera_molde.py` troca o dado achado por um dado **projetado**. Cada um dos 20 MODs tem
+escrito ao lado o motivo de existir, e no fim o script **conta a cobertura** — 34 itens —
+e reprova se perder um. As quatro sabotagens que fiz nele (alterar o TURBO medido, tirar o
+BLOK, tirar o PASSIVO, zerar TURBO_MODO e CICLOS) reprovaram todas, nomeando o item.
+
+O MOD_11 é declarado **intocável**: `tmp=[4,4,4,5]`, `lat=5`, 2CLK no CROSS. É o único
+número do projeto medido no PLOT do Device Monitor com o Cronus na mão (149,8/50,1 ms
+contra 150/50 configurados). Mexer nele cega a única ponte entre o simulador e o aparelho.
+
+**Três defeitos que a troca de molde revelou**, e é por isso que ela valeu:
+
+1. **O `testa_a11y.js` procurava o jogo por nome** — `findIndex(x => x.nome === 'Mad Max')`
+   — e o MOD por índice fixo (`md = 6`). Trocar o molde o derrubou com
+   `Cannot read properties of undefined`. Teste que depende do **nome do dado** não testa
+   o app, testa o dado. Agora pega o primeiro jogo e, dentro dele, o MOD com mais campos
+   de GAMA preenchidos, e reprova se o melhor tiver menos de dois.
+2. **O teste de deletar aprovava vazio.** "Nenhum slot divergiu" é verdade também quando
+   nenhum slot tem relação: um molde sem ZETA passava sem exercitar uma linha da
+   permutação. O teste de *reordenar* já tinha essa guarda (`len(mexeu) >= 2`); o de
+   deletar não, e a diferença só ficou visível ao trocar de molde. Provado com um molde
+   sem nenhuma relação, que agora reprova nos dois.
+3. **O tripwire do hash distinguiu certo**, e isso é notícia boa: o hash do **avulso**
+   ficou inalterado e só o do **configurado** mudou. Ou seja, o script não mudou; o molde
+   mudou. Era exatamente o que tinha de acontecer, e a linha de base nova foi registrada
+   de propósito.
+
+A verificação 17 fecha o círculo: o portão **regenera o molde e compara** com o
+`sim_cfg.json`. Molde editado à mão mantém a aparência e perde a cobertura em silêncio —
+provado tirando um `gHoldM`, mudança mínima e plausível, que reprovou.
+
+O `sim_cfg_vazio.json` continua existindo e continua sendo necessário: **ele** é o molde
+que *consegue* reprovar na verificação de função órfã. O sintético nunca reprovaria ali,
+porque usa todos os recursos — e molde que não consegue reprovar não prova nada.
+
+### 1.0.13 — o importador do backup do Cronus (10/11/2026)
+
+O que se ajusta no aparelho agora volta para o app. **Exportar / importar →
+Importar backup do Cronus (.znbk)** lê o arquivo que o Zen Studio salva e cria
+um jogo por slot. **O script não mudou** — só o `DS_VERSAO`, para o cache do
+app trocar e o importador chegar a quem já o tem instalado.
+
+O formato, lido de backups reais: o `.znbk` é um ZIP. O `manifest.json` diz qual
+script está em cada slot, e `slot-N/spvars.json` traz as 64 SPVARs **daquele
+slot** (`index` 0 é a `SPVAR_1`). Cada slot do Cronus tem as suas; por isso um
+jogo por slot, e não um por backup. O app lê o ZIP pelo diretório central e
+descomprime com o `DecompressionStream` do navegador, sem biblioteca.
+
+A prova em hardware: no backup de 10/11, as 9 SPVARs dos 3 MODs do slot do
+GPs e Rally são **idênticas** ao `Config_Inicial` do script gravado, e a
+SPVAR_64 guarda o mesmo `Cfg_Selo`. Os outros slots vieram **zerados** — o
+script nunca chegou a rodar o `Boot_Persistir` ali. Slot zerado é pulado com o
+motivo, não importado como jogo vazio.
+
+São agora três leituras do mesmo mapa de bits: `spvars()` codifica, `deSpvars()`
+decodifica no app, e o `decodifica.py` (que tinha se perdido e foi reescrito)
+decodifica na bancada. A verificação 18 do portão exige que as três concordem
+campo a campo, em 80 MODs que cobrem a faixa de todo campo, passando por um
+`.znbk` montado pelo Python. Sabotagem: trocar a ordem do trio de botões no
+`deSpvars()` reprovou nela.
+
+Achado de passagem: o comentário do pack de THR dizia `20 x 20 = 400`. O
+`THR_IN` vai até 20 (100%), então o campo vai a 419. O script sempre leu certo;
+o comentário foi corrigido, e o decodificador aceita a faixa inteira.
+
+### 1.0.14 — quantos scripts cabem no Cronus (10/11/2026)
+
+O app dizia "o Cronus comporta 5 scripts D-Sig", e travava o 6º. Medido ao
+gravar a 1.0.13: o limite não é de slots (são 8), é de **memória** — 256 KB
+de bytecode, e cada D-Sig compila entre ~52.000 e ~53.200 bytes. Quatro
+cabem sempre; o 5º só se os cinco forem dos menores.
+
+O app agora conta "N de 4", aceita o 5º com um aviso de que pode não caber, e
+continua recusando o 6º. Os números moram numa constante só (`ZEN_FOLGA`,
+`ZEN_MAX`, `ZEN_TXT`), que a trava, o contador e a tela de Informações leem.
+
+O script não mudou, só o `DS_VERSAO`, pela regra do `sw.js`. Os scripts
+gravados como 1.0.13 se comportam igual aos da 1.0.14.
+
+### 1.0.16 — auditoria no compilador real (10/11/2026)
+
+Dez scripts compilados no compilador do Zen Studio: os seis jogos, o avulso e
+três de teste gerados pelo app — o molde do portão, um jogo sem MOD e um
+**extremo**, com os 20 MODs em todos os domínios, TURBO de 4 destinos, tudo no
+máximo e relação ZETA para todos os outros. Todos com **0 erros e 0 avisos**,
+481 slots de variável e pilha 512/1024. O extremo, pior caso possível, dá
+53.216 bytes (81,22% do limite); o menor, o avulso, 52.032. No simulador o
+extremo passou 16 × 2 milhões de voltas de fuzz e 20 deletes e 4 movimentos
+de ZETA com relação em 19 slots, sem divergência após religar.
+
+Achados, nenhum no script:
+
+1. **O `verificar_gpc.py` contava parêntese dentro de string.** O nome do molde
+   vazio, "VAZIO (molde do portao)", é partido pelo app em duas `const string`
+   com um parêntese sozinho em cada, e o verificador acusava parênteses
+   desbalanceados e "chamada sem definição: VAZIO". Um `/*` num nome de jogo
+   apagaria código de verdade. Agora varre caractere a caractere, sabendo o que
+   é string e o que é comentário. O portão não via porque a verificação 19
+   rodava antes de o script vazio existir: agora roda depois, sobre o avulso, o
+   gerado e o vazio — e o verificador antigo reprova nela.
+2. **A tela de Informações dizia que o app é o único registro** e que nada sai
+   do Cronus. Desde a 1.0.13 os MODs voltam pelo `.znbk`; o texto agora diz o
+   que volta e o que não volta.
+3. **A faixa de tamanho escrita na 1.0.14** (~52.300 a ~52.700 bytes) era
+   estreita demais; medida, vai de 52.032 a 53.216. A conclusão — 4 cabem
+   sempre, o 5º só se forem dos menores — não muda.
+
+O que esta auditoria **não** fez: rodar os scripts de teste no aparelho. O
+"Build & Run" executa no Cronus e o script grava a EEPROM no primeiro boot,
+o que poderia sobrescrever a de um slot real; e os MODs só reagem a botões
+apertados no controle. O comportamento em hardware segue validado pelas
+medições da 1.0.10 em diante, e o script não mudou desde a 1.0.12.
+
+### 1.0.15 — a bateria de testes (10/11/2026)
+
+Uma bateria além do portão: o verificador estrutural em todos os scripts,
+fuzz de 16 sementes × 2 milhões de voltas no avulso e nos 6 jogos, os
+cenários de ZETA (deletar cada slot, trocar posições, religar) nos jogos
+reais, 20 arquivos `.znbk` de ataque importados pelo **botão** do app, e a
+prova ponta a ponta: backup real → jogo importado → script gerado pelo app →
+as mesmas 60 SPVARs do backup. Achou quatro defeitos, nenhum no script:
+
+1. **Um `spvars.json` corrompido abortava a importação inteira.** Agora só
+   aquele slot é pulado, com o motivo.
+2. **Um slot listado sem `spvars.json` sumia calado.** Agora aparece em
+   "Pulados". (Os dois também no `decodifica.py`, que ainda dava traceback
+   para arquivo que não é ZIP.)
+3. **Sem nome no manifesto, o jogo saía "slot 0"**, contando de zero, contra
+   o "slot 1" do resto do app; slot repetido no manifesto virava dois jogos.
+4. **O `verificar_gpc.py` reprovava todo script** por não conhecer as nativas
+   `line_oled` e `image_oled`. Fora do portão, ninguém via.
+
+A verificação 18 passou a incluir um slot corrompido e um sem arquivo —
+provado contra o app de antes da correção, que reprovou nela.
+
+Logo depois o `verificar_gpc.py` **entrou no portão**, como verificação 19,
+sobre o avulso e o script gerado pelo app. Envelheceu por estar de fora;
+dentro, uma nativa nova no script reprova no dia em que entra. Sabotagem:
+o verificador sem `line_oled` e `image_oled` reprovou nela, apontando as duas.
+
+### 1.0.17 — a quebra do nome e o ícone (11/11/2026)
+
+Daniel mostrou a tela do Cronus: `Football-F / IFA-eFoot`, `GPs e Rall / y`,
+`Tomb Raide / n`. O corte era cego — `slice(0,10)` e `slice(10,20)` — e partia
+palavra no meio.
+
+**Ao medir para consertar, apareceu o defeito maior: o 10 era herança.** Até a
+1.0b eram QUATRO linhas de nome; quando viraram duas, o corte de 10 ficou como
+estava e ninguém releu. A fonte 0 tem 7 px por caractere e a linha começa em
+x=4: cabem `(128-4)/7 = 17`, terminando em x=123 — o 18º sairia da tela. O app
+usava 10, jogando fora **41% da linha** por um número herdado.
+
+A regra nova, nesta ordem: cabe em 17 → uma linha só; senão quebra na última
+separação que couber (no espaço, que não fica em nenhuma das duas; ou depois do
+hífen, que fica na primeira, porque `Football-` lê melhor que `Football`); e se
+a quebra bonita deixar a segunda linha maior que 17, **volta ao corte cego** —
+nunca vale perder texto para ganhar elegância.
+
+Com os seis jogos dele, quatro passaram a caber em **uma linha**. O único longo
+quebra no hífen: `Football-FIFA-` / `eFoot`.
+
+O corte estava duplicado nas duas vias do app, que é onde a divergência dos
+`MODE_S` morava na 1.0.11. Agora as duas chamam o mesmo `quebraNome()`, e o
+`testa_dom.js` passou a conferir o nome do jogo além dos domínios — 14
+comparações, as duas vias, mais a guarda de que nenhuma linha passa de 17.
+
+**A sabotagem achou um buraco no meu próprio teste.** Das três que fiz, a
+terceira — desligar a volta ao corte cego — *passou*: nenhum caso da bateria
+exercitava essa regra. Faltava um nome com separador cedo e sobra longa
+(`AB CDEFGHIJKLMNOPQRSTU`). Acrescentado, a sabotagem reprovou. Teste que não
+consegue reprovar não prova nada, e isso vale para o teste que acabei de
+escrever.
+
+De passagem: o campo do nome no app não tinha `maxLength`. Dava para digitar 80
+caracteres e perder 46 em silêncio na geração. Campo que aceita o que não cabe
+é campo que mente.
+
+**O ícone** ganhou separação RGB de três canais no lugar dos dois (ciano e
+magenta) que tinha. Três cópias do mesmo traço a 120° uma da outra, somadas
+canal a canal: onde duas se cruzam nasce a secundária, onde as três se cruzam
+nasce o branco. É a soma que a luz faz, não paleta escolhida à mão. O
+deslocamento — 1,4% do lado — foi calibrado contra o traço: a 3% o branco
+central some e o desenho vira ruído. O desenho não mudou. O gerador é o
+`ferramentas/oled/icone.py`, e os três PNG saem dele.
+
+### 1.0.18 — a auditoria externa (15/11/2026)
+
+Uma varredura do script e do app inteiros, feita **só no simulador**. Esta versão
+**não passou pelo compilador do Zen Studio nem pelo aparelho** — é a primeira desde a
+1.0.10 publicada assim, e por isso o README diz que a última validada em hardware é a
+1.0.17. Antes de gravar: Build, e conferir 0 erros e 0 avisos. Duas coisas são novas
+para o compilador e merecem o olhar: a função `Gatilho_Btn_Um`, e o `define VA_NADA`.
+
+Cada defeito abaixo foi **reproduzido antes de consertar** e reprovado de novo depois.
+O hash de comportamento do molde **não mudou** (avulso e configurado): os quatro
+consertos do script estão em ramos que o molde não exercita — o que explica também por
+que o portão não os via.
+
+**No script, quatro:**
+
+1. **`DIRECT` sem ALFA com dois gatilhos em botões diferentes só respondia a um.** O
+   `Gatilho_Btn_Val` devolvia o botão do *primeiro gatilho configurado* (2CLK, HOLD,
+   TOGGLE, AFTER, nessa ordem), não o do que ligou o MOD. Com 2CLK no CROSS e TOGGLE no
+   SQUARE, apertar o SQUARE ligava o MOD e, na mesma volta, a função lia o CROSS — solto —
+   e o autoencerramento o desligava: 0 ms de saída. Agora vale o maior valor entre os
+   gatilhos que **ligam** (os marcados como FINALIZA ficam de fora).
+2. **Um órfão `DIRECT` passava a emitir 13% no lugar de 100%.** O valor do gatilho ficava
+   na `Work_D`, e o `Valor_Alvo_Assoc` chamado logo depois a reescreve por dentro com o
+   *número do tipo da fonte* do alvo. Quando o alvo era um `STATIC` travado com o botão já
+   solto, era esse número que ia para o destino: 13 com o alvo no CROSS, 11 no R2. Num
+   botão digital passa despercebido; no R2 ou num eixo é 13% de curso. O valor mora
+   agora numa variável dedicada (`Gb_V`).
+3. **Órfão com gatilho em FINALIZA e alvo sem ALFA nunca subia.** Mesma função do item 1:
+   o único gatilho configurado era o FINALIZA, o botão dele estava solto, e o órfão
+   morria na volta em que era adotado. A tela de Informações promete o contrário (*"um
+   GAMA em FINALIZA consegue derrubá-lo"*), e só valia quando o alvo tinha ALFA.
+4. **O modo FINALIZA e o botão do BLOK não acompanhavam o MOD ao deletar ou reordenar.**
+   Os dois vivem por slot em RAM, e o `Swap_Pos`, o `Compact_Pos` e o `Zerar_Posicao`
+   moviam as três máscaras ZETA e os esqueciam. Depois de deletar o MOD_05 do molde,
+   **sete slots** ficavam com o FINALIZA e o BLOK do vizinho até o boot seguinte, quando o
+   `Config_Zeta` os repõe pela permutação. Um MOD criado numa posição reusada herdava os
+   do antigo ocupante.
+
+De passagem: a sentinela "não há de onde herdar" do `Valor_Alvo_Assoc` era `-1`, que é um
+valor possível (eixo em −10..−19 com MULT x0.1). Virou `VA_NADA = 999`, fora da faixa.
+
+**No app, cinco:**
+
+1. **`/*` num nome truncava o script gerado.** O `limparGpc` procurava comentário de
+   bloco sem olhar as aspas. Um jogo chamado `AC/*Origins` gerava um `.gpc` de **duas
+   linhas**; num nome de domínio, quatro; na anotação de um MOD, o script parava no meio
+   da `Config_Inicial` — e com um `*/` numa anotação seguinte, os MODs entre as duas
+   sumiam calados. O limpador virou uma varredura de quatro estados, e o saneamento dos
+   nomes passou a ser uma função só (`asciiOled`).
+2. **Letra acentuada ia crua para o OLED.** O `print` do Cronus só desenha ASCII. "A pé" e
+   "no veículo" — os exemplos de nome de domínio deste arquivo — sairiam com dois símbolos
+   no lugar da letra. Agora o acento cai e a letra fica; o campo do domínio mostra o que a
+   tela vai mostrar, e o do jogo ganhou uma **prévia das duas linhas do OLED**.
+   *Não confirmado no aparelho:* é o comportamento esperado de uma fonte ASCII, não uma
+   medição.
+3. **`THR_OUT = 100` continuava sendo gravado errado em quem já o tinha salvo.** A 1.0.12
+   tirou o "100" da tela, não da biblioteca: o valor 20 seguia no MOD, a tela mostrava
+   OFF, o resumo dizia "até 100" e o aparelho recebia `THR_IN + 5` sem teto. A carga
+   agora o converte em OFF — e o selo desses jogos muda, de propósito.
+4. **Backup com campo fora da faixa travava a tela ou gravava outra coisa.** A
+   normalização completava o que faltava e não conferia o que estava presente. Um MOD sem
+   `dst` derrubava o desenho — e como a importação grava antes de desenhar, o app não
+   abria mais; `fonte: 40` virava L2 no Cronus sem aviso. Cada campo é conferido agora
+   (`normMod`), **no lugar** e só onde está errado, para o selo dos jogos válidos não
+   mudar — conferido: mesmo selo e mesmo script, byte a byte, para os dois moldes.
+5. **Biblioteca ilegível era tratada como biblioteca vazia**, e a primeira edição gravava
+   a lista vazia por cima. O texto original agora é guardado em `dsig_ilegivel` antes de
+   qualquer gravação, e o app avisa.
+
+**Melhorias:** backup em arquivo (`Baixar backup (.json)` e `Importar arquivo`); a
+importação pergunta antes de substituir a biblioteca; alerta para `DIRECT` sem ALFA com
+gatilho que só dispara ao soltar (HOLD em ATE, AFTER), que nunca produz saída; o foco do
+teclado sobrevive ao redesenho da tela; o botão Copiar funciona fora de contexto seguro e
+avisa quando falha; falha de gravação no navegador deixa de ser engolida; o `Atualizar`
+recarrega quando o service worker novo assume, em vez de esperar 300 ms e torcer.
+
+**No portão:** foi de 19 para **20 verificações**. A nova monta um molde próprio com as
+três combinações de `DIRECT` sem ALFA e reprova no script da 1.0.17 nas três. As duas do
+ZETA passaram a fotografar também o FINALIZA e o BLOK (reprovam na 1.0.17: 7 slots no
+delete, 2 na troca), e a dos nomes ganhou os casos de acento, de `/*` e de anotação.
+
+**O método que achou três dos quatro:** todos são a mesma família — variável de trabalho
+global reescrita por uma chamada, ou estado por slot esquecido numa cópia. O TURBO, que é
+a parte mais intrincada, bateu com um modelo independente em 160 configurações
+aleatórias de 160.
+
+### 1.0.19 — o voltar do Android e o ícone (15/11/2026)
+
+**O script não mudou**, só o `DS_VERSAO`, pela regra do `sw.js`.
+
+**O voltar do sistema fechava o app, de qualquer tela.** A navegação era uma variável
+(`tela`) e nunca entrava no histórico do navegador: para o Android havia uma página só, e
+voltar saía dela. Agora cada nível de tela é uma entrada do histórico — lista de jogos (0),
+jogo / exportar / informações (1), MOD / código (2). O `render()` mantém o histórico na
+profundidade da tela, e o voltar do sistema sobe um nível, igual ao `‹` do app. Na lista
+de jogos continua fechando, que é o certo. Conferido no Chromium, não num Android: descer
+até um MOD e voltar três vezes passa por MOD → jogo → lista; alternar entre o `‹` e o
+voltar do sistema não deixa entrada sobrando.
+
+**O desenho do ícone cresceu 22%** e foi centrado (estava 24 px à esquerda). No maskable —
+o que o Android põe na tela inicial — o desenho ia a 32% do lado e foi a 45%; a tinta
+chega a 29% do centro, com a zona segura em 40%, e o `icone.py` reprova se passar. O
+deslocamento dos três canais cresceu **na mesma proporção** do traço: é a razão entre os
+dois que faz o prisma, e crescer só o traço afinaria a franja colorida.
+
+O gerador deixou de ler o traço do ícone publicado. O branco do ícone é a *interseção* das
+três cópias, mais fina que o traço — cada geração a partir da anterior afinava o desenho,
+e um aumento se aplicaria de novo a cada rodada. O traço original está agora em
+`ferramentas/oled/traco.png`, recuperado do canal vermelho do ícone da 1.0.17 e conferido:
+com `ESCALA = 1` ele devolve aquele ícone pixel a pixel.
+
+### 1.0.20 — copiar e colar um MOD (15/11/2026)
+
+**O script não mudou**, só o `DS_VERSAO`.
+
+Pedido do Daniel: muitos MODs de um jogo são quase iguais, e refazer cada um do zero para
+mudar dois campos é o tipo de trabalho que o app existe para tirar. **Copiar este MOD**
+fica ao lado do Apagar, no fim da tela do MOD; **Colar MOD copiado** aparece na tela do
+jogo enquanto houver algo copiado, e serve para o mesmo jogo ou para outro.
+
+A versão ingênua — `j.mods[k] = COPIA` — tem quatro defeitos, nenhum dos quais dá erro:
+
+1. **Cópia e original seriam o mesmo objeto.** Editar um editaria o outro. A cópia é um
+   clone tirado na hora de copiar, e cada colagem é outro clone: o que se cola é o MOD
+   como estava *ao copiar*, mesmo que o original tenha mudado depois.
+2. **O ZETA por número aponta para o MOD errado** se alguém apagar ou reordenar entre
+   copiar e colar. A cópia guarda os próprios MODs-alvo e, na colagem, pergunta em que
+   posição cada um está hoje. Alvo apagado sai, e a colagem avisa.
+3. **Em outro jogo o ZETA não vai.** Lá os mesmos números são outros MODs. A colagem diz
+   quantas relações ficaram para trás.
+4. **A lista não pode ter buraco** (ver *Apagar um MOD*). A cópia entra sempre na primeira
+   vaga; com os 20 MODs usados o botão fica desligado e a tela diz por quê.
+
+A anotação da cópia ganha "(cópia)" no fim, para as duas linhas não ficarem iguais na
+lista. A cópia vive na memória do app e some ao fechá-lo.
+
+**O teste ensinou duas coisas sobre si mesmo.** Das seis sabotagens que fiz no app, duas
+*passaram*: copiar sem clonar (faltava mexer no original entre copiar e colar) e levar o
+ZETA para outro jogo (o jogo de destino era vazio, e num jogo vazio nenhum alvo existe —
+o número só engana onde há um MOD naquela posição). Consertado o teste, as seis reprovam.
+O portão foi a **21 verificações**.
+
+### 1.0.21 — o disparo único, os alertas e o logo novo (16/11/2026)
+
+Saiu de uma auditoria dos cinco jogos do Daniel: os GPCs gerados pelo app conferidos
+contra a biblioteca (selo, arquivo byte a byte, 1.380 campos decodificados por fora do
+app) e 123 cenários no simulador. **Nenhuma divergência entre app e GPC**, e nenhum
+defeito no motor; o que apareceu foram combinações em que o MOD fazia o configurado e
+não o desejado. Duas viraram mudança no script, **que não passou pelo Zen Studio nem
+pelo aparelho**.
+
+**O disparo único.** É o MOD sem ALFA com TURBO de ciclos contados e gatilho que liga: o
+Passe, o Pulo, o Nitro. O motor o tratava como estado que alterna, e ele é um comando.
+
+1. **O segundo toque reinicia a sequência, em vez de cancelá-la** (decisão do Daniel).
+   Medido antes: dois toques rápidos no L3 do "Mudar jogador" davam L1 por 80 ms e o R3
+   nem saía. Quem cancela continua sendo o gatilho em FINALIZA, o EXCL e o fim dos ciclos.
+2. **O toque vetado pelo ZETA ASSOC é descartado, e a sequência interrompida não
+   retoma.** Antes o MOD ficava *armado*: o Pulo do Mad Max, tocado parado, disparava
+   sozinho ao começar a andar (medido: 2,7 s depois), e o Nitro tocado sem o acelerador
+   travado soltava 4 s de CROSS quando ele fosse travado. Escolhi cancelar também a
+   sequência interrompida no meio: um pulo que termina sozinho depois é pior que um pulo
+   perdido.
+
+O que **não** muda: MOD com ALFA, STATIC, DIRECT e TURBO contínuo seguem alternando e
+seguem armados sob ASSOC — a Corrida do Mad Max depende disso. O BLOQ segue suspendendo e
+retomando, inclusive o disparo único. O hash de comportamento do molde não mudou.
+
+**No app:** o resumo do MOD diz quando ele é disparo único e que o EXCL só vale na
+subida do alvo; alerta para gatilho que fica armado (os que ainda ficam: STATIC, DIRECT e
+TURBO contínuo sem ALFA com ASSOC); alerta para MOD que usa L3 ou R3, porque L1 + L3 e
+R1 + R3 são os comandos de domínio (medido: L1 segurado + dois toques no L3 desliga o
+domínio); e, na tela do jogo, o quadro dos **botões que não chegam ao jogo** em cada
+domínio, com quem os engole e quem os reescreve pelo DELTA. Um texto corrigido: o app
+dizia que o LY "não chega ao jogo" num MOD cujo destino é o próprio LY.
+
+**O logo é outro.** A letra D como corpo do roteador: um nó de entrada, um pulso
+atravessando o D por dentro e três saídas sobre o arco. O efeito das três cores é o
+mesmo. A outra proposta (o D só com o pulso) ficou em `oled/traco-alternativa.png`.
+
+O portão foi a **22 verificações**: a nova prova as três regras do disparo único e
+reprova no script da 1.0.20 nas três.
+
+**Em aberto, pedido pelo Daniel:** no Tomb Raiden ele esperava que o AFTER no R2 do
+"Mirar arma" enxergasse o R2 escrito pelo DELTA do "Disparo". Não enxerga: todo gatilho
+lê o botão FÍSICO. Fazer os gatilhos lerem as saídas dos outros MODs mudaria os jogos que
+já existem (no FIFA o L1 do "Mudar jogador" dispararia a "Enfiada"; no Mad Max a mira se
+auto-encerraria), então precisa ser uma opção por gatilho, não uma regra.
+
+### 1.0.22 — o logo com o raio (16/11/2026)
+
+**O script não mudou**, só o `DS_VERSAO`, para o cache trocar e o ícone novo chegar a
+quem já tem o app instalado.
+
+O logo da 1.0.21 ficou carregado: pulso quadrado por dentro e três saídas. O Daniel pediu
+mais limpo e com um raio no lugar do pulso. Ficou o D, um raio sólido dentro dele, uma
+entrada e uma saída. As outras duas versões estão em `ferramentas/oled/`
+(`traco-alternativa.png`, só o D e o raio; `traco-roteador.png`, o da 1.0.21).
+
+### 1.0.23 — o gatilho que enxerga o DELTA (16/11/2026)
+
+**O script mudou, e não passou pelo Zen Studio nem pelo aparelho.**
+
+O caso veio do Tomb Raiden do Daniel. A "Mirar arma" trava o L2 e tem um AFTER no R2 em
+FINALIZA, para a mira cair depois do tiro. Só que o tiro é outro MOD: um toque no TOUCH
+escreve R2 por 150 ms. Todo gatilho do GAMA lê o botão **físico**, o R2 do tiro nunca
+passou pelo dedo, e a mira ficava de pé.
+
+Fazer todo gatilho enxergar o que os MODs escrevem quebraria os jogos que existem: no FIFA
+o L1 do "Mudar jogador" dispararia a "Enfiada"; no Mad Max a mira, que escreve L1 e tem um
+TOGGLE no L1 em FINALIZA, se encerraria sozinha. Por isso é uma **opção por gatilho**:
+no app, cada gatilho ganhou o campo `· enxerga`, com `FISICO` (o padrão, igual a antes) e
+`FISICO + DELTA`.
+
+- **Onde mora.** Nos bits 4 a 7 do mesmo número que guarda o FINALIZA (`Fin_NN`, bits 0 a
+  3), na mesma ordem: 2CLK, TOGGLE, HOLD, AFTER. Nenhum bit de EEPROM e nenhuma variável
+  por MOD. Vive em RAM, o app a reaplica a cada boot pelo `Zeta_Fin`, e leva a etiqueta RAM.
+  Pelo OLED não aparece; o menu do aparelho carrega e devolve o número inteiro, então a
+  preserva.
+- **O que o gatilho vê.** O botão físico **ou** o que os MODs escreveram nele na volta
+  anterior. Uma volta de atraso, 10 ms. O 2CLK e o HOLD usam a borda e o tempo de aperto do
+  sinal combinado, não os do físico.
+- **Um MOD nunca enxerga o próprio DELTA.** Se o botão do gatilho é destino do próprio
+  MOD, a opção é ignorada naquele gatilho, e o app avisa. A regra é pela configuração, não
+  por quem escreveu de fato: o acumulador guarda o maior valor, não o autor.
+- **TOUCH e SHARE ficam de fora**, porque nenhum MOD escreve neles. O BLOK e o espelho do
+  DIRECT sem ALFA continuam lendo só o físico.
+- **O custo por volta é zero para quem não usa.** Uma máscara estática diz quais MODs têm
+  a opção; os outros não consultam nada a mais, e o fechamento da volta sai na primeira
+  linha. O hash de comportamento do molde não mudou.
+
+**O selo dos jogos não muda.** As quatro chaves novas (`ve2clk`, `veTog`, `veHold`,
+`veAfter`) só existem no MOD em que a opção foi marcada: não estão no `modVazio()` e a
+normalização não as cria. Uma chave nova em todo MOD mudaria o selo de todo jogo e faria o
+Cronus reaplicar a configuração por cima do que foi ajustado no aparelho. Conferido nos
+seis jogos do Daniel: mesmos selos; marcar e desmarcar a opção devolve o selo original.
+
+Medido no Tomb Raiden com o AFTER da mira em `FISICO + DELTA`: toque no TOUCH, R2 por
+150 ms, e o L2 da mira cai 60 ms depois de o R2 terminar (os 50 ms do AFTER mais a volta
+de atraso). O R2 físico continua derrubando a mira como antes.
+
+O portão foi a **23 verificações**. A nova monta a mira, o tiro, uma mira de controle sem
+a opção e uma com o gatilho no próprio destino, e reprova no script da 1.0.22.
+
+### 1.0.24 — o D mais gordo (17/11/2026)
+
+**O script não mudou**, só o `DS_VERSAO`, para o cache trocar e o ícone chegar a quem já
+tem o app instalado.
+
+O Daniel pediu o D do logo mais "gordinho", sem as cores perderem destaque. A espessura
+do D foi de 26 para 40 px; a entrada, a saída, os nós e o raio cresceram junto. O
+deslocamento das três cores subiu de 1,6% para 2,4% do lado, que mantém a razão entre a
+franja colorida e a espessura do traço (0,31): o mesmo destaque num traço mais largo.
+Acima disso (2,6%) o miolo branco do raio some.
+
+O traço deixou de ser um PNG sem fonte. Ele sai agora do `ferramentas/oled/traco.py`, com
+cada medida num parâmetro; o `icone.py` continua aplicando as cores sobre ele.
+
+### 1.0.25 — o ícone que não atualizava (17/11/2026)
+
+**O script não mudou**, só o `DS_VERSAO`.
+
+O Daniel publicou a 1.0.24, mandou atualizar e não viu diferença. Dois motivos, nenhum
+deles no desenho:
+
+1. **O logo não aparecia em lugar nenhum dentro do app.** Ele só existia como ícone da
+   tela inicial; o cabeçalho era texto. Atualizar o app trocava tudo menos a única coisa
+   que ele foi olhar. Agora o logo fica no cabeçalho da tela inicial e na aba do navegador.
+2. **O ícone trocou três vezes com o mesmo nome de arquivo.** O Android só refaz o ícone
+   da tela inicial quando o `manifest.json` muda, e um manifest que aponta para o mesmo
+   `icone-512.png` não mudou. O `embutir.py` passou a pôr a versão no endereço
+   (`icone-512.png?v=1.0.25`) no manifest, no `sw.js` e no `index.html`.
+
+O que isso **não** resolve: o Android confere o manifest de um app instalado no máximo
+uma vez por dia, e troca o ícone depois, quando o aparelho está ocioso. Desinstalar e
+instalar de novo troca na hora.
+
+### 1.0.26 — a mascote (17/11/2026)
+
+**O script não mudou**, só o `DS_VERSAO`.
+
+O projeto ganhou uma mascote: a **vespa-marinha**. A ideia foi do Daniel, a partir do
+polvo que eu tinha proposto, e ela encaixa melhor: é uma água-viva em forma de cubo, com
+os tentáculos saindo dos **quatro** cantos (quatro destinos, quatro domínios); não tem
+cérebro central, e sim quatro centros nervosos que decidem cada um por si, como os MODs; e
+o toque dela é uma descarga, o raio do logo.
+
+Entre as versões desenhadas o Daniel escolheu a de olhos fechados em arco, com o raio no
+peito. **Ela não substitui o ícone**: em 48 px o rosto some e sobra a silhueta, e o D com
+o raio se lê melhor nesse tamanho. Ela aparece onde há espaço — na tela vazia do app, na
+tela de Informações e no README.
+
+O desenho sai do `ferramentas/oled/mascote.py`, que usa as cores do `icone.py` com os
+mesmos parâmetros. Os olhos têm o traço fino de propósito: ali as três cores não chegam a
+se sobrepor em branco e saem como dois pequenos arco-íris.
+
+### 1.0.28 — o VE no aparelho e o AFTER com alvo (30/11/2026)
+
+**O script mudou.** A 1.0.26 é a última que o Zen Studio compilou; a 1.0.27 e esta ainda
+não passaram por ele nem pelo aparelho.
+
+Duas correções, as duas achadas numa auditoria pedida pelo Daniel depois de testes dele
+no Cronus. Nenhuma das duas era coberta pelas 25 verificações que o portão tinha — o que é,
+por si, o terceiro achado. Agora são 27: cada correção trouxe a sua, e as duas foram
+provadas contra o script da 1.0.27, que reprova nas duas.
+
+#### O campo que existia e não tinha tela
+
+O Daniel relatou que os GAMA com `FISICO` ou `FISICO + DELTA` não ofereciam essas
+alternativas no Cronus. Estava certo, e o diagnóstico foi mais estreito do que parecia: o
+campo funciona de ponta a ponta — vive em `Get_Fin`, bits 4-7 (`SHIFT_VE`), o app o escreve
+no script via `Zeta_Fin`, o motor o lê em `Ve_Liga`, e a verificação 23 do portão prova o
+comportamento. O que não existia era a **linha na tela**: a `Mnu_Gama_Cfg` (MenuDin 103)
+tinha a contagem de campos fechada em 1/2/3/4 por tipo, nenhum deles o VE, e não havia
+nenhuma `const string` com a palavra FISICO em todo o arquivo. No aparelho a opção
+simplesmente não existia: não se via em que modo o gatilho estava, nem se mudava.
+
+O valor do app nunca foi destruído por isso — `Load_Wz_Gatilho` lê a palavra inteira e o
+`Commit_Wz_Gatilho` a devolve inteira, então editar o ALT/FIN no OLED preservava os bits
+do VE. Ele era invisível, não volátil.
+
+**A janela deslizante voltou.** Com o VE, o HOLD chegou a cinco campos (botão, tempo,
+APOS/ATE, ALT/FIN, VE) e cinco não cabem nas quatro linhas de 13 px que a v7 fixou em
+13/26/39/52 — essa tela já tinha abrido mão do rodapé para caber a quarta. A saída foi a
+mesma da v3z8, agora feita como as outras quatro telas de rolagem fazem: `Wz_ScrTop`, com
+janela de **quatro** linhas em vez de duas, porque aqui o passo é o denso.
+
+E a tela deixou de ser indexada por número de linha. Duas funções respondem tudo:
+
+| | |
+|---|---|
+| `Gc_Ultimo(t)` | quantas posições a tela tem, por tipo de gatilho |
+| `Gc_Campo(t, p)` | qual campo vive na posição `p` — 0 botão, 1 tempo, 2 APOS/ATE, 3 ALT/FIN, 4 VE |
+
+Separar "onde o cursor está" de "o que ele edita" é o que permite **uma** cadeia de
+`else if` válida para os cinco tipos. Indexar por linha foi a origem do ramo órfão da v7h
+(um `else` sem `if`, que só o compilador acusaria) e do B15 da v7j.
+
+O desenho virou `Print_Gama_Cfg_Row(t, p, y)`, e o tipo e a posição entram por
+**parâmetro**. Isso não é estilo: o `Print_Hphold_Tempo`, chamado ali dentro, usa `Work_C`
+de rascunho para os dígitos decimais, e guardar o tipo num `Work_` já apagou a linha
+seguinte desta tela duas vezes (v3zb e B15). Parâmetro nenhuma outra função alcança. Pelo
+mesmo motivo a navegação trocou `Work_C`/`Work_D` por `Gc_Tipo`/`Gc_Lim`/`Gc_Cp`, e o
+desenho usa um `Gc_Dcp` próprio — o `Update_OLED` roda no meio da navegação, e o LEFT e o
+RIGHT leem o campo deles depois disso.
+
+Três detalhes de layout, cada um pago por uma colisão real:
+
+1. O rótulo do MOD saiu de `x=78` para `x=72`. A seta de rolagem fica em `x=120` — o mesmo
+   lugar da lista de MODs —, e "MOD_07" começando em 78 termina justamente em 120.
+2. **Um só** indicador, no canto do cabeçalho, com `else if`. As quatro linhas de dados
+   vão até `x=124` (o FINALIZA, 8 caracteres em `x=68`) e não sobra onde pôr seta. Com
+   cinco campos e janela de quatro, as duas setas seriam mutuamente exclusivas de todo
+   jeito; o `else if` mantém a leitura certa se a tela um dia passar de cinco.
+3. A 103 entrou na lista de telas que o `Update_OLED` **ancora** em `Wz_ScrTop = 0` no
+   `Wz_Entrando`. Sem isso ela seria desenhada uma vez com o topo da tela anterior — o
+   sintoma 2 do v3z7, linhas em branco.
+
+O valor aparece como `VE: FISICO` ou `VE: +DELTA`. O nome é o do próprio código
+(`Ve_Liga`, `Msk_Ve`), e em `x=68` cabem 8 caracteres.
+
+#### O AFTER finalizava às cegas
+
+O segundo relato do Daniel, no MOD_07 do GTA VI ("Mirar arma", AFTER no R2 com 1 s): se o
+R2 fosse apertado com o MOD **desligado**, e o MOD passasse a ligado ainda dentro da janela
+de 1 s, ele era desligado no fim da contagem. A finalização pegava uma janela em andamento
+que não era dele.
+
+A causa, no `BTN_FN_FinalAfter_v3`: a função **armava, contava e desligava sem nunca
+perguntar se havia o que finalizar**. `Work_B = 1` no aperto, `After_Ms(...)` na soltura e
+`Inst_Ativa &= ~bit` no fim, os três incondicionais.
+
+Os dados do MOD_07 explicam por que ele foi o caso que apareceu: `fonte = ---`, AFTER
+marcado FINALIZA (então `Gatilho_Alterna_G` devolve 0 — só desliga) e quem o liga é o HOLD
+no TOUCH, que alterna. Uma janela aberta no vazio ficava de pé esperando a próxima subida.
+
+**Duas guardas, e as duas são necessárias:**
+
+| onde | o que faz |
+|---|---|
+| no aperto | só arma se `Inst_Ativa` tiver o bit — janela sem alvo não se abre |
+| na contagem | se o alvo cair antes do fim, a janela fecha sem efeito |
+
+A primeira sozinha não basta: MOD ativo no aperto, que cai e torna a subir dentro da
+janela, seria morto por uma contagem que já não se refere a ele.
+
+As duas valem **só em modo FINALIZA**. Em ALTERNA o gatilho é o único caminho para ligar,
+e exigir que já estivesse ligado o deixaria sem função nenhuma — foi a primeira coisa que
+a correção precisou separar.
+
+A renovação que o Daniel descreveu — a janela recomeça a cada chamada do agente — já
+existia e não mudou: o aperto cancela a contagem em curso e rearma.
+
+#### O que a auditoria mediu e não virou correção
+
+- **Alinhamento app ↔ scripts: 1 divergência em 140 MODs**, e ela está certa. O MOD_17 do
+  GTA VI tem o AFTER no TOUCH com `veAfter` marcado, e o bit não vai para o script: TOUCH
+  não está na lista de DESTINOS, logo nenhum MOD jamais escreve nele. O `veReal()` do app
+  e o `Ve_Liga()` do script recusam pela mesma regra (`b > 13`), e o app **já avisa** —
+  o aviso está na `alertas()` desde a 1.0.23, e foi conferido contra a biblioteca.
+- **Onde estão os bytes**, medido no GTA VI gerado: desenho do OLED 13,9%, menu/wizard
+  12,4%, dispatch de estado por MOD 7,6%, campos de bits 7,2%, motor 5,7%, **persistência
+  5,2%**, dispatch de SPVAR 3,2%, config do app 1,2%. A repetição por MOD é 35,7% do
+  arquivo: **~3.487 bytes de fonte, ~950 compilados, por MOD**.
+- **Slots de variável: 481 de 1024**, e 14 ints por MOD — não é parede. A parede, se o teto
+  de 20 MODs sair da EEPROM, é a **largura das máscaras**: um bit por MOD num int de 32,
+  seguro até 31.
+
+### 1.0.27 — o BETA sem ALFA (17/11/2026)
+
+**O script mudou.** A 1.0.26 compila com 0 erros no Zen Studio (confirmado pelo Daniel);
+a 1.0.27 ainda não passou por ele nem pelo aparelho.
+
+A ideia é do Daniel. Sem ALFA quem liga o MOD é o GAMA, e a resposta do DELTA saía sempre
+a 100% — ou, no DIRECT, espelhando o botão do gatilho. O BETA só aparecia com ALFA de eixo,
+gatilho ou touch. Mas o MULT faz sentido sem ALFA: é a **intensidade da resposta**. Travar
+um botão, um eixo ou um gatilho em 50% num STATIC era impossível.
+
+**Nenhum bit novo.** O MULT e o DIR já estão no SPVAR_B de todo MOD; sem ALFA eles só não
+eram lidos.
+
+| campo do BETA | sem ALFA | por quê |
+|---|---|---|
+| MULT | **vale**: escala a resposta, com teto em 100 | é a intensidade |
+| DIR | **vale** como **SINAL** dos destinos de eixo, no STATIC e no DIRECT | sem ALFA o STATIC em eixo travava sempre no positivo — no LY, "para trás" |
+| THR_IN, THR_OUT | **não vale** | compara a fonte com uma janela, e sem ALFA não há fonte. O botão do GAMA já decide; uma janela sobre ele brigaria com o 2CLK, o HOLD e o AFTER |
+
+Por tipo de DELTA:
+
+- **STATIC**: trava em 100 × MULT, e nos eixos com o sinal do DIR. x0.5 NEG no LY dá −50.
+- **DIRECT**: acompanha o botão do gatilho × MULT. Aqui MULT acima de x1.0 faz diferença,
+  porque L2 e R2 são analógicos. O **autoencerramento decide pelo valor cru**, antes do
+  MULT: um L2 leve com x0.1 pode dar zero na conta, e isso não é soltar o botão.
+- **TURBO**: pulsa a 100 × MULT. O sinal dos eixos continua sendo o do MODO (ABS, POS, NEG,
+  ABSF); o DIR não entra.
+- **Órfão adotado**: herda a intensidade do alvo, e o MULT dele escala por cima; o sinal
+  fica o do alvo.
+
+**No OLED**, o "---" deixou de pular o BETA: a tela tem duas linhas, MULT e SINAL (NEG ou
+POS). Isso entrou por uma categoria só do menu (`CAT_NENHUMA`, pelo `Beta_Cat`); o motor
+continua tratando o "---" como botão em todo o resto. De passagem, o `Mnu_Beta` deixou de
+guardar a categoria e o último cursor na Work_C e na Work_D, que o Update_OLED reescreve no
+meio da função.
+
+**No app**, o "---" ganhou a seção BETA com MULT e SINAL; a lista mostra o MULT e o NEG ao
+lado do DELTA; o resumo diz o número que vai sair ("trava em 50%"); e há observação para
+combinações que não fazem nada (MULT acima de x1.0 num STATIC ou TURBO, SINAL NEG sem
+destino de eixo ou num TURBO).
+
+**Nada muda no que já existe**, e isso foi conferido antes: nos seis jogos do Daniel e nos
+dois moldes do portão nenhum MOD sem ALFA tem MULT ou DIR fora do padrão (x1.0 e ABS). Os
+selos não mudam, porque nenhum campo é novo. O hash de comportamento dos moldes não mudou.
+
+**Um defeito antigo do app achado de passagem:** o alerta "DELTA STATIC em eixo" testava os
+destinos 12 a 15 — LY, RX, RY e UP —, deixando o LX de fora e avisando num UP. Os eixos são
+11 a 14.
+
+O portão foi a **25 verificações**. Uma liga três MODs sem ALFA pelo L2 (um STATIC, um
+DIRECT, um TURBO) e confere a intensidade e o sinal de cada um; a outra (`sim/beta.c`)
+navega pelo menu do OLED com o controle simulado — abre o MOD, entra no BETA, ajusta MULT
+e SINAL, sai e confere o que foi gravado e o que o MOD faz. As duas reprovam no script da
+1.0.26.
+
+**A auditoria, além do portão:** os 109 cenários dos cinco jogos do Daniel dão o mesmo
+resultado da 1.0.23; boot, EEPROM e 800 mil voltas de fuzz por jogo, idem; 240
+configurações sem ALFA sorteadas batem com um modelo independente; o órfão, o
+autoencerramento com valor pequeno e o teto de 100 conferidos à parte; e 1,6 milhão de
+voltas com 20 MODs sem ALFA sorteados, sem saída fora da faixa nem gravação na EEPROM.
+
+### O que continua em aberto, e não impede nada
+
+0. **Deletar um MOD grava dezenas de SPVARs numa única volta do `main`.** Medido no
+   simulador com 20 MODs: **57 gravações numa volta** ao deletar o MOD_01, 49 ao deletar
+   o MOD_05. O boot foi diferido para uma instância por volta exatamente porque 64
+   gravações seguidas no `init` travavam o aparelho. A deleção funciona em hardware
+   desde a 1.0.10 (com 17 MODs), então o `main` tolera o que o `init` não tolerava — mas
+   ninguém mediu o teto. O caminho, se um dia travar: o `Compact_Pos` só mexer na RAM e a
+   gravação sair pelo `Boot_Persistir`. Não foi feito aqui porque muda a persistência e
+   só o aparelho valida isso.
+
+1. **Por que a VM rodou a 16,1 ms numa sessão de 27/09.** Não se sabe,
+   não é reproduzível, e o script não mede a própria velocidade. O
+   sintoma e como conferir estão na seção do relógio.
+2. **O teto de 20 MODs.** A EEPROM fecha em 64 de 64 palavras. Os 5 bits
+   do selo (encurtar o hash de 29 para 24 bits) são a **única reserva**
+   de memória persistente que resta — e ficam reservados de propósito,
+   porque foi fechar a EEPROM sem ninguém decidir que fecharia que
+   deixou o ZETA sem casa em primeiro lugar.
+
+### Antes de mexer em qualquer coisa
+
+```
+python3 ferramentas/embutir.py
+```
+
+Ele audita a estrutura **e** roda o portão de comportamento: 25
+verificações, cada uma conferida contra uma sabotagem deliberada. Se
+fechar, não publicou nada.

@@ -1,0 +1,4817 @@
+const string GAME_NAME_1  = "-TITULO-";
+const string GAME_NAME_2  = "-TITULO-";
+const string MODE_S1      = "Dominio_1";
+const string MODE_S2      = "Dominio_2";
+const string MODE_S3      = "Dominio_3";
+const string MODE_S4      = "Dominio_4";
+const string MENU_TITLE   = "Status_Menu";
+const image DS_TIMBRE[] = {
+    {88, 29,
+     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0F, 0x80, 0x00, 0x00, 0xFF, 0xF0,
+     0x00, 0x00, 0x00, 0x3F, 0xC0, 0x0F, 0x80, 0x00, 0x00, 0xFF, 0xFE, 0x00, 0x00,
+     0x00, 0xFF, 0xF8, 0x0F, 0x80, 0x00, 0x00, 0xFF, 0xFF, 0x80, 0x00, 0x01, 0xFF,
+     0xF8, 0x0F, 0x80, 0x00, 0x00, 0xFF, 0xFF, 0xC0, 0x00, 0x03, 0xFF, 0xF8, 0x0F,
+     0x80, 0x00, 0x00, 0xF8, 0x1F, 0xC0, 0x00, 0x07, 0xE0, 0x78, 0x00, 0x00, 0x00,
+     0x00, 0xF8, 0x0F, 0xE0, 0x00, 0x07, 0xE0, 0x08, 0x00, 0x00, 0x00, 0x00, 0xF8,
+     0x07, 0xF0, 0x00, 0x07, 0xC0, 0x00, 0x0F, 0x80, 0x7C, 0x7C, 0xF8, 0x03, 0xF0,
+     0x00, 0x07, 0xE0, 0x00, 0x0F, 0x81, 0xFE, 0x7C, 0xF8, 0x03, 0xF0, 0x00, 0x07,
+     0xF0, 0x00, 0x0F, 0x83, 0xFF, 0xFC, 0xF8, 0x03, 0xF0, 0x00, 0x03, 0xFF, 0x80,
+     0x0F, 0x87, 0xF1, 0xFC, 0xF8, 0x03, 0xF0, 0x00, 0x03, 0xFF, 0xF0, 0x0F, 0x87,
+     0xE0, 0xFC, 0xF8, 0x03, 0xF0, 0xFF, 0x80, 0xFF, 0xF8, 0x0F, 0x87, 0xC0, 0xFC,
+     0xF8, 0x03, 0xF0, 0xFF, 0x80, 0x3F, 0xFC, 0x0F, 0x8F, 0xC0, 0x7C, 0xF8, 0x03,
+     0xF0, 0xFF, 0x80, 0x03, 0xFC, 0x0F, 0x8F, 0xC0, 0x7C, 0xF8, 0x03, 0xF0, 0xFF,
+     0x80, 0x00, 0xFC, 0x0F, 0x8F, 0xC0, 0x7C, 0xF8, 0x07, 0xF0, 0x00, 0x00, 0x00,
+     0x7C, 0x0F, 0x8F, 0xC0, 0x7C, 0xF8, 0x0F, 0xE0, 0x00, 0x06, 0x00, 0x7C, 0x0F,
+     0x87, 0xC0, 0xFC, 0xF8, 0x1F, 0xC0, 0x00, 0x07, 0x80, 0xFC, 0x0F, 0x87, 0xE0,
+     0xFC, 0xFF, 0xFF, 0xC0, 0x00, 0x07, 0xFF, 0xFC, 0x0F, 0x87, 0xE1, 0xFC, 0xFF,
+     0xFF, 0x00, 0x00, 0x07, 0xFF, 0xF8, 0x0F, 0x83, 0xFF, 0xFC, 0xFF, 0xFE, 0x00,
+     0x00, 0x03, 0xFF, 0xF0, 0x0F, 0x81, 0xFE, 0x7C, 0xFF, 0xF0, 0x00, 0x00, 0x00,
+     0x7F, 0xC0, 0x0F, 0x80, 0x7C, 0x7C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+     0x00, 0x00, 0x00, 0xFC, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02,
+     0x00, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x83, 0xF8,
+     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0xFF, 0xF0, 0x00, 0x00,
+     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0xFF, 0xE0, 0x00, 0x00, 0x00, 0x00,
+     0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x00}
+};
+const string DS_N1 = "1"; const string DS_N2 = "2";
+const string DS_N3 = "3"; const string DS_N4 = "4";
+const string DS_TITULO    = "D-Sig";
+const string DS_VERSAO    = "D-Sig RAM 1.0.2";
+const string DS_NOVO      = "[+] NOVA";
+const string DS_RAM       = "[RAM]";
+const string IND_RAM      = "R";
+const string LBL_01 = "MOD_01"; const string LBL_02 = "MOD_02";
+const string LBL_03 = "MOD_03"; const string LBL_04 = "MOD_04";
+const string LBL_05 = "MOD_05"; const string LBL_06 = "MOD_06";
+const string LBL_07 = "MOD_07"; const string LBL_08 = "MOD_08";
+const string LBL_09 = "MOD_09"; const string LBL_10 = "MOD_10";
+const string LBL_11 = "MOD_11"; const string LBL_12 = "MOD_12";
+const string LBL_13 = "MOD_13"; const string LBL_14 = "MOD_14";
+const string LBL_15 = "MOD_15"; const string LBL_16 = "MOD_16";
+const string LBL_17 = "MOD_17"; const string LBL_18 = "MOD_18";
+const string LBL_19 = "MOD_19"; const string LBL_20 = "MOD_20";
+const string WZ_PERFIS    = "PL_HAB";
+const string WZ_FONTES    = "ALFA";
+const string WZ_COND      = "BETA";
+const string WZ_CONFIRM   = "CONFIRMAR";
+const string LBL_S1 = "D1:"; const string LBL_S2 = "D2:";
+const string LBL_S3 = "D3:"; const string LBL_S4 = "D4:";
+const string VAL_ON  = "ON";
+const string VAL_OFF = "OFF";
+const string NAV_LISTA = "L2+UPDW MOVE";
+const string DEL_CONF  = "DELETAR?";
+const string DEL_SIM   = "X_SIM O_NAO";
+const string DEL_AVISO = "REFS AJUSTADAS";
+const string NAV_WZ    = "LT/RT X_OK O_SAI";
+const string SCR_UP = "^";
+const string SCR_SEL = ">";
+const string SCR_DN = "v";
+const string F1_SOMENTE  = "SOMENTE_MULT";
+const string F1_AX_F1X = "TOUCH_X";
+const string F1_AX_F1Y = "TOUCH_Y";
+const string F1_AX_LX  = "LX";
+const string F1_AX_LY  = "LY";
+const string F1_AX_RX  = "RX";
+const string F1_AX_RY  = "RY";
+const string F1_MODO_LBL= "MODO:";
+const string F1_FISC    = "FISC";
+const string F1_VIRT    = "VIRT";
+const string F1_TIN_LBL  = "THR_IN:";
+const string F1_TOUT_LBL = "THR_OUT:";
+const string F1_DIR_LBL  = "DIR:";
+const string F1_SINAL_LBL = "SINAL:";
+const string F1_DIR_NEG  = "NEG";
+const string F1_DIR_ABS  = "ABS";
+const string F1_DIR_POS  = "POS";
+const string F1_MULT_LBL = "MULT:";
+const string M_01  = "x0.1"; const string M_02 = "x0.2"; const string M_03 = "x0.3";
+const string M_04  = "x0.4"; const string M_05 = "x0.5"; const string M_06 = "x0.6";
+const string M_07  = "x0.7"; const string M_08 = "x0.8"; const string M_09 = "x0.9";
+const string M_10  = "x1.0"; const string M_11 = "x1.1"; const string M_12 = "x1.2";
+const string M_13  = "x1.3"; const string M_14 = "x1.4"; const string M_15 = "x1.5";
+const string M_16  = "x1.6"; const string M_17 = "x1.7"; const string M_18 = "x1.8";
+const string M_19  = "x1.9";
+const string TH_00 = "0";
+const string TH_05 = "5";   const string TH_10 = "10";  const string TH_15 = "15";
+const string TH_20 = "20";  const string TH_25 = "25";  const string TH_30 = "30";
+const string TH_35 = "35";  const string TH_40 = "40";  const string TH_45 = "45";
+const string TH_50 = "50";  const string TH_55 = "55";  const string TH_60 = "60";
+const string TH_65 = "65";  const string TH_70 = "70";  const string TH_75 = "75";
+const string TH_80 = "80";  const string TH_85 = "85";  const string TH_90 = "90";
+const string TH_95 = "95";
+const string TH_100 = "100";
+const string TRBT_0 = "30ms";  const string TRBT_1 = "50ms";
+const string TRBT_2 = "70ms";  const string TRBT_3 = "100ms";
+const string TRBT_4 = "150ms"; const string TRBT_5 = "250ms";
+const string TRBT_6 = "500ms"; const string TRBT_7 = "1.0s";
+const string LATT_0  = "---";    const string LATT_1  = "10ms";  const string LATT_2  = "20ms";
+const string LATT_3  = "30ms";  const string LATT_4  = "40ms";  const string LATT_5  = "50ms";
+const string LATT_6  = "60ms";  const string LATT_7  = "80ms";  const string LATT_8  = "100ms";
+const string LATT_9  = "120ms"; const string LATT_10 = "150ms"; const string LATT_11 = "200ms";
+const string LATT_12 = "250ms"; const string LATT_13 = "350ms"; const string LATT_14 = "500ms";
+const string LATT_15 = "750ms";
+const string AFT_0 = "50ms";  const string AFT_1 = "100ms"; const string AFT_2 = "150ms";
+const string AFT_3 = "200ms"; const string AFT_4 = "300ms"; const string AFT_5 = "500ms";
+const string AFT_6 = "1.0s";  const string AFT_7 = "2.0s";
+const string DLY_0 = "OFF";   const string DLY_1 = "300ms";
+const string DLY_2 = "700ms"; const string DLY_3 = "1.2s";
+const string DLY_LBL = "DELAY:";
+const string TRB_PERM_L = "PERM:";
+const string TRB_LAT_L  = "LAT:";
+const string TRB_MODO_L = "MODO:";
+const string TRB_CIC_L  = "CICLOS:";
+const string CMB_P1     = "D1:";
+const string CMB_P2     = "D2:";
+const string CMB_P3     = "D3:";
+const string CMB_P4     = "D4:";
+const string CIC_ATV = "ATIVO";
+const string CIC_1 = "1"; const string CIC_2 = "2"; const string CIC_3 = "3"; const string CIC_4 = "4"; const string CIC_5 = "5";
+const string CIC_6 = "6"; const string CIC_7 = "7";
+const string CIC_8 = "8"; const string CIC_9 = "9";
+const string TRB_M_ABS  = "ABS";
+const string TRB_M_POS  = "POS";
+const string TRB_M_NEG  = "NEG";
+const string TRB_M_ABSF = "ABSF";
+const string GTL_LBL     = "GAMA";
+const string GTL_HPHOLD  = "HOLD";
+const string GTL_DUPLO   = "2CLK";
+const string GTL_TMP_LBL = "TEMPO:";
+const string HOLD_MD_L   = "MODO:";
+const string HOLD_MD_AP  = "APOS";
+const string HOLD_MD_ATE = "ATE";
+const string BTN_MARC    = "[X]";
+const string BTN_VAZIO   = "[ ]";
+const string PONTO = "."; const string SEG_L = "s";
+const string BTN_NENHUM = "---";
+const string FT_LBL  = "ATRASO:";
+const string FN_FINAL    = "TOGGLE";
+const string FN_FINAFT   = "AFTER";
+const string FN_BLOQ     = "BLOK";
+const string GTL_MODO_L  = "MODO:";
+const string GTL_ALT     = "ALTERNA";
+const string GTL_FIN     = "FINALIZA";
+const string GTL_VE_L    = "VE:";
+const string GTL_VE_FIS  = "FISC";
+const string GTL_VE_DLT  = "FISC+DLT";
+const string FN_ATIVO    = "*";
+const string NAV_FN      = "X_CONFIG LR_PAG";
+const string MOD_EXCL_L  = "MOD_EXCL:";
+const string MOD_ASSOC_L = "MOD_ASSOC:";
+const string MOD_BLOQ_L  = "MOD_BLOQ:";
+const string HIMDS_L     = "ZETA";
+const string MOD_SEM_L   = "SEM OUTROS MODs";
+const string TAIL_OFF    = "OFF";
+const string DST_TIPO_L  = "DELTA";
+const string LBL_DEST    = "DESTINO";
+const string DST_DIRECT  = "DIRECT";
+const string DST_ESTATC  = "STATIC";
+const string DST_TURBO   = "TURBO";
+const string DST_L1      = "L1";   const string DST_L2 = "L2";
+const string DST_L3      = "L3";   const string DST_R1 = "R1";
+const string DST_R2      = "R2";   const string DST_R3 = "R3";
+const string DST_CRS     = "CROSS";
+const string DST_CIR     = "CIRCLE";
+const string DST_SQU     = "SQUARE";
+const string DST_TRI     = "TRIANGLE";
+const string DST_LX_S    = "LX";   const string DST_LY_S = "LY";
+const string DST_RX_S    = "RX";   const string DST_RY_S = "RY";
+const string BTN_L1  = "L1";   const string BTN_L2  = "L2";
+const string BTN_L3  = "L3";   const string BTN_R1  = "R1";
+const string BTN_R2  = "R2";   const string BTN_R3  = "R3";
+const string BTN_CRS = "CROSS"; const string BTN_CIR = "CIRCLE";
+const string BTN_SQU = "SQUARE"; const string BTN_TRI = "TRIANGLE";
+const string BTN_UP  = "UP";   const string BTN_DN  = "DOWN";
+const string BTN_LT  = "LEFT"; const string BTN_RT  = "RIGHT";
+const string BTN_TCH = "TOUCH"; const string BTN_SHR = "SHARE";
+define MAX_INST          = 20;
+define ZETA_NENHUM       = 21;
+define SPVARS_PER_INST   = 3;
+define VA_NADA           = 999;
+define VISIBLE_ROWS      = 2;
+define ITEM_X            = 5;
+define ROW0_Y            = 16;
+define ROW1_Y            = 36;
+define FOOTER_Y          = 52;
+define PERF_ROW0_Y       = 20;
+define PERF_ROW1_Y       = 40;
+define MENUDIN_DEL_CONF = 38;
+define TIME_SHORT_PRESS  = 250;
+define TIME_HOLD         = 500;
+define TIME_CIRCLE_CLOSE = 200;
+define TIME_SQ_RESET     = 1000;
+define TIME_TRI_DELETE   = 1000;
+define OLED_TIMEOUT      = 10000;
+define TIME_TROCA_LIMPA  = 500;
+define TIME_TOQUE        = 200;
+define FB_ACESO_LONGO    = 200;
+define FB_ACESO_CURTO    = 100;
+define FB_APAGADO        = 100;
+define FB_RUMBLE_FORCA   = 50;
+define FB_SALVOU         = 200;
+define LED_FRACO         = 1;
+define LED_NORMAL        = 2;
+define FB_SEM_COR        = 0;
+define FB_VERDE          = 1;
+define FB_VERMELHO       = 2;
+define BIT_SLOT_USED     = 0;
+define BIT_S1            = 1;
+define BIT_S2            = 2;
+define BIT_S3            = 3;
+define BIT_S4            = 4;
+define SHIFT_F1_DST_TIPO = 11;
+define SHIFT_F1_DST      = 13;
+define SHIFT_FONTE_TIPO    = 5;
+define SHIFT_FONTE_VIRT = 10;
+define FONTE_NENHUMA  = 0;
+define FONTE_FINGER_X = 1;
+define FONTE_FINGER_Y = 2;
+define FONTE_LX       = 3;
+define FONTE_LY       = 4;
+define FONTE_RX       = 5;
+define FONTE_RY       = 6;
+define FONTE_L1       = 7;
+define FONTE_L2       = 8;
+define FONTE_L3       = 9;
+define FONTE_R1       = 10;
+define FONTE_R2       = 11;
+define FONTE_R3       = 12;
+define FONTE_CROSS    = 13;
+define FONTE_CIRCLE   = 14;
+define FONTE_SQUARE   = 15;
+define FONTE_TRIANGLE = 16;
+define FONTE_UP       = 17;
+define FONTE_DOWN     = 18;
+define FONTE_LEFT     = 19;
+define FONTE_RIGHT    = 20;
+define FONTE_TOUCH    = 21;
+define FONTE_SHARE    = 22;
+define CAT_TOUCH   = 0;
+define CAT_EIXO    = 1;
+define CAT_GATILHO = 2;
+define CAT_BOTAO   = 3;
+define CAT_NENHUMA = 4;
+define SHIFT_COND_PACK    = 0;
+define SHIFT_COND_THR     = 6;
+define BIT_HOLD_MODO      = 15;
+define SHIFT_GATILHO_HPHOLD_TEMPO = 16;
+define SHIFT_DELAY      = 22;
+define SHIFT_AFTER_TMP  = 24;
+define SHIFT_GATILHO_HPHOLD_BTN   = 0;
+define SHIFT_GATILHO_TRIO_BTN    = 5;
+define F1_DIR_NEGATIVO   = 0;
+define F1_DIR_ABSOLUTO   = 1;
+define F1_DIR_POSITIVO   = 2;
+define TRB_MOD_ABS       = 0;
+define TRB_MOD_POS       = 1;
+define TRB_MOD_NEG       = 2;
+define TRB_MOD_ABSF      = 3;
+define DST_TIPO_DIRECT   = 0;
+define DST_TIPO_ESTATC   = 1;
+define DST_TIPO_TURBO    = 2;
+define DST_BIT_L1        = 0;
+define DST_BIT_L2        = 1;
+define DST_BIT_L3        = 2;
+define DST_BIT_R1        = 3;
+define DST_BIT_R2        = 4;
+define DST_BIT_R3        = 5;
+define DST_BIT_CRS       = 6;
+define DST_BIT_CIR       = 7;
+define DST_BIT_SQU       = 8;
+define DST_BIT_TRI       = 9;
+define DST_BIT_LX        = 10;
+define DST_BIT_LY        = 11;
+define DST_BIT_RX        = 12;
+define DST_BIT_RY        = 13;
+define DST_BIT_UP        = 14;
+define DST_BIT_DN        = 15;
+define DST_BIT_LT        = 16;
+define DST_BIT_RT        = 17;
+define BTN_BIT_L1        = 0;
+define BTN_BIT_L2        = 1;
+define BTN_BIT_L3        = 2;
+define BTN_BIT_R1        = 3;
+define BTN_BIT_R2        = 4;
+define BTN_BIT_R3        = 5;
+define BTN_BIT_CRS       = 6;
+define BTN_BIT_CIR       = 7;
+define BTN_BIT_SQU       = 8;
+define BTN_BIT_TRI       = 9;
+define BTN_BIT_UP        = 10;
+define BTN_BIT_DN        = 11;
+define BTN_BIT_LT        = 12;
+define BTN_BIT_RT        = 13;
+define BTN_BIT_TCH       = 14;
+define BTN_BIT_SHR       = 15;
+int Dom_Dc_D1            = 0;
+int Dom_Dc_D2            = 0;
+int Dom_Tmp              = 0;
+int Dom_Disparado        = 0;
+int CurrentMode          = 0;
+int MenuLevel            = 0;
+int LastMode             = -1;
+int Status_Menu          = TRUE;
+int SharTho_Enabled      = TRUE;
+int Dc_Touch             = 0;
+int FingOff_Enabled      = FALSE;
+int OLED_Timer           = 0;
+int Tela_Agenda_T        = 0;
+int Tap_T                = 0;
+int Vib_T                = 0;
+int Fb_T                 = 0;
+int Fb_Pulsos            = 0;
+int Fb_Aceso             = FALSE;
+int Fb_Cor               = 0;
+int Fb_Rumble            = 0;
+int Fb_MsAceso           = 0;
+int MenuDin              = 0;
+int MenuCursor           = 0;
+int ScrollTop            = 0;
+int WzSlot               = 0;
+int Wz_Entrando          = FALSE;
+int Wz_SubCursor         = 0;
+int Sq_Timer             = 0;
+int Circle_Timer         = 0;
+int Flag_Circle_Hold     = FALSE;
+int Tri_Timer            = 0;
+int Del_Slot             = 0;
+int Total_Inst           = 0;
+int Work_A               = 0;
+int Work_B               = 0;
+int Work_C               = 0;
+int Work_D               = 0;
+int Work_E               = 0;
+int Work_N               = 0;
+int Cond_Tmp             = 0;
+int Btn_Tmp              = 0;
+int Cmb_P=0;
+int Cfg_Sujo = TRUE;
+int Msk_Perf = 0;
+int Msk_Run  = 0;
+int Msk_Orfao = 0;
+int Msk_Apto_Est = 0;
+int Msk_Assoc = 0; int Msk_Bloq = 0; int Msk_Excl = 0;
+int Msk_GatEst = 0;
+int Msk_Livre = 0;
+int Rc_A = 0; int Rc_B = 0;
+int Esx_T = 0;
+int Va_Msk = 0; int Va_Prox = 0; int Va_Visto = 0; int Va_Nv = 0;
+int Spv_N = -1; int Spv_A = 0; int Spv_B = 0; int Spv_C = 0;
+int Esp_I=0; int Esp_N=0;
+int Swp_T=0; int Swp_A=0; int Swp_B=0;
+int Cmb_Tmp=0; int Cmb_D1=0; int Cmb_D2=0; int Cmb_D3=0; int Cmb_D4=0; int Cmb_N=0;
+int Dly_01=0; int Dly_02=0; int Dly_03=0; int Dly_04=0; int Dly_05=0; int Dly_06=0; int Dly_07=0;
+int Dly_08=0; int Dly_09=0; int Dly_10=0; int Dly_11=0; int Dly_12=0; int Dly_13=0; int Dly_14=0;
+int Dly_15=0; int Dly_16=0; int Dly_17=0; int Dly_18=0; int Dly_19=0; int Dly_20=0;
+int Dly_Arm=0;
+int Blk_01=0; int Blk_02=0; int Blk_03=0; int Blk_04=0; int Blk_05=0; int Blk_06=0; int Blk_07=0;
+int Blk_08=0; int Blk_09=0; int Blk_10=0; int Blk_11=0; int Blk_12=0; int Blk_13=0; int Blk_14=0;
+int Blk_15=0; int Blk_16=0; int Blk_17=0; int Blk_18=0; int Blk_19=0; int Blk_20=0;
+int Fin_01=0; int Fin_02=0; int Fin_03=0; int Fin_04=0; int Fin_05=0; int Fin_06=0; int Fin_07=0;
+int Fin_08=0; int Fin_09=0; int Fin_10=0; int Fin_11=0; int Fin_12=0; int Fin_13=0; int Fin_14=0;
+int Fin_15=0; int Fin_16=0; int Fin_17=0; int Fin_18=0; int Fin_19=0; int Fin_20=0;
+int Est_Tmp              = 0;
+int Gb_V                 = 0;
+int Gb_N                 = 0;
+int Gv_V                 = 0;
+int Bt_Cat               = 0;
+int Bt_Max               = 0;
+int Bt_Campo             = 0;
+int Gc_Tipo              = 0;
+int Gc_Lim               = 0;
+int Gc_Cp                = 0;
+int Gc_Dcp               = 0;
+define SHIFT_VE          = 4;
+int Ve_On                = FALSE;
+int Msk_Ve               = 0;
+int Ve_Btns              = 0;
+int Dv_Agora             = 0;
+int Cb_Antes             = 0;
+int Ve_I                 = 0;
+int Ve_M                 = 0;
+int Ct_00=0; int Ct_01=0; int Ct_02=0; int Ct_03=0; int Ct_04=0; int Ct_05=0; int Ct_06=0;
+int Ct_07=0; int Ct_08=0; int Ct_09=0; int Ct_10=0; int Ct_11=0; int Ct_12=0; int Ct_13=0;
+int Pipe_Val             = 0;
+int Pipe_Raw             = 0;
+int Pipe_Thr            = 0;
+int Acc_00=0; int Acc_01=0; int Acc_02=0; int Acc_03=0; int Acc_04=0; int Acc_05=0; int Acc_06=0;
+int Acc_07=0; int Acc_08=0; int Acc_09=0; int Acc_10=0; int Acc_11=0; int Acc_12=0; int Acc_13=0;
+int Acc_14=0; int Acc_15=0; int Acc_16=0; int Acc_17=0;
+int Acc_Eixo_Tocado=0;
+int Bloq_Mask=0;
+int Bloq_Snap_Resp=0;
+int Snap_Orig=0;
+int Excl_RespAnt=0;
+int Excl_Veto=0;
+int Resp_Off_F2=0;
+int Ent_Trava=0;
+int Mod_Apto=0;
+int Assoc_Mask=0;
+int Inst_Ativa = 0;
+int Hp_Travado = 0;
+int Hp_Press = 0;
+int Fz_Travado = 0;
+int Resp_Off_X = 0;
+int Resp_Off_Y = 0;
+int Src_Acima_Fonte = 0;
+int Resp_Off_Fonte  = 0;
+int GT_Relig_01=0; int GT_Relig_02=0; int GT_Relig_03=0; int GT_Relig_04=0; int GT_Relig_05=0; int GT_Relig_06=0;
+int GT_Relig_07=0; int GT_Relig_08=0; int GT_Relig_09=0; int GT_Relig_10=0; int GT_Relig_11=0; int GT_Relig_12=0;
+int GT_Relig_13=0; int GT_Relig_14=0; int GT_Relig_15=0; int GT_Relig_16=0; int GT_Relig_17=0; int GT_Relig_18=0;
+int GT_Relig_19=0; int GT_Relig_20=0;
+int Fa_01=0; int Fa_02=0; int Fa_03=0; int Fa_04=0; int Fa_05=0; int Fa_06=0; int Fa_07=0; int Fa_08=0;
+int Fa_09=0; int Fa_10=0; int Fa_11=0; int Fa_12=0; int Fa_13=0; int Fa_14=0; int Fa_15=0; int Fa_16=0;
+int Fa_17=0; int Fa_18=0; int Fa_19=0; int Fa_20=0;
+int Dc_01=0; int Dc_02=0; int Dc_03=0; int Dc_04=0; int Dc_05=0; int Dc_06=0; int Dc_07=0; int Dc_08=0;
+int Dc_09=0; int Dc_10=0; int Dc_11=0; int Dc_12=0; int Dc_13=0; int Dc_14=0; int Dc_15=0; int Dc_16=0;
+int Dc_17=0; int Dc_18=0; int Dc_19=0; int Dc_20=0;
+int Snap_A=0; int Snap_B=0; int Snap_C=0;
+int Snap_EX=0; int Snap_AS=0; int Snap_BL=0;
+int Cfg_Ram=0;
+int DS_A_01=0; int DS_B_01=0; int DS_C_01=0;
+int DS_A_02=0; int DS_B_02=0; int DS_C_02=0;
+int DS_A_03=0; int DS_B_03=0; int DS_C_03=0;
+int DS_A_04=0; int DS_B_04=0; int DS_C_04=0;
+int DS_A_05=0; int DS_B_05=0; int DS_C_05=0;
+int DS_A_06=0; int DS_B_06=0; int DS_C_06=0;
+int DS_A_07=0; int DS_B_07=0; int DS_C_07=0;
+int DS_A_08=0; int DS_B_08=0; int DS_C_08=0;
+int DS_A_09=0; int DS_B_09=0; int DS_C_09=0;
+int DS_A_10=0; int DS_B_10=0; int DS_C_10=0;
+int DS_A_11=0; int DS_B_11=0; int DS_C_11=0;
+int DS_A_12=0; int DS_B_12=0; int DS_C_12=0;
+int DS_A_13=0; int DS_B_13=0; int DS_C_13=0;
+int DS_A_14=0; int DS_B_14=0; int DS_C_14=0;
+int DS_A_15=0; int DS_B_15=0; int DS_C_15=0;
+int DS_A_16=0; int DS_B_16=0; int DS_C_16=0;
+int DS_A_17=0; int DS_B_17=0; int DS_C_17=0;
+int DS_A_18=0; int DS_B_18=0; int DS_C_18=0;
+int DS_A_19=0; int DS_B_19=0; int DS_C_19=0;
+int DS_A_20=0; int DS_B_20=0; int DS_C_20=0;
+int Wz_S1 = FALSE; int Wz_S2 = FALSE;
+int Wz_S3 = FALSE; int Wz_S4 = FALSE;
+int DS_TrbSt_X_01=0; int DS_TrbSt_X_02=0; int DS_TrbSt_X_03=0; int DS_TrbSt_X_04=0; int DS_TrbSt_X_05=0; int DS_TrbSt_X_06=0; int DS_TrbSt_X_07=0; int DS_TrbSt_X_08=0; int DS_TrbSt_X_09=0; int DS_TrbSt_X_10=0; int DS_TrbSt_X_11=0; int DS_TrbSt_X_12=0; int DS_TrbSt_X_13=0; int DS_TrbSt_X_14=0; int DS_TrbSt_X_15=0; int DS_TrbSt_X_16=0;
+int DS_TrbSt_X_17=0; int DS_TrbSt_X_18=0; int DS_TrbSt_X_19=0; int DS_TrbSt_X_20=0;
+int Esx_01=0; int Esx_02=0; int Esx_03=0; int Esx_04=0; int Esx_05=0; int Esx_06=0; int Esx_07=0; int Esx_08=0; int Esx_09=0; int Esx_10=0; int Esx_11=0;
+int Esx_12=0; int Esx_13=0; int Esx_14=0; int Esx_15=0; int Esx_16=0; int Esx_17=0; int Esx_18=0; int Esx_19=0; int Esx_20=0;
+int Wz_Fonte_Tipo    = 0;
+int Wz_Fonte_Virt = 0;
+int Wz_Cond_Mult     = 9;
+int Wz_Cond_ThrIn    = 1;
+int Wz_Cond_ThrOut   = 0;
+int Wz_Cond_Dir      = 1;
+int Wz_Tipo        = 0;
+int Wz_Turbo_Lat   = 3;
+int Wz_Turbo_Modo  = 0;
+int Wz_Turbo_Ciclos= 0;
+int Wz_Cmb_D1=0; int Wz_Cmb_D2=0; int Wz_Cmb_D3=0; int Wz_Cmb_D4=0;
+int Wz_Cmb_T1=3; int Wz_Cmb_T2=3; int Wz_Cmb_T3=3; int Wz_Cmb_T4=3;
+int Wz_Mod_Tipo = 0;
+int Wz_Mod_Sel  = 0;
+int Wz_Gatilho_Lista_Cur    = 0;
+int Wz_Delay = 0;
+int Wz_Blok  = 0;
+int Wz_Fin   = 0;
+int Wz_Gatilho_Hphold_Btn   = 0;
+int Wz_Gatilho_Hphold_Tempo = 0;
+int Wz_Gatilho_Hold_Modo    = 0;
+int Wz_Gatilho_Duplo_Btn    = 0;
+int Wz_Gatilho_Final_Btn    = 0;
+int Wz_Gatilho_FA_Btn       = 0;
+int Wz_Gatilho_FA_Tempo     = 5;
+int Wz_ScrTop    = 0;
+int Cur_2=0; int Cur_3=0; int Cur_4=0; int Cur_5=0; int Cur_6=0;
+int Cur_7=0; int Cur_8=0; int Cur_9=0; int Cur_10=0; int Cur_36=0;
+int Cur_16=0; int Cur_17=0; int Top_17=0;
+int Top_8=0; int Top_10=0;
+int MenuDin_Ant=0;
+int MenuDin_Prev=0;
+int DS_F1_EXCL_01=0; int DS_F1_EXCL_02=0; int DS_F1_EXCL_03=0; int DS_F1_EXCL_04=0;
+int DS_F1_EXCL_05=0; int DS_F1_EXCL_06=0; int DS_F1_EXCL_07=0; int DS_F1_EXCL_08=0;
+int DS_F1_EXCL_09=0; int DS_F1_EXCL_10=0; int DS_F1_EXCL_11=0; int DS_F1_EXCL_12=0;
+int DS_F1_EXCL_13=0; int DS_F1_EXCL_14=0; int DS_F1_EXCL_15=0; int DS_F1_EXCL_16=0;
+int DS_F1_EXCL_17=0; int DS_F1_EXCL_18=0; int DS_F1_EXCL_19=0; int DS_F1_EXCL_20=0;
+int DS_F1_ASSOC_01=0; int DS_F1_ASSOC_02=0; int DS_F1_ASSOC_03=0; int DS_F1_ASSOC_04=0;
+int DS_F1_ASSOC_05=0; int DS_F1_ASSOC_06=0; int DS_F1_ASSOC_07=0; int DS_F1_ASSOC_08=0;
+int DS_F1_ASSOC_09=0; int DS_F1_ASSOC_10=0; int DS_F1_ASSOC_11=0; int DS_F1_ASSOC_12=0;
+int DS_F1_ASSOC_13=0; int DS_F1_ASSOC_14=0; int DS_F1_ASSOC_15=0; int DS_F1_ASSOC_16=0;
+int DS_F1_ASSOC_17=0; int DS_F1_ASSOC_18=0; int DS_F1_ASSOC_19=0; int DS_F1_ASSOC_20=0;
+int DS_F1_BLOQ_01=0; int DS_F1_BLOQ_02=0; int DS_F1_BLOQ_03=0; int DS_F1_BLOQ_04=0;
+int DS_F1_BLOQ_05=0; int DS_F1_BLOQ_06=0; int DS_F1_BLOQ_07=0; int DS_F1_BLOQ_08=0;
+int DS_F1_BLOQ_09=0; int DS_F1_BLOQ_10=0; int DS_F1_BLOQ_11=0; int DS_F1_BLOQ_12=0;
+int DS_F1_BLOQ_13=0; int DS_F1_BLOQ_14=0; int DS_F1_BLOQ_15=0; int DS_F1_BLOQ_16=0;
+int DS_F1_BLOQ_17=0; int DS_F1_BLOQ_18=0; int DS_F1_BLOQ_19=0; int DS_F1_BLOQ_20=0;
+function Config_Inicial() {
+    Work_A = Work_A;
+}
+function Config_Zeta() {
+    Zeta_Limpar();
+    Zeta_Um(ZETA_NENHUM, 0, 0, 0);
+    Zeta_Fin(ZETA_NENHUM, 0);
+    Zeta_Blk(ZETA_NENHUM, 0);
+}
+define LAYOUT_VER = 6;
+int Zl_S = 0;
+function Zeta_Limpar() {
+    Zl_S = 1;
+    while(Zl_S <= 20) {
+        Set_F1_Excl(Zl_S, 0);
+        Set_F1_Assoc(Zl_S, 0);
+        Set_F1_Bloq(Zl_S, 0);
+        Set_Fin(Zl_S, 0);
+        Set_Blok(Zl_S, 0);
+        Zl_S++;
+    }
+}
+function Zeta_Um(orig, ex, asc, bl) {
+    if(orig < 1 || orig > MAX_INST) return;
+    Set_F1_Excl(orig,  ex);
+    Set_F1_Assoc(orig, asc);
+    Set_F1_Bloq(orig,  bl);
+}
+function Zeta_Fin(orig, v) {
+    if(orig < 1 || orig > MAX_INST) return;
+    Set_Fin(orig, v);
+}
+function Zeta_Blk(orig, v) {
+    if(orig < 1 || orig > MAX_INST) return;
+    Set_Blok(orig, v);
+}
+init {
+    cls_oled(0);
+    Config_Inicial();
+    Config_Zeta();
+    Count_Instances();
+    Inicializar_Estado();
+}
+main {
+    Cfg_Marcar_Sujo();
+    Ler_Dominios();
+    Menu_Din();
+    Menu_Din_Saida();
+    Rodar_Mods();
+    Menu_Status();
+    Tela_Manter();
+    Menu_Disponivel();
+    Saidas_Manter();
+}
+function Cfg_Marcar_Sujo() {
+    if(MenuDin > 0 || MenuLevel > 0) Cfg_Sujo = TRUE;
+}
+function Ler_Dominios() {
+    Dom_Duplo(1,    PS5_L1, PS5_L3);
+    Dom_Duplo(2,    PS5_R1, PS5_R3);
+    Dom_Segurar(3,  PS5_L1, PS5_L3);
+    Dom_Segurar(4,  PS5_R1, PS5_R3);
+}
+function Dom_Duplo(dom, btn_mod, btn_ana) {
+    Dom_Tmp = Get_Dom_Dc(dom);
+    if(Dom_Tmp > 0) Set_Dom_Dc(dom, Dom_Tmp - get_rtime());
+    if(!get_ival(btn_mod)) return;
+    if(!event_press(btn_ana)) return;
+    if(Get_Dom_Dc(dom) > 0) Switch_Mode(dom);
+    else                    Set_Dom_Dc(dom, TIME_SHORT_PRESS);
+}
+function Dom_Segurar(dom, btn_mod, btn_ana) {
+    if(!get_ival(btn_mod) || !get_ival(btn_ana)) {
+        Dom_Disparado = Dom_Disparado & (~(1 << (dom - 1)));
+        return;
+    }
+    if(get_ptime(btn_ana) < TIME_HOLD) return;
+    if((Dom_Disparado >> (dom - 1)) & 1) return;
+    Dom_Disparado = Dom_Disparado | (1 << (dom - 1));
+    Switch_Mode(dom);
+}
+function Get_Dom_Dc(dom) {
+    if(dom == 1) return Dom_Dc_D1;
+    if(dom == 2) return Dom_Dc_D2;
+    return 0;
+}
+function Set_Dom_Dc(dom, v) {
+    if(dom == 1) Dom_Dc_D1 = v;
+    if(dom == 2) Dom_Dc_D2 = v;
+}
+function Rodar_Mods() {
+    if(CurrentMode == 0 || MenuLevel > 0 || MenuDin > 0) return;
+    Util_Touchpad();
+    Util_ShareToque();
+    Run_Pipeline();
+}
+function Util_Touchpad() {
+    if(!FingOff_Enabled) return;
+    set_val(PS5_FINGER1,  0); set_val(PS5_FINGER2,  0);
+    set_val(PS5_FINGER1X, 0); set_val(PS5_FINGER1Y, 0);
+}
+function Util_ShareToque() {
+    if(!SharTho_Enabled) return;
+    if(!get_ival(PS5_SHARE)) return;
+    set_val(PS5_SHARE, 0);
+    Tap_Disparar();
+}
+function Menu_Din() {
+    if(CurrentMode == 0) return;
+    Menu_Din_Abre();
+    Menu_Din_Bloqueia();
+    Menu_Din_Zera();
+    Menu_Din_Fecha();
+    Menu_Din_Cursor_Salva();
+    Menu_Din_Telas();
+    Menu_Din_Cursor_Troca();
+}
+function Menu_Din_Telas() {
+    if(MenuDin == 1)                     { Mnu_Lista(); return; }
+    if(MenuDin == 100)                   { Mnu_Alfa(); return; }
+    if(MenuDin == 101)                   { Mnu_Beta(); return; }
+    if(MenuDin == 102)                   { Mnu_Gama_Lista(); return; }
+    if(MenuDin == 103)                   { Mnu_Gama_Cfg(); return; }
+    if(MenuDin == 104)                   { Mnu_Delta_Tipo(); return; }
+    if(MenuDin == 105)                   { Mnu_Delta_Dst(); return; }
+    if(MenuDin == 106)                   { Mnu_Zeta_Sel(); return; }
+    if(MenuDin == 107)                   { Mnu_Zeta_Lista(); return; }
+    if(MenuDin == 36)                    { Mnu_Dominios(); return; }
+    if(MenuDin == MENUDIN_DEL_CONF)      { Mnu_Del_Conf(); return; }
+    if(MenuDin == 37)                    { Mnu_Confirmar(); return; }
+}
+function Menu_Din_Abre() {
+    if(!get_ival(PS5_R1))           return;
+    if(!event_press(PS5_OPTIONS))   return;
+    if(MenuDin > 0) {
+        MenuDin = 0;
+        Update_OLED();
+        return;
+    }
+    MenuDin    = 1;
+    MenuCursor = 0;
+    ScrollTop  = 0;
+    Update_OLED();
+}
+function Menu_Din_Bloqueia() {
+    if(MenuDin == 0) return;
+    set_val(PS5_TRIANGLE, 0); set_val(PS5_CIRCLE,  0);
+    set_val(PS5_SQUARE,   0); set_val(PS5_CROSS,   0);
+    set_val(PS5_L1, 0); set_val(PS5_L2, 0); set_val(PS5_L3, 0);
+    set_val(PS5_R1, 0); set_val(PS5_R2, 0); set_val(PS5_R3, 0);
+    set_val(PS5_UP, 0); set_val(PS5_DOWN,  0);
+    set_val(PS5_LEFT, 0); set_val(PS5_RIGHT, 0);
+}
+function Menu_Din_Zera() {
+    if(MenuDin == 0 || !get_ival(PS5_SQUARE)) {
+        Sq_Timer = 0;
+        return;
+    }
+    Sq_Timer = Sq_Timer + get_rtime();
+    if(Sq_Timer < TIME_SQ_RESET) return;
+    Reset_Page();
+    Sq_Timer = 0;
+    Update_OLED();
+}
+function Menu_Din_Fecha() {
+    if(!get_ival(PS5_CIRCLE)) {
+        Circle_Timer     = 0;
+        Flag_Circle_Hold = FALSE;
+        return;
+    }
+    if(MenuDin != 1) return;
+    Circle_Timer = Circle_Timer + get_rtime();
+    if(Circle_Timer < TIME_CIRCLE_CLOSE) return;
+    if(Flag_Circle_Hold) return;
+    Flag_Circle_Hold = TRUE;
+    MenuDin = 0;
+    Update_OLED();
+}
+function Menu_Din_Cursor_Salva() {
+    if(MenuDin <= 1)          return;
+    if(MenuDin != MenuDin_Ant) return;
+    Save_Cur(MenuDin);
+}
+function Menu_Din_Cursor_Troca() {
+    if(MenuDin == MenuDin_Ant) return;
+    if(MenuDin > 1) Load_Cur(MenuDin);
+    MenuDin_Ant = MenuDin;
+    Update_OLED();
+}
+function Mnu_Lista() {
+    set_val(PS5_OPTIONS, 0);
+    if(event_press(PS5_DOWN)) {
+        if(get_ival(PS5_L2) && MenuCursor < Total_Inst - 1) {
+            Swap_Pos(MenuCursor + 1, MenuCursor + 2);
+            MenuCursor++;
+            Ajust_Scroll_Down();
+        } else if(!get_ival(PS5_L2)) {
+            MenuCursor++;
+            if(Total_Inst < MAX_INST) {
+                if(MenuCursor > Total_Inst) MenuCursor = 0;
+            } else {
+                if(MenuCursor >= Total_Inst) MenuCursor = 0;
+            }
+            Ajust_Scroll_Down();
+        }
+        Update_OLED();
+    }
+    if(event_press(PS5_UP)) {
+        if(get_ival(PS5_L2) && MenuCursor > 0 && MenuCursor < Total_Inst) {
+            Swap_Pos(MenuCursor, MenuCursor + 1);
+            MenuCursor--;
+            Ajust_Scroll_Up();
+        } else if(!get_ival(PS5_L2)) {
+            MenuCursor--;
+            if(MenuCursor < 0) {
+                if(Total_Inst < MAX_INST) MenuCursor = Total_Inst;
+                else                      MenuCursor = Total_Inst - 1;
+            }
+            Ajust_Scroll_Up();
+        }
+        Update_OLED();
+    }
+    if(event_press(PS5_CROSS)) {
+        if(MenuCursor == Total_Inst && Total_Inst < MAX_INST) {
+            Criar_Instancia();
+            Update_OLED();
+        } else {
+            WzSlot      = MenuCursor + 1;
+            Load_Wz(WzSlot);
+            Reset_Cursors();
+            MenuDin     = 36;
+            Wz_SubCursor = 0;
+            Wz_Entrando = TRUE;
+            Update_OLED();
+        }
+    }
+    if(event_release(PS5_CIRCLE)) {
+        MenuDin = 0;
+        Update_OLED();
+    }
+    if(MenuCursor < Total_Inst && get_ival(PS5_TRIANGLE)) {
+        Tri_Timer = Tri_Timer + get_rtime();
+        if(Tri_Timer >= TIME_TRI_DELETE) {
+            Del_Slot  = MenuCursor + 1;
+            MenuDin   = MENUDIN_DEL_CONF;
+            Tri_Timer = 0;
+            Update_OLED();
+        }
+    } else {
+        Tri_Timer = 0;
+    }
+}
+function Mnu_Alfa() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; Load_Wz_Fonte(WzSlot); }
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        Commit_Wz_Fonte(WzSlot);
+        if(Beta_Cat(Wz_Fonte_Tipo) == CAT_BOTAO) {
+            MenuDin = 102;
+        } else {
+            Load_Wz_Cond(WzSlot);
+            MenuDin = 101;
+        }
+        Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Commit_Wz_Fonte(WzSlot);
+        MenuDin = 36;
+        Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_UP))   { Wz_SubCursor--; if(Wz_SubCursor < 0) Wz_SubCursor = 2; Update_OLED(); }
+    if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > 2) Wz_SubCursor = 0; Update_OLED(); }
+    if(event_press(PS5_LEFT)) {
+        if(Wz_SubCursor == 0) { Wz_Fonte_Tipo--; if(Wz_Fonte_Tipo < 0) Wz_Fonte_Tipo = 22; }
+        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 2) { Wz_Delay--; if(Wz_Delay < 0) Wz_Delay = 3; }
+        Update_OLED();
+    }
+    if(event_press(PS5_RIGHT)) {
+        if(Wz_SubCursor == 0) { Wz_Fonte_Tipo++; if(Wz_Fonte_Tipo > 22) Wz_Fonte_Tipo = 0; }
+        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 2) { Wz_Delay++; if(Wz_Delay > 3) Wz_Delay = 0; }
+        Update_OLED();
+    }
+}
+function Mnu_Beta() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; Wz_ScrTop = 0; }
+    Bt_Cat = Beta_Cat(Wz_Fonte_Tipo);
+    if(Bt_Cat == CAT_TOUCH)          Bt_Max = 0;
+    else if(Bt_Cat == CAT_GATILHO)   Bt_Max = 2;
+    else if(Bt_Cat == CAT_NENHUMA)   Bt_Max = 1;
+    else                             Bt_Max = 3;
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        Commit_Wz_Cond(WzSlot);
+        MenuDin = 102; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Commit_Wz_Cond(WzSlot);
+        MenuDin = 100; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_UP))   { Wz_SubCursor--; if(Wz_SubCursor < 0) Wz_SubCursor = Bt_Max; Ajust_Scr_Cond(); Update_OLED(); }
+    if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > Bt_Max) Wz_SubCursor = 0; Ajust_Scr_Cond(); Update_OLED(); }
+    Bt_Campo = Wz_SubCursor;
+    if(Bt_Cat == CAT_NENHUMA && Wz_SubCursor == 1) Bt_Campo = 3;
+    if(Bt_Cat == CAT_NENHUMA && Bt_Campo == 3 && (event_press(PS5_LEFT) || event_press(PS5_RIGHT))) {
+        if(Wz_Cond_Dir == F1_DIR_NEGATIVO) Wz_Cond_Dir = F1_DIR_ABSOLUTO;
+        else                               Wz_Cond_Dir = F1_DIR_NEGATIVO;
+        Update_OLED();
+        return;
+    }
+    if(event_press(PS5_LEFT)) {
+        if(Bt_Campo == 0) { Wz_Cond_Mult--; if(Wz_Cond_Mult < 0) Wz_Cond_Mult = 0; }
+        else if(Bt_Campo == 1) { Wz_Cond_ThrIn--; if(Wz_Cond_ThrIn < 0) Wz_Cond_ThrIn = 0; }
+        else if(Bt_Campo == 2) { Wz_Cond_ThrOut--; if(Wz_Cond_ThrOut < 0) Wz_Cond_ThrOut = 0; }
+        else if(Bt_Campo == 3) { Wz_Cond_Dir--; if(Wz_Cond_Dir < 0) Wz_Cond_Dir = 2; }
+        Update_OLED();
+    }
+    if(event_press(PS5_RIGHT)) {
+        if(Bt_Campo == 0) { Wz_Cond_Mult++; if(Wz_Cond_Mult > 18) Wz_Cond_Mult = 18; }
+        else if(Bt_Campo == 1) { Wz_Cond_ThrIn++; if(Wz_Cond_ThrIn > 20) Wz_Cond_ThrIn = 20; }
+        else if(Bt_Campo == 2) { Wz_Cond_ThrOut++; if(Wz_Cond_ThrOut > 19) Wz_Cond_ThrOut = 19; }
+        else if(Bt_Campo == 3) { Wz_Cond_Dir++; if(Wz_Cond_Dir > 2) Wz_Cond_Dir = 0; }
+        Update_OLED();
+    }
+}
+function Mnu_Gama_Lista() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; Wz_ScrTop = 0; Load_Wz_Gatilho(WzSlot); }
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        Commit_Wz_Gatilho(WzSlot);
+        Load_Wz_Tipo(WzSlot);
+        MenuDin = 104; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Commit_Wz_Gatilho(WzSlot);
+        if(Beta_Cat(Wz_Fonte_Tipo) == CAT_BOTAO) { MenuDin = 100; }
+        else                                      { MenuDin = 101; }
+        Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_UP)) {
+        Wz_Gatilho_Lista_Cur--; if(Wz_Gatilho_Lista_Cur < 0) Wz_Gatilho_Lista_Cur = 4;
+        if(Wz_Gatilho_Lista_Cur < Wz_ScrTop) Wz_ScrTop = Wz_Gatilho_Lista_Cur;
+        if(Wz_Gatilho_Lista_Cur > Wz_ScrTop + 1) Wz_ScrTop = Wz_Gatilho_Lista_Cur - 1;
+        if(Wz_Gatilho_Lista_Cur == 4) Wz_ScrTop = 3;
+        Update_OLED();
+    }
+    if(event_press(PS5_DOWN)) {
+        Wz_Gatilho_Lista_Cur++; if(Wz_Gatilho_Lista_Cur > 4) Wz_Gatilho_Lista_Cur = 0;
+        if(Wz_Gatilho_Lista_Cur < Wz_ScrTop) Wz_ScrTop = Wz_Gatilho_Lista_Cur;
+        if(Wz_Gatilho_Lista_Cur > Wz_ScrTop + 1) Wz_ScrTop = Wz_Gatilho_Lista_Cur - 1;
+        if(Wz_Gatilho_Lista_Cur == 0) Wz_ScrTop = 0;
+        Update_OLED();
+    }
+    if(event_press(PS5_CROSS)) {
+        MenuDin = 103; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+}
+function Mnu_Gama_Cfg() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; Wz_ScrTop = 0; }
+    Gc_Tipo = Wz_Gatilho_Lista_Cur;
+    Gc_Lim  = Gc_Ultimo(Gc_Tipo);
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        Commit_Wz_Gatilho(WzSlot);
+        MenuDin = 102; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Commit_Wz_Gatilho(WzSlot);
+        MenuDin = 102; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_UP))   { Wz_SubCursor--; if(Wz_SubCursor < 0) Wz_SubCursor = Gc_Lim; Ajust_Scr_Gama(); Update_OLED(); }
+    if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > Gc_Lim) Wz_SubCursor = 0; Ajust_Scr_Gama(); Update_OLED(); }
+    Gc_Cp = Gc_Campo(Gc_Tipo, Wz_SubCursor);
+    if(event_press(PS5_LEFT)) {
+        if(Gc_Cp == 0) {
+            if(Gc_Tipo == 0)      { Wz_Gatilho_Duplo_Btn--;  if(Wz_Gatilho_Duplo_Btn < 0)  Wz_Gatilho_Duplo_Btn = 16; }
+            else if(Gc_Tipo == 1) { Wz_Gatilho_Final_Btn--;  if(Wz_Gatilho_Final_Btn < 0)  Wz_Gatilho_Final_Btn = 16; }
+            else if(Gc_Tipo == 2) { Wz_Gatilho_Hphold_Btn--; if(Wz_Gatilho_Hphold_Btn < 0) Wz_Gatilho_Hphold_Btn = 16; }
+            else if(Gc_Tipo == 4) { Wz_Blok--; if(Wz_Blok < 0) Wz_Blok = 16; }
+            else                  { Wz_Gatilho_FA_Btn--;     if(Wz_Gatilho_FA_Btn < 0)     Wz_Gatilho_FA_Btn = 16; }
+        } else if(Gc_Cp == 1) {
+            if(Gc_Tipo == 2) { Wz_Gatilho_Hphold_Tempo--; if(Wz_Gatilho_Hphold_Tempo < 0) Wz_Gatilho_Hphold_Tempo = 62; }
+            else             { Wz_Gatilho_FA_Tempo--;     if(Wz_Gatilho_FA_Tempo < 0)     Wz_Gatilho_FA_Tempo = 7; }
+        } else if(Gc_Cp == 2) {
+            Wz_Gatilho_Hold_Modo = !Wz_Gatilho_Hold_Modo;
+        } else if(Gc_Cp == 3) {
+            Wz_Fin = Wz_Fin ^ (1 << Gatilho_Idx(Gc_Tipo));
+        } else if(Gc_Cp == 4) {
+            Wz_Fin = Wz_Fin ^ (1 << (SHIFT_VE + Gatilho_Idx(Gc_Tipo)));
+        }
+        Update_OLED();
+    }
+    if(event_press(PS5_RIGHT)) {
+        if(Gc_Cp == 0) {
+            if(Gc_Tipo == 0)      { Wz_Gatilho_Duplo_Btn++;  if(Wz_Gatilho_Duplo_Btn > 16)  Wz_Gatilho_Duplo_Btn = 0; }
+            else if(Gc_Tipo == 1) { Wz_Gatilho_Final_Btn++;  if(Wz_Gatilho_Final_Btn > 16)  Wz_Gatilho_Final_Btn = 0; }
+            else if(Gc_Tipo == 2) { Wz_Gatilho_Hphold_Btn++; if(Wz_Gatilho_Hphold_Btn > 16) Wz_Gatilho_Hphold_Btn = 0; }
+            else if(Gc_Tipo == 4) { Wz_Blok++; if(Wz_Blok > 16) Wz_Blok = 0; }
+            else                  { Wz_Gatilho_FA_Btn++;     if(Wz_Gatilho_FA_Btn > 16)     Wz_Gatilho_FA_Btn = 0; }
+        } else if(Gc_Cp == 1) {
+            if(Gc_Tipo == 2) { Wz_Gatilho_Hphold_Tempo++; if(Wz_Gatilho_Hphold_Tempo > 62) Wz_Gatilho_Hphold_Tempo = 0; }
+            else             { Wz_Gatilho_FA_Tempo++;     if(Wz_Gatilho_FA_Tempo > 7)     Wz_Gatilho_FA_Tempo = 0; }
+        } else if(Gc_Cp == 2) {
+            Wz_Gatilho_Hold_Modo = !Wz_Gatilho_Hold_Modo;
+        } else if(Gc_Cp == 3) {
+            Wz_Fin = Wz_Fin ^ (1 << Gatilho_Idx(Gc_Tipo));
+        } else if(Gc_Cp == 4) {
+            Wz_Fin = Wz_Fin ^ (1 << (SHIFT_VE + Gatilho_Idx(Gc_Tipo)));
+        }
+        Update_OLED();
+    }
+}
+function Mnu_Delta_Tipo() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; }
+    if(event_press(PS5_CROSS)) {
+        Commit_Wz_Tipo(WzSlot);
+        MenuDin = 105; Wz_SubCursor = 0; Wz_ScrTop = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        Commit_Wz_Tipo(WzSlot);
+        MenuDin = 107; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Commit_Wz_Tipo(WzSlot);
+        MenuDin = 102; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_LEFT))  { Wz_Tipo--; if(Wz_Tipo < 0) Wz_Tipo = 2; Update_OLED(); }
+    if(event_press(PS5_RIGHT)) { Wz_Tipo++; if(Wz_Tipo > 2) Wz_Tipo = 0; Update_OLED(); }
+}
+function Mnu_Delta_Dst() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; Wz_SubCursor = 0; Wz_ScrTop = 0; }
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        Commit_Wz_Tipo(WzSlot);
+        MenuDin = 104; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Commit_Wz_Tipo(WzSlot);
+        MenuDin = 104; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(Wz_Tipo == DST_TIPO_TURBO) {
+        Work_B = 10;
+        if(event_press(PS5_UP))   { Wz_SubCursor--; if(Wz_SubCursor < 0)      Wz_SubCursor = Work_B; Ajust_Scr_Btn(); Update_OLED(); }
+        if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > Work_B) Wz_SubCursor = 0;      Ajust_Scr_Btn(); Update_OLED(); }
+        if(event_press(PS5_LEFT)) {
+            if(Wz_SubCursor == 0)      { Wz_Turbo_Lat--;    if(Wz_Turbo_Lat < 0)    Wz_Turbo_Lat = 15; }
+            else if(Wz_SubCursor == 1) { Wz_Turbo_Modo--;   if(Wz_Turbo_Modo < 0)   Wz_Turbo_Modo = 3; }
+            else if(Wz_SubCursor == 2) { Wz_Turbo_Ciclos--; if(Wz_Turbo_Ciclos < 0) Wz_Turbo_Ciclos = 7; }
+            else if(Wz_SubCursor == 3) { Wz_Cmb_D1--; if(Wz_Cmb_D1 < 0) Wz_Cmb_D1 = 18; }
+            else if(Wz_SubCursor == 4) { Wz_Cmb_T1--; if(Wz_Cmb_T1 < 0) Wz_Cmb_T1 = 7; }
+            else if(Wz_SubCursor == 5) { Wz_Cmb_D2--; if(Wz_Cmb_D2 < 0) Wz_Cmb_D2 = 18; }
+            else if(Wz_SubCursor == 6) { Wz_Cmb_T2--; if(Wz_Cmb_T2 < 0) Wz_Cmb_T2 = 7; }
+            else if(Wz_SubCursor == 7) { Wz_Cmb_D3--; if(Wz_Cmb_D3 < 0) Wz_Cmb_D3 = 18; }
+            else if(Wz_SubCursor == 8) { Wz_Cmb_T3--; if(Wz_Cmb_T3 < 0) Wz_Cmb_T3 = 7; }
+            else if(Wz_SubCursor == 9) { Wz_Cmb_D4--; if(Wz_Cmb_D4 < 0) Wz_Cmb_D4 = 18; }
+            else                       { Wz_Cmb_T4--; if(Wz_Cmb_T4 < 0) Wz_Cmb_T4 = 7; }
+            Update_OLED();
+        }
+        if(event_press(PS5_RIGHT)) {
+            if(Wz_SubCursor == 0)      { Wz_Turbo_Lat++;    if(Wz_Turbo_Lat > 15)    Wz_Turbo_Lat = 0; }
+            else if(Wz_SubCursor == 1) { Wz_Turbo_Modo++;   if(Wz_Turbo_Modo > 3)    Wz_Turbo_Modo = 0; }
+            else if(Wz_SubCursor == 2) { Wz_Turbo_Ciclos++; if(Wz_Turbo_Ciclos > 7)  Wz_Turbo_Ciclos = 0; }
+            else if(Wz_SubCursor == 3) { Wz_Cmb_D1++; if(Wz_Cmb_D1 > 18) Wz_Cmb_D1 = 0; }
+            else if(Wz_SubCursor == 4) { Wz_Cmb_T1++; if(Wz_Cmb_T1 > 7)  Wz_Cmb_T1 = 0; }
+            else if(Wz_SubCursor == 5) { Wz_Cmb_D2++; if(Wz_Cmb_D2 > 18) Wz_Cmb_D2 = 0; }
+            else if(Wz_SubCursor == 6) { Wz_Cmb_T2++; if(Wz_Cmb_T2 > 7)  Wz_Cmb_T2 = 0; }
+            else if(Wz_SubCursor == 7) { Wz_Cmb_D3++; if(Wz_Cmb_D3 > 18) Wz_Cmb_D3 = 0; }
+            else if(Wz_SubCursor == 8) { Wz_Cmb_T3++; if(Wz_Cmb_T3 > 7)  Wz_Cmb_T3 = 0; }
+            else if(Wz_SubCursor == 9) { Wz_Cmb_D4++; if(Wz_Cmb_D4 > 18) Wz_Cmb_D4 = 0; }
+            else                       { Wz_Cmb_T4++; if(Wz_Cmb_T4 > 7)  Wz_Cmb_T4 = 0; }
+            Update_OLED();
+        }
+    } else {
+        if(event_press(PS5_UP))   { Wz_SubCursor--; if(Wz_SubCursor < 0) Wz_SubCursor = 1; Update_OLED(); }
+        if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > 1) Wz_SubCursor = 0; Update_OLED(); }
+        if(event_press(PS5_LEFT)) {
+            if(Wz_SubCursor == 0) { Wz_Cmb_D1--; if(Wz_Cmb_D1 < 0) Wz_Cmb_D1 = 18; }
+            else                  { Wz_Cmb_D2--; if(Wz_Cmb_D2 < 0) Wz_Cmb_D2 = 18; }
+            Update_OLED();
+        }
+        if(event_press(PS5_RIGHT)) {
+            if(Wz_SubCursor == 0) { Wz_Cmb_D1++; if(Wz_Cmb_D1 > 18) Wz_Cmb_D1 = 0; }
+            else                  { Wz_Cmb_D2++; if(Wz_Cmb_D2 > 18) Wz_Cmb_D2 = 0; }
+            Update_OLED();
+        }
+    }
+}
+function Mnu_Zeta_Sel() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; }
+    Work_B = Total_Inst - 2;
+    if(Work_B < 0) Work_B = 0;
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        Commit_Wz_Mod(Wz_Mod_Tipo);
+        MenuDin = 107; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Commit_Wz_Mod(Wz_Mod_Tipo);
+        MenuDin = 107; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_UP))   { Wz_SubCursor--; if(Wz_SubCursor < 0)      Wz_SubCursor = Work_B; Ajust_Scr_Btn(); Update_OLED(); }
+    if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > Work_B) Wz_SubCursor = 0;      Ajust_Scr_Btn(); Update_OLED(); }
+    if(event_press(PS5_LEFT) || event_press(PS5_RIGHT)) {
+        Work_C = Mod_Row_To_Inst(Wz_SubCursor);
+        if(Work_C <= Total_Inst) Wz_Mod_Sel = Wz_Mod_Sel ^ (1 << (Work_C - 1));
+        Update_OLED();
+    }
+}
+function Mnu_Zeta_Lista() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; }
+    if(event_press(PS5_CROSS)) {
+        Load_Wz_Mod(Wz_Mod_Tipo);
+        MenuDin = 106; Wz_SubCursor = 0; Wz_ScrTop = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        MenuDin = 37; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        Load_Wz_Tipo(WzSlot);
+        MenuDin = 104; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_UP))   { Wz_Mod_Tipo--; if(Wz_Mod_Tipo < 0) Wz_Mod_Tipo = 2; Update_OLED(); }
+    if(event_press(PS5_DOWN)) { Wz_Mod_Tipo++; if(Wz_Mod_Tipo > 2) Wz_Mod_Tipo = 0; Update_OLED(); }
+}
+function Mnu_Dominios() {
+    set_val(PS5_OPTIONS, 0);
+    if(Wz_Entrando) { Wz_Entrando = FALSE; }
+    if(event_press(PS5_R1) && !get_ival(PS5_OPTIONS)) {
+        MenuDin = 100; Wz_SubCursor = 0; Wz_Entrando = TRUE;
+        Update_OLED();
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        MenuDin    = 1;
+        MenuCursor = WzSlot - 1;
+        Ajust_Scroll_Up();
+        Update_OLED();
+    }
+    if(event_press(PS5_UP))   { Wz_SubCursor--; if(Wz_SubCursor < 0) Wz_SubCursor = 3; Update_OLED(); }
+    if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > 3) Wz_SubCursor = 0; Update_OLED(); }
+    if(event_press(PS5_LEFT) || event_press(PS5_RIGHT)) {
+        if(Wz_SubCursor == 0) Wz_S1 = !Wz_S1;
+        if(Wz_SubCursor == 1) Wz_S2 = !Wz_S2;
+        if(Wz_SubCursor == 2) Wz_S3 = !Wz_S3;
+        if(Wz_SubCursor == 3) Wz_S4 = !Wz_S4;
+        Update_OLED();
+    }
+}
+function Mnu_Del_Conf() {
+    set_val(PS5_OPTIONS, 0);
+    set_val(PS5_TRIANGLE, 0);
+    if(event_press(PS5_CROSS)) {
+        Deletar_Instancia(Del_Slot);
+        if(MenuCursor >= Total_Inst && Total_Inst > 0) {
+            MenuCursor = Total_Inst - 1;
+        }
+        if(Total_Inst == 0) MenuCursor = 0;
+        Ajust_Scroll_Up();
+        MenuDin = 1;
+        Update_OLED();
+    }
+    if(event_release(PS5_CIRCLE)) {
+        Del_Slot = 0;
+        MenuDin  = 1;
+        Update_OLED();
+    }
+}
+function Mnu_Confirmar() {
+    set_val(PS5_OPTIONS, 0);
+    set_val(PS5_SHARE, 0);
+    if(Wz_Entrando) {
+        Wz_Entrando = FALSE;
+    } else {
+        if(event_press(PS5_CROSS)) {
+            Commit_Wz(WzSlot);
+            MenuDin    = 36;
+            Wz_SubCursor = 0;
+            Wz_Entrando  = TRUE;
+            Update_OLED();
+        }
+    }
+    if(event_press(PS5_L1) || event_release(PS5_CIRCLE)) {
+        MenuDin = 107;
+        Wz_SubCursor = 0;
+        Wz_Entrando  = TRUE;
+        Update_OLED();
+    }
+}
+function Menu_Din_Saida() {
+    if(MenuDin == 0 && MenuDin_Prev != 0) Reset_Perfil();
+    MenuDin_Prev = MenuDin;
+}
+function Menu_Status() {
+    Menu_Nivel();
+    Menu_Touchpad();
+}
+function Menu_Nivel() {
+    if(!Status_Menu)     return;
+    if(get_ival(PS5_R1)) return;
+    if(MenuDin > 0)      return;
+    if(event_release(PS5_OPTIONS)) Menu_Alterna();
+    if(MenuLevel == 0) {
+        update_leds();
+        return;
+    }
+    if(event_press(PS5_CROSS))  { MenuLevel++; Update_OLED(); }
+    if(event_press(PS5_CIRCLE)) { MenuLevel--; Update_OLED(); }
+    if(get_ival(PS5_CIRCLE) && get_ptime(PS5_CIRCLE) > TIME_CIRCLE_CLOSE && !Flag_Circle_Hold) Menu_Fecha();
+    colorled(0, 0, 0, 0);
+}
+function Menu_Alterna() {
+    if(MenuLevel == 0) MenuLevel = 1;
+    else               MenuLevel = 0;
+    Dc_Touch = 0;
+    Update_OLED();
+}
+function Menu_Fecha() {
+    MenuLevel = 0;
+    Dc_Touch  = 0;
+    Update_OLED();
+}
+function Menu_Touchpad() {
+    if(MenuLevel == 0) return;
+    if(Dc_Touch > 0) Dc_Touch = Dc_Touch - get_rtime();
+    if(!get_ival(PS5_L2) || !event_press(PS5_DOWN)) return;
+    if(Dc_Touch > 0) FingOff_Enabled = !FingOff_Enabled;
+    else             Dc_Touch = TIME_SHORT_PRESS;
+}
+function Tela_Manter() {
+    Tela_Redesenho();
+    if(get_ival(PS5_PS)) Update_OLED();
+    if(OLED_Timer > 0) {
+        OLED_Timer = OLED_Timer - get_rtime();
+        if(OLED_Timer <= 0) cls_oled(0);
+    }
+    if(CurrentMode != LastMode) {
+        Update_OLED();
+        LastMode = CurrentMode;
+    }
+}
+function Menu_Disponivel() {
+    if(CurrentMode > 0) {
+        Status_Menu = TRUE;
+        return;
+    }
+    Status_Menu = FALSE;
+    MenuDin     = 0;
+    MenuLevel   = 0;
+}
+function Acc_Um(idx, val) {
+    if(idx == 0)  { if(abs(val) > abs(Acc_00)) Acc_00 = val; }
+    if(idx == 1)  { if(abs(val) > abs(Acc_01)) Acc_01 = val; }
+    if(idx == 2)  { if(abs(val) > abs(Acc_02)) Acc_02 = val; }
+    if(idx == 3)  { if(abs(val) > abs(Acc_03)) Acc_03 = val; }
+    if(idx == 4)  { if(abs(val) > abs(Acc_04)) Acc_04 = val; }
+    if(idx == 5)  { if(abs(val) > abs(Acc_05)) Acc_05 = val; }
+    if(idx == 6)  { if(abs(val) > abs(Acc_06)) Acc_06 = val; }
+    if(idx == 7)  { if(abs(val) > abs(Acc_07)) Acc_07 = val; }
+    if(idx == 8)  { if(abs(val) > abs(Acc_08)) Acc_08 = val; }
+    if(idx == 9)  { if(abs(val) > abs(Acc_09)) Acc_09 = val; }
+    if(idx == 10) { if(abs(val) > abs(Acc_10)) Acc_10 = val; Acc_Eixo_Tocado = Acc_Eixo_Tocado | 1; }
+    if(idx == 11) { if(abs(val) > abs(Acc_11)) Acc_11 = val; Acc_Eixo_Tocado = Acc_Eixo_Tocado | 2; }
+    if(idx == 12) { if(abs(val) > abs(Acc_12)) Acc_12 = val; Acc_Eixo_Tocado = Acc_Eixo_Tocado | 4; }
+    if(idx == 13) { if(abs(val) > abs(Acc_13)) Acc_13 = val; Acc_Eixo_Tocado = Acc_Eixo_Tocado | 8; }
+    if(idx == 14) { if(abs(val) > abs(Acc_14)) Acc_14 = val; }
+    if(idx == 15) { if(abs(val) > abs(Acc_15)) Acc_15 = val; }
+    if(idx == 16) { if(abs(val) > abs(Acc_16)) Acc_16 = val; }
+    if(idx == 17) { if(abs(val) > abs(Acc_17)) Acc_17 = val; }
+}
+function Escrever_Destino(mask, val) {
+    if((mask >> 0)  & 1) Acc_Um(0,  val);
+    if((mask >> 1)  & 1) Acc_Um(1,  val);
+    if((mask >> 2)  & 1) Acc_Um(2,  val);
+    if((mask >> 3)  & 1) Acc_Um(3,  val);
+    if((mask >> 4)  & 1) Acc_Um(4,  val);
+    if((mask >> 5)  & 1) Acc_Um(5,  val);
+    if((mask >> 6)  & 1) Acc_Um(6,  val);
+    if((mask >> 7)  & 1) Acc_Um(7,  val);
+    if((mask >> 8)  & 1) Acc_Um(8,  val);
+    if((mask >> 9)  & 1) Acc_Um(9,  val);
+    if((mask >> 10) & 1) Acc_Um(10, val);
+    if((mask >> 11) & 1) Acc_Um(11, val);
+    if((mask >> 12) & 1) Acc_Um(12, val);
+    if((mask >> 13) & 1) Acc_Um(13, val);
+    if((mask >> 14) & 1) Acc_Um(14, val);
+    if((mask >> 15) & 1) Acc_Um(15, val);
+    if((mask >> 16) & 1) Acc_Um(16, val);
+    if((mask >> 17) & 1) Acc_Um(17, val);
+}
+function Zerar_Acc() {
+    Acc_00=0; Acc_01=0; Acc_02=0; Acc_03=0; Acc_04=0; Acc_05=0; Acc_06=0;
+    Acc_07=0; Acc_08=0; Acc_09=0; Acc_10=0; Acc_11=0; Acc_12=0; Acc_13=0;
+    Acc_14=0; Acc_15=0; Acc_16=0; Acc_17=0;
+    Acc_Eixo_Tocado = 0;
+}
+function Aplicar_Acc() {
+    if(Acc_00 != 0) set_val(PS5_L1,       abs(Acc_00));
+    if(Acc_01 != 0) set_val(PS5_L2,       abs(Acc_01));
+    if(Acc_02 != 0) set_val(PS5_L3,       abs(Acc_02));
+    if(Acc_03 != 0) set_val(PS5_R1,       abs(Acc_03));
+    if(Acc_04 != 0) set_val(PS5_R2,       abs(Acc_04));
+    if(Acc_05 != 0) set_val(PS5_R3,       abs(Acc_05));
+    if(Acc_06 != 0) set_val(PS5_CROSS,    abs(Acc_06));
+    if(Acc_07 != 0) set_val(PS5_CIRCLE,   abs(Acc_07));
+    if(Acc_08 != 0) set_val(PS5_SQUARE,   abs(Acc_08));
+    if(Acc_09 != 0) set_val(PS5_TRIANGLE, abs(Acc_09));
+    if(Acc_10 != 0 || ((Acc_Eixo_Tocado >> 0) & 1)) set_val(PS5_LX, Acc_10);
+    if(Acc_11 != 0 || ((Acc_Eixo_Tocado >> 1) & 1)) set_val(PS5_LY, Acc_11);
+    if(Acc_12 != 0 || ((Acc_Eixo_Tocado >> 2) & 1)) set_val(PS5_RX, Acc_12);
+    if(Acc_13 != 0 || ((Acc_Eixo_Tocado >> 3) & 1)) set_val(PS5_RY, Acc_13);
+    if(Acc_14 != 0) set_val(PS5_UP,    abs(Acc_14));
+    if(Acc_15 != 0) set_val(PS5_DOWN,  abs(Acc_15));
+    if(Acc_16 != 0) set_val(PS5_LEFT,  abs(Acc_16));
+    if(Acc_17 != 0) set_val(PS5_RIGHT, abs(Acc_17));
+}
+function Set_Btn_Fisico(idx, val) {
+    if(idx == 0)  set_val(PS5_L1, val);
+    if(idx == 1)  set_val(PS5_L2, val);
+    if(idx == 2)  set_val(PS5_L3, val);
+    if(idx == 3)  set_val(PS5_R1, val);
+    if(idx == 4)  set_val(PS5_R2, val);
+    if(idx == 5)  set_val(PS5_R3, val);
+    if(idx == 6)  set_val(PS5_CROSS, val);
+    if(idx == 7)  set_val(PS5_CIRCLE, val);
+    if(idx == 8)  set_val(PS5_SQUARE, val);
+    if(idx == 9)  set_val(PS5_TRIANGLE, val);
+    if(idx == 10) set_val(PS5_UP, val);
+    if(idx == 11) set_val(PS5_DOWN, val);
+    if(idx == 12) set_val(PS5_LEFT, val);
+    if(idx == 13) set_val(PS5_RIGHT, val);
+    if(idx == 14) set_val(PS5_TOUCH, val);
+    if(idx == 15) set_val(PS5_SHARE, val);
+}
+function Ler_Btn_Fisico(idx) {
+    if(idx <= 7) {
+        if(idx <= 3) {
+            if(idx <= 1) {
+                if(idx == 0) return get_ival(PS5_L1);
+                if(idx == 1) return get_ival(PS5_L2);
+            } else {
+                if(idx == 2) return get_ival(PS5_L3);
+                if(idx == 3) return get_ival(PS5_R1);
+            }
+        } else {
+            if(idx <= 5) {
+                if(idx == 4) return get_ival(PS5_R2);
+                if(idx == 5) return get_ival(PS5_R3);
+            } else {
+                if(idx == 6) return get_ival(PS5_CROSS);
+                if(idx == 7) return get_ival(PS5_CIRCLE);
+            }
+        }
+    } else {
+        if(idx <= 11) {
+            if(idx <= 9) {
+                if(idx == 8) return get_ival(PS5_SQUARE);
+                if(idx == 9) return get_ival(PS5_TRIANGLE);
+            } else {
+                if(idx == 10) return get_ival(PS5_UP);
+                if(idx == 11) return get_ival(PS5_DOWN);
+            }
+        } else {
+            if(idx <= 13) {
+                if(idx == 12) return get_ival(PS5_LEFT);
+                if(idx == 13) return get_ival(PS5_RIGHT);
+            } else {
+                if(idx == 14) return get_ival(PS5_TOUCH);
+                if(idx == 15) return get_ival(PS5_SHARE);
+            }
+        }
+    }
+    return 0;
+}
+function Ler_Fonte(num) {
+    Work_N = Get_Fonte_Tipo(num);
+    if(Work_N == FONTE_NENHUMA)  return 0;
+    if(Work_N == FONTE_FINGER_X) return get_ival(PS5_FINGER1X);
+    if(Work_N == FONTE_FINGER_Y) return get_ival(PS5_FINGER1Y);
+    if(Work_N == FONTE_LX)       return get_ival(PS5_LX);
+    if(Work_N == FONTE_LY)       return get_ival(PS5_LY);
+    if(Work_N == FONTE_RX)       return get_ival(PS5_RX);
+    if(Work_N == FONTE_RY)       return get_ival(PS5_RY);
+    return Ler_Btn_Fisico(Work_N - 7);
+}
+function Zona_Ativa_Fonte(num) {
+    Work_D = Get_Fonte_Tipo(num);
+    Work_C = Get_Fonte_Categoria(Work_D);
+    if(Work_C == CAT_BOTAO) {
+        return Ler_Fonte(num) != 0;
+    }
+    Work_A = Ler_Fonte(num);
+    Pipe_Thr = Get_Cond_ThrIn(num) * 5;
+    Pipe_Raw = Get_Cond_ThrOut(num) * 5;
+    Work_N = abs(Work_A);
+    if(Pipe_Raw == 0) {
+        if(Work_N < Pipe_Thr) return 0;
+    } else if(Pipe_Thr <= Pipe_Raw) {
+        if(Work_N < Pipe_Thr || Work_N > Pipe_Raw) return 0;
+    } else {
+        if(Work_N > Pipe_Raw && Work_N < Pipe_Thr) return 0;
+    }
+    if(Work_C == CAT_EIXO) {
+        if(Get_Cond_Dir(num) == F1_DIR_POSITIVO && Work_A <= 0) return 0;
+        if(Get_Cond_Dir(num) == F1_DIR_NEGATIVO && Work_A >= 0) return 0;
+    }
+    return 1;
+}
+function Suprime_Fonte(num) {
+    Work_N = Get_Fonte_Tipo(num);
+    if(Work_N == FONTE_NENHUMA)  return;
+    if(Work_N == FONTE_FINGER_X) { set_val(PS5_FINGER1X, 0); return; }
+    if(Work_N == FONTE_FINGER_Y) { set_val(PS5_FINGER1Y, 0); return; }
+    if(Work_N == FONTE_LX)       { set_val(PS5_LX, 0); return; }
+    if(Work_N == FONTE_LY)       { set_val(PS5_LY, 0); return; }
+    if(Work_N == FONTE_RX)       { set_val(PS5_RX, 0); return; }
+    if(Work_N == FONTE_RY)       { set_val(PS5_RY, 0); return; }
+    Set_Btn_Fisico(Work_N - 7, 0);
+}
+function Religa_Fonte(num) {
+    Work_E = 0;
+    if(Zona_Ativa_Fonte(num)) Work_E = 1;
+    if(Work_E && !((Src_Acima_Fonte >> (num - 1)) & 1) && ((Resp_Off_Fonte >> (num - 1)) & 1)) {
+        Resp_Off_Fonte = Resp_Off_Fonte & (~(1 << (num - 1)));
+        Inst_Ativa = Inst_Ativa | (1 << (num - 1));
+        Excl_Veto  = Excl_Veto  & (~(1 << (num - 1)));
+    }
+    if(Work_E) Src_Acima_Fonte = Src_Acima_Fonte | (1 << (num - 1));
+    else       Src_Acima_Fonte = Src_Acima_Fonte & (~(1 << (num - 1)));
+}
+function Get_Delay(num) {
+    if(num == Spv_N) { return (Spv_B >> SHIFT_DELAY) & 0x3; }
+    return (Get_Spvar_B(num) >> SHIFT_DELAY) & 0x3;
+}
+function Set_Delay(num, v) {
+    Work_A = Get_Spvar_B(num) & (~(0x3 << SHIFT_DELAY));
+    Work_A = Work_A | ((v & 0x3) << SHIFT_DELAY);
+    Set_Spvar_B(num, Work_A);
+}
+function Get_FA_Tempo(num) {
+    if(num == Spv_N) { return (Spv_B >> SHIFT_AFTER_TMP) & 0x7; }
+    return (Get_Spvar_B(num) >> SHIFT_AFTER_TMP) & 0x7;
+}
+function Set_FA_Tempo(num, v) {
+    Work_A = Get_Spvar_B(num) & (~(0x7 << SHIFT_AFTER_TMP));
+    Work_A = Work_A | ((v & 0x7) << SHIFT_AFTER_TMP);
+    Set_Spvar_B(num, Work_A);
+}
+function Delay_Ms(idx) {
+    if(idx == 0) return 0;
+    if(idx == 1) return 300;
+    if(idx == 2) return 700;
+    return 1200;
+}
+function After_Ms(idx) {
+    if(idx == 0) return 50;
+    if(idx == 1) return 100;
+    if(idx == 2) return 150;
+    if(idx == 3) return 200;
+    if(idx == 4) return 300;
+    if(idx == 5) return 500;
+    if(idx == 6) return 1000;
+    return 2000;
+}
+function Get_Gatilho_Hphold_Btn(num) {
+    if(num == Spv_N) { return (Spv_C >> SHIFT_GATILHO_HPHOLD_BTN) & 0x1F; }
+    return (Get_Spvar_C(num) >> SHIFT_GATILHO_HPHOLD_BTN) & 0x1F;
+}
+function Set_Gatilho_Hphold_Btn(num, v) {
+    Work_A = Get_Spvar_C(num) & (~(0x1F << SHIFT_GATILHO_HPHOLD_BTN));
+    Work_A = Work_A | ((v & 0x1F) << SHIFT_GATILHO_HPHOLD_BTN);
+    Set_Spvar_C(num, Work_A);
+}
+function Get_Gatilho_Hphold_Tempo(num) {
+    if(num == Spv_N) { return (Spv_B >> SHIFT_GATILHO_HPHOLD_TEMPO) & 0x3F; }
+    return (Get_Spvar_B(num) >> SHIFT_GATILHO_HPHOLD_TEMPO) & 0x3F;
+}
+function Set_Gatilho_Hphold_Tempo(num, v) {
+    Work_A = Get_Spvar_B(num) & (~(0x3F << SHIFT_GATILHO_HPHOLD_TEMPO));
+    Work_A = Work_A | ((v & 0x3F) << SHIFT_GATILHO_HPHOLD_TEMPO);
+    Set_Spvar_B(num, Work_A);
+}
+function Get_Gatilho_Duplo_Btn(num) {
+    if(num == Spv_N) { Btn_Tmp = (Spv_C >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF; return Btn_Tmp / 289; }
+    Btn_Tmp = (Get_Spvar_C(num) >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF;
+    return Btn_Tmp / 289;
+}
+function Set_Gatilho_Duplo_Btn(num, v) {
+    Btn_Tmp = (Get_Spvar_C(num) >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF;
+    Btn_Tmp = (v & 0x1F) * 289 + (Btn_Tmp - ((Btn_Tmp / 289) * 289));
+    Work_A = Get_Spvar_C(num) & (~(0x1FFF << SHIFT_GATILHO_TRIO_BTN));
+    Set_Spvar_C(num, Work_A | ((Btn_Tmp & 0x1FFF) << SHIFT_GATILHO_TRIO_BTN));
+}
+function Get_Gatilho_Final_Btn(num) {
+    if(num == Spv_N) { Btn_Tmp = (Spv_C >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF; return (Btn_Tmp / 17) - ((Btn_Tmp / 289) * 17); }
+    Btn_Tmp = (Get_Spvar_C(num) >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF;
+    return (Btn_Tmp / 17) - ((Btn_Tmp / 289) * 17);
+}
+function Set_Gatilho_Final_Btn(num, v) {
+    Btn_Tmp = (Get_Spvar_C(num) >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF;
+    Btn_Tmp = ((Btn_Tmp / 289) * 289) + (v & 0x1F) * 17 + (Btn_Tmp - ((Btn_Tmp / 17) * 17));
+    Work_A = Get_Spvar_C(num) & (~(0x1FFF << SHIFT_GATILHO_TRIO_BTN));
+    Set_Spvar_C(num, Work_A | ((Btn_Tmp & 0x1FFF) << SHIFT_GATILHO_TRIO_BTN));
+}
+function Get_Gatilho_FinalAfter_Btn(num) {
+    if(num == Spv_N) { Btn_Tmp = (Spv_C >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF; return Btn_Tmp - ((Btn_Tmp / 17) * 17); }
+    Btn_Tmp = (Get_Spvar_C(num) >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF;
+    return Btn_Tmp - ((Btn_Tmp / 17) * 17);
+}
+function Set_Gatilho_FinalAfter_Btn(num, v) {
+    Btn_Tmp = (Get_Spvar_C(num) >> SHIFT_GATILHO_TRIO_BTN) & 0x1FFF;
+    Btn_Tmp = ((Btn_Tmp / 17) * 17) + (v & 0x1F);
+    Work_A = Get_Spvar_C(num) & (~(0x1FFF << SHIFT_GATILHO_TRIO_BTN));
+    Set_Spvar_C(num, Work_A | ((Btn_Tmp & 0x1FFF) << SHIFT_GATILHO_TRIO_BTN));
+}
+function Get_GT_Relig(num) {
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) return GT_Relig_01;
+                if(num == 2) return GT_Relig_02;
+                if(num == 3) return GT_Relig_03;
+            } else {
+                if(num == 4) return GT_Relig_04;
+                if(num == 5) return GT_Relig_05;
+                if(num == 6) return GT_Relig_06;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) return GT_Relig_07;
+                if(num == 8) return GT_Relig_08;
+                if(num == 9) return GT_Relig_09;
+            } else {
+                if(num == 10) return GT_Relig_10;
+                if(num == 11) return GT_Relig_11;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) return GT_Relig_12;
+                if(num == 13) return GT_Relig_13;
+                if(num == 14) return GT_Relig_14;
+            } else {
+                if(num == 15) return GT_Relig_15;
+                if(num == 16) return GT_Relig_16;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) return GT_Relig_17;
+                if(num == 18) return GT_Relig_18;
+                if(num == 19) return GT_Relig_19;
+            } else {
+                if(num == 20) return GT_Relig_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_GT_Relig(num, v) {
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) GT_Relig_01=v;
+                if(num == 2) GT_Relig_02=v;
+                if(num == 3) GT_Relig_03=v;
+            } else {
+                if(num == 4) GT_Relig_04=v;
+                if(num == 5) GT_Relig_05=v;
+                if(num == 6) GT_Relig_06=v;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) GT_Relig_07=v;
+                if(num == 8) GT_Relig_08=v;
+                if(num == 9) GT_Relig_09=v;
+            } else {
+                if(num == 10) GT_Relig_10=v;
+                if(num == 11) GT_Relig_11=v;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) GT_Relig_12=v;
+                if(num == 13) GT_Relig_13=v;
+                if(num == 14) GT_Relig_14=v;
+            } else {
+                if(num == 15) GT_Relig_15=v;
+                if(num == 16) GT_Relig_16=v;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) GT_Relig_17=v;
+                if(num == 18) GT_Relig_18=v;
+                if(num == 19) GT_Relig_19=v;
+            } else {
+                if(num == 20) GT_Relig_20=v;
+            }
+        }
+    }
+}
+function Gatilho_Idx(pos) {
+    return pos;
+}
+function Gatilho_Alterna_G(num, g) {
+    if((Get_Fin(num) >> g) & 1) return 0;
+    if(Get_Fonte_Tipo(num) == FONTE_NENHUMA) return 1;
+    return 0;
+}
+function Ptime_Btn(idx) {
+    if(idx == 0)  return get_ptime(PS5_L1);
+    if(idx == 1)  return get_ptime(PS5_L2);
+    if(idx == 2)  return get_ptime(PS5_L3);
+    if(idx == 3)  return get_ptime(PS5_R1);
+    if(idx == 4)  return get_ptime(PS5_R2);
+    if(idx == 5)  return get_ptime(PS5_R3);
+    if(idx == 6)  return get_ptime(PS5_CROSS);
+    if(idx == 7)  return get_ptime(PS5_CIRCLE);
+    if(idx == 8)  return get_ptime(PS5_SQUARE);
+    if(idx == 9)  return get_ptime(PS5_TRIANGLE);
+    if(idx == 10) return get_ptime(PS5_UP);
+    if(idx == 11) return get_ptime(PS5_DOWN);
+    if(idx == 12) return get_ptime(PS5_LEFT);
+    if(idx == 13) return get_ptime(PS5_RIGHT);
+    if(idx == 14) return get_ptime(PS5_TOUCH);
+    if(idx == 15) return get_ptime(PS5_SHARE);
+    return 0;
+}
+function Press_Btn_Fisico(idx) {
+    if(idx <= 7) {
+        if(idx <= 3) {
+            if(idx <= 1) {
+                if(idx == 0) return event_press(PS5_L1);
+                if(idx == 1) return event_press(PS5_L2);
+            } else {
+                if(idx == 2) return event_press(PS5_L3);
+                if(idx == 3) return event_press(PS5_R1);
+            }
+        } else {
+            if(idx <= 5) {
+                if(idx == 4) return event_press(PS5_R2);
+                if(idx == 5) return event_press(PS5_R3);
+            } else {
+                if(idx == 6) return event_press(PS5_CROSS);
+                if(idx == 7) return event_press(PS5_CIRCLE);
+            }
+        }
+    } else {
+        if(idx <= 11) {
+            if(idx <= 9) {
+                if(idx == 8) return event_press(PS5_SQUARE);
+                if(idx == 9) return event_press(PS5_TRIANGLE);
+            } else {
+                if(idx == 10) return event_press(PS5_UP);
+                if(idx == 11) return event_press(PS5_DOWN);
+            }
+        } else {
+            if(idx <= 13) {
+                if(idx == 12) return event_press(PS5_LEFT);
+                if(idx == 13) return event_press(PS5_RIGHT);
+            } else {
+                if(idx == 14) return event_press(PS5_TOUCH);
+                if(idx == 15) return event_press(PS5_SHARE);
+            }
+        }
+    }
+    return 0;
+}
+function Get_Dc(num) {
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) return Dc_01;
+                if(num == 2) return Dc_02;
+                if(num == 3) return Dc_03;
+            } else {
+                if(num == 4) return Dc_04;
+                if(num == 5) return Dc_05;
+                if(num == 6) return Dc_06;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) return Dc_07;
+                if(num == 8) return Dc_08;
+                if(num == 9) return Dc_09;
+            } else {
+                if(num == 10) return Dc_10;
+                if(num == 11) return Dc_11;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) return Dc_12;
+                if(num == 13) return Dc_13;
+                if(num == 14) return Dc_14;
+            } else {
+                if(num == 15) return Dc_15;
+                if(num == 16) return Dc_16;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) return Dc_17;
+                if(num == 18) return Dc_18;
+                if(num == 19) return Dc_19;
+            } else {
+                if(num == 20) return Dc_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Dc(num, v) {
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) Dc_01=v;
+                if(num == 2) Dc_02=v;
+                if(num == 3) Dc_03=v;
+            } else {
+                if(num == 4) Dc_04=v;
+                if(num == 5) Dc_05=v;
+                if(num == 6) Dc_06=v;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) Dc_07=v;
+                if(num == 8) Dc_08=v;
+                if(num == 9) Dc_09=v;
+            } else {
+                if(num == 10) Dc_10=v;
+                if(num == 11) Dc_11=v;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) Dc_12=v;
+                if(num == 13) Dc_13=v;
+                if(num == 14) Dc_14=v;
+            } else {
+                if(num == 15) Dc_15=v;
+                if(num == 16) Dc_16=v;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) Dc_17=v;
+                if(num == 18) Dc_18=v;
+                if(num == 19) Dc_19=v;
+            } else {
+                if(num == 20) Dc_20=v;
+            }
+        }
+    }
+}
+function Aplicar_RespOff_Inst(num) {
+    if(Inst_Esta_Ativa(num)) {
+        Resp_Off_X = Resp_Off_X & (~(1 << (num - 1)));
+        Resp_Off_Y = Resp_Off_Y & (~(1 << (num - 1)));
+        Resp_Off_F2 = Resp_Off_F2 & (~(1 << (num - 1)));
+        Resp_Off_Fonte = Resp_Off_Fonte & (~(1 << (num - 1)));
+        Excl_Veto  = Excl_Veto  & (~(1 << (num - 1)));
+    } else {
+        Resp_Off_X = Resp_Off_X | (1 << (num - 1));
+        Resp_Off_Y = Resp_Off_Y | (1 << (num - 1));
+        Resp_Off_F2 = Resp_Off_F2 | (1 << (num - 1));
+        Resp_Off_Fonte = Resp_Off_Fonte | (1 << (num - 1));
+        Set_Estatc_Travado(num, 0);
+        Delay_Zerar(num);
+        Set_TrbSt_X(num, 0);
+    }
+}
+function Disparo_Unico(num) {
+    if(Get_Fonte_Tipo(num) != FONTE_NENHUMA) return 0;
+    if(Get_F1_Tipo(num) != DST_TIPO_TURBO) return 0;
+    if(Get_Turbo_Ciclos(num) == 0) return 0;
+    return Tem_Gatilho_Estado(num);
+}
+function Toggle_Inst(num) {
+    if(((Inst_Ativa >> (num - 1)) & 1) && Disparo_Unico(num)) {
+        Set_TrbSt_X(num, 0);
+        Delay_Zerar(num);
+        return;
+    }
+    Inst_Ativa = Inst_Ativa ^ (1 << (num - 1));
+    Aplicar_RespOff_Inst(num);
+}
+function Get_Ct(b) {
+    if(b <= 6) {
+        if(b == 0) return Ct_00;
+        if(b == 1) return Ct_01;
+        if(b == 2) return Ct_02;
+        if(b == 3) return Ct_03;
+        if(b == 4) return Ct_04;
+        if(b == 5) return Ct_05;
+        return Ct_06;
+    }
+    if(b == 7) return Ct_07;
+    if(b == 8) return Ct_08;
+    if(b == 9) return Ct_09;
+    if(b == 10) return Ct_10;
+    if(b == 11) return Ct_11;
+    if(b == 12) return Ct_12;
+    if(b == 13) return Ct_13;
+    return 0;
+}
+function Set_Ct(b, v) {
+    if(b == 0) Ct_00 = v;
+    if(b == 1) Ct_01 = v;
+    if(b == 2) Ct_02 = v;
+    if(b == 3) Ct_03 = v;
+    if(b == 4) Ct_04 = v;
+    if(b == 5) Ct_05 = v;
+    if(b == 6) Ct_06 = v;
+    if(b == 7) Ct_07 = v;
+    if(b == 8) Ct_08 = v;
+    if(b == 9) Ct_09 = v;
+    if(b == 10) Ct_10 = v;
+    if(b == 11) Ct_11 = v;
+    if(b == 12) Ct_12 = v;
+    if(b == 13) Ct_13 = v;
+}
+function Ve_Liga(num, g, b) {
+    if(!((Get_Fin(num) >> (SHIFT_VE + g)) & 1)) return FALSE;
+    if(b > 13) return FALSE;
+    if(b > 9) {
+        if((Dst_Mask(num) >> (b + 4)) & 1) return FALSE;
+    } else {
+        if((Dst_Mask(num) >> b) & 1) return FALSE;
+    }
+    return TRUE;
+}
+function G_Ler(b) {
+    if(Ve_On && ((Dv_Agora >> b) & 1)) return 100;
+    return Ler_Btn_Fisico(b);
+}
+function G_Press(b) {
+    if(!Ve_On) return Press_Btn_Fisico(b);
+    if((Cb_Antes >> b) & 1) return 0;
+    return G_Ler(b) != 0;
+}
+function G_Ptime(b) {
+    if(!Ve_On) return Ptime_Btn(b);
+    return Get_Ct(b);
+}
+function Ve_Fechar() {
+    if(!Ve_Btns) return;
+    Cb_Antes = 0;
+    Ve_I = 0;
+    while(Ve_I < 14) {
+        if((Ve_Btns >> Ve_I) & 1) {
+            if(Ler_Btn_Fisico(Ve_I) || ((Dv_Agora >> Ve_I) & 1)) {
+                Cb_Antes = Cb_Antes | (1 << Ve_I);
+                Ve_M = Get_Ct(Ve_I) + get_rtime();
+                if(Ve_M > 30000) Ve_M = 30000;
+                Set_Ct(Ve_I, Ve_M);
+            } else {
+                Set_Ct(Ve_I, 0);
+            }
+        }
+        Ve_I++;
+    }
+    Ve_M = 0;
+    if(Acc_00) Ve_M = Ve_M | 1;
+    if(Acc_01) Ve_M = Ve_M | 2;
+    if(Acc_02) Ve_M = Ve_M | 4;
+    if(Acc_03) Ve_M = Ve_M | 8;
+    if(Acc_04) Ve_M = Ve_M | 16;
+    if(Acc_05) Ve_M = Ve_M | 32;
+    if(Acc_06) Ve_M = Ve_M | 64;
+    if(Acc_07) Ve_M = Ve_M | 128;
+    if(Acc_08) Ve_M = Ve_M | 256;
+    if(Acc_09) Ve_M = Ve_M | 512;
+    if(Acc_14) Ve_M = Ve_M | 1024;
+    if(Acc_15) Ve_M = Ve_M | 2048;
+    if(Acc_16) Ve_M = Ve_M | 4096;
+    if(Acc_17) Ve_M = Ve_M | 8192;
+    Dv_Agora = Ve_M;
+}
+function Ve_Zerar() {
+    Dv_Agora = 0; Cb_Antes = 0; Ve_On = FALSE;
+    Ct_00=0; Ct_01=0; Ct_02=0; Ct_03=0; Ct_04=0; Ct_05=0; Ct_06=0;
+    Ct_07=0; Ct_08=0; Ct_09=0; Ct_10=0; Ct_11=0; Ct_12=0; Ct_13=0;
+}
+function Ve_Marcar(i, g, btn) {
+    if(btn == 0) return;
+    if(Ve_Liga(i, g, btn - 1)) Ve_Btns = Ve_Btns | (1 << (btn - 1));
+}
+function Gatilho_HPHOLD_v3(num) {
+    Work_A = Get_Gatilho_Hphold_Btn(num);
+    if(Work_A == 0) return;
+    Work_C = Work_A - 1;
+    Ve_On = FALSE; if((Msk_Ve >> (num - 1)) & 1) Ve_On = Ve_Liga(num, 2, Work_C);
+    Work_B = Hphold_Tempo_Ms(Get_Gatilho_Hphold_Tempo(num));
+    if(Get_Hold_Modo(num)) {
+        Work_D = G_Ler(Work_C);
+        if(Work_D) {
+            Hp_Press = Hp_Press | (1 << (num - 1));
+            if(G_Ptime(Work_C) >= Work_B) Hp_Travado = Hp_Travado | (1 << (num - 1));
+            return;
+        }
+        if((Hp_Press >> (num - 1)) & 1) {
+            if(!((Hp_Travado >> (num - 1)) & 1)) {
+                if(Gatilho_Alterna_G(num, 2)) {
+                    Toggle_Inst(num);
+                } else {
+                    Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+                    Aplicar_RespOff_Inst(num);
+                }
+            }
+        }
+        Hp_Press   = Hp_Press   & (~(1 << (num - 1)));
+        Hp_Travado = Hp_Travado & (~(1 << (num - 1)));
+        return;
+    }
+    if(G_Ler(Work_C) && G_Ptime(Work_C) >= Work_B) {
+        if(!((Hp_Travado >> (num - 1)) & 1)) {
+            if(Gatilho_Alterna_G(num, 2)) {
+                Toggle_Inst(num);
+            } else {
+                Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+                Aplicar_RespOff_Inst(num);
+            }
+            Hp_Travado = Hp_Travado | (1 << (num - 1));
+        }
+    } else if(!G_Ler(Work_C)) {
+        Hp_Travado = Hp_Travado & (~(1 << (num - 1)));
+    }
+}
+function Gatilho_DUPLO_v3(num) {
+    Work_A = Get_Gatilho_Duplo_Btn(num);
+    if(Work_A == 0) return;
+    Work_C = Work_A - 1;
+    Ve_On = FALSE; if((Msk_Ve >> (num - 1)) & 1) Ve_On = Ve_Liga(num, 0, Work_C);
+    Work_E = Get_Dc(num);
+    Work_D = Work_E;
+    if(Work_D > 0) {
+        Work_D = Work_D - get_rtime();
+        if(Work_D < 0) Work_D = 0;
+    }
+    if(G_Press(Work_C)) {
+        if(Work_D > 0) {
+            if(Gatilho_Alterna_G(num, 0)) {
+                Toggle_Inst(num);
+            } else {
+                Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+                Aplicar_RespOff_Inst(num);
+            }
+            Work_D = 0;
+        } else {
+            Work_D = 300;
+        }
+    }
+    Set_Dc(num, Work_D);
+}
+function BTN_FN_Finaliza_v3(num) {
+    Work_A = Get_Gatilho_Final_Btn(num);
+    if(Work_A == 0) return;
+    Ve_On = FALSE; if((Msk_Ve >> (num - 1)) & 1) Ve_On = Ve_Liga(num, 1, Work_A - 1);
+    Work_C = G_Ler(Work_A - 1);
+    if(Work_C) {
+        if(!((Fz_Travado >> (num - 1)) & 1)) {
+            if(Gatilho_Alterna_G(num, 1)) {
+                Toggle_Inst(num);
+            } else {
+                Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+                Aplicar_RespOff_Inst(num);
+            }
+            Fz_Travado = Fz_Travado | (1 << (num - 1));
+        }
+    } else {
+        Fz_Travado = Fz_Travado & (~(1 << (num - 1)));
+    }
+}
+function BTN_FN_FinalAfter_v3(num) {
+    Work_A = Get_Gatilho_FinalAfter_Btn(num);
+    if(Work_A == 0) return;
+    Ve_On = FALSE; if((Msk_Ve >> (num - 1)) & 1) Ve_On = Ve_Liga(num, 3, Work_A - 1);
+    Work_C = G_Ler(Work_A - 1);
+    Work_E = Get_Fa(num);
+    Work_B = Work_E & 1;
+    Work_D = Work_E >> 1;
+    if(Work_C) {
+        Work_B = 1;
+        if(!Gatilho_Alterna_G(num, 3) && !((Inst_Ativa >> (num - 1)) & 1)) Work_B = 0;
+        Work_D = 0;
+    } else {
+        if(Work_B && Work_D == 0) {
+            Work_D = After_Ms(Get_FA_Tempo(num));
+            Work_B = 0;
+        } else if(Work_D > 0) {
+            if(!Gatilho_Alterna_G(num, 3) && !((Inst_Ativa >> (num - 1)) & 1)) {
+                Work_D = 0;
+            } else {
+                Work_D = Work_D - get_rtime();
+                if(Work_D <= 0) {
+                    if(Gatilho_Alterna_G(num, 3)) Toggle_Inst(num);
+                    else Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+                    if(!Gatilho_Alterna_G(num, 3)) Aplicar_RespOff_Inst(num);
+                    Work_D = 0;
+                }
+            }
+        }
+    }
+    Set_Fa(num, (Work_B & 1) | (Work_D << 1));
+}
+function Cond_Aplicar_Fonte(num, raw) {
+    Work_D = Get_Fonte_Categoria(Get_Fonte_Tipo(num));
+    if(Work_D == CAT_BOTAO) return raw;
+    Pipe_Val = (raw * (Get_Cond_Mult(num) + 1)) / 10;
+    if(Pipe_Val > 100) Pipe_Val = 100;
+    if(Pipe_Val < -100) Pipe_Val = -100;
+    return Pipe_Val;
+}
+function Estatc_Teto(num)        { return (Get_GT_Relig(num) >> 2) & 1; }
+function Set_Estatc_Teto(num, v) {
+    Work_A = Get_GT_Relig(num) & (~4);
+    if(v) Work_A = Work_A | 4;
+    Set_GT_Relig(num, Work_A);
+}
+function Estatc_Neg(num)         { return (Get_GT_Relig(num) >> 3) & 1; }
+function Set_Estatc_Neg(num, v) {
+    Work_A = Get_GT_Relig(num) & (~8);
+    if(v) Work_A = Work_A | 8;
+    Set_GT_Relig(num, Work_A);
+}
+function Estatc_Travado(num)      { return (Get_GT_Relig(num) >> 1) & 1; }
+function Set_Estatc_Travado(num, v) {
+    Work_A = Get_GT_Relig(num) & (~2);
+    if(v) Work_A = Work_A | 2;
+    Set_GT_Relig(num, Work_A);
+}
+function Estatc_Val(num) {
+    Work_E = Get_Fonte_Tipo(num);
+    if(Work_E == FONTE_NENHUMA) return 100;
+    if(Get_Fonte_Categoria(Work_E) == CAT_BOTAO) return 100;
+    Pipe_Val = (100 * (Get_Cond_Mult(num) + 1)) / 10;
+    if(Pipe_Val > 100) Pipe_Val = 100;
+    if(Pipe_Val < 0)   Pipe_Val = 0;
+    return Pipe_Val;
+}
+function Executar_Estatc_Fonte(num) {
+    Work_D = Get_Fonte_Categoria(Get_Fonte_Tipo(num));
+    if(Work_D == CAT_BOTAO || Work_D == CAT_GATILHO) {
+        if(Work_D == CAT_GATILHO && Get_Cond_ThrOut(num) != 0) {
+            Est_Tmp = abs(Ler_Fonte(num));
+            if(Est_Tmp > Get_Cond_ThrOut(num) * 5) {
+                Set_Estatc_Travado(num, 0);
+                Set_Estatc_Teto(num, 1);
+            } else if(Est_Tmp < Get_Cond_ThrIn(num) * 5) {
+                Set_Estatc_Teto(num, 0);
+            }
+        }
+        if(!Estatc_Teto(num)) {
+            if(Zona_Ativa_Fonte(num)) {
+                if(!Estatc_Travado(num)) Set_Estatc_Neg(num, 0);
+                Set_Estatc_Travado(num, 1);
+            }
+        }
+        if(Estatc_Travado(num)) {
+            Work_E = Estatc_Val(num);
+            Est_Tmp = Work_E;
+            if(Estatc_Neg(num)) Est_Tmp = -Work_E;
+            Estatc_Escrever_Dst_Val(Dst_Mask(num), Work_E, Est_Tmp);
+        }
+        return;
+    }
+    if(!Zona_Ativa_Fonte(num)) return;
+    Work_E = Estatc_Val(num);
+    Est_Tmp = Work_E;
+    if(Ler_Fonte(num) < 0) Est_Tmp = -Work_E;
+    Estatc_Escrever_Dst_Val(Dst_Mask(num), Work_E, Est_Tmp);
+}
+function Executar_Turbo_Fonte(num) {
+    if(Get_Fonte_Tipo(num) == FONTE_NENHUMA) Work_B = 1;
+    else                                     Work_B = Zona_Ativa_Fonte(num);
+    if(!Work_B) {
+        Set_TrbSt_X(num, 0);
+        return;
+    }
+    Work_E = Ler_Fonte(num);
+    Work_A = Get_TrbSt_X(num);
+    if(!((Work_A >> 16) & 1)) {
+        Cmb_P = 1;
+        if(!Get_Combo_Dst(num, 1)) Cmb_P = Combo_Prox_Passo(num, 1);
+        if(Cmb_P == 0) { Set_TrbSt_X(num, 1 << 16); return; }
+        if(Cmb_P > 1) {
+            Work_B = Trb_Prog_Espera(num, Combo_Espera(num, Cmb_P));
+            if(Work_B > 0) {
+                Work_A = (Work_B & 0x7FF) | ((Get_Turbo_Ciclos(num) & 0xF) << 12)
+                         | (1 << 16) | ((Cmb_P - 2) << 17);
+                Set_TrbSt_X(num, Work_A);
+                Work_A = Get_TrbSt_X(num);
+            } else {
+                Work_B = Trb_Tempo_Ms(Get_Combo_Tmp(num, Cmb_P));
+                Work_A = (Work_B & 0x7FF) | (1 << 11) | ((Get_Turbo_Ciclos(num) & 0xF) << 12)
+                         | (1 << 16) | ((Cmb_P - 1) << 17);
+                Set_TrbSt_X(num, Work_A);
+            }
+        } else {
+            Work_B = Trb_Tempo_Ms(Get_Combo_Tmp(num, Cmb_P));
+            Work_A = (Work_B & 0x7FF) | (1 << 11) | ((Get_Turbo_Ciclos(num) & 0xF) << 12)
+                     | (1 << 16) | ((Cmb_P - 1) << 17);
+            Set_TrbSt_X(num, Work_A);
+        }
+    } else {
+        Work_C = (Work_A >> 12) & 0xF;
+        Cmb_P = ((Work_A >> 17) & 0x3) + 1;
+        if(Get_Turbo_Ciclos(num) == 0 || Work_C > 0) {
+            Work_B = (Work_A & 0x7FF) - get_rtime();
+            Esx_T = Get_Esx(num);
+            if(Work_B <= 0 && Esx_T > 0) {
+                Work_B = Esx_T;
+                if(Work_B > 2047) Work_B = 2047;
+                Set_Esx(num, Esx_T - Work_B);
+                Work_A = (Work_A & (~0x7FF)) | (Work_B & 0x7FF);
+            } else if(Work_B <= 0) {
+                if(((Work_A >> 11) & 1) && (Trb_Lat_Ms(Get_Turbo_Lat(num)) + Combo_Lat_Extra(num, Cmb_P)) > 0) {
+                    Work_B = Trb_Prog_Espera(num,
+                        Trb_Lat_Ms(Get_Turbo_Lat(num)) + Combo_Lat_Extra(num, Cmb_P));
+                    Work_A = (Work_B & 0x7FF) | (Work_C << 12) | (1 << 16) | ((Cmb_P - 1) << 17);
+                } else {
+                    Cmb_N = Combo_Prox_Passo(num, Cmb_P);
+                    if(Cmb_N > 0) {
+                        Work_B = Trb_Tempo_Ms(Get_Combo_Tmp(num, Cmb_N));
+                        Work_A = (Work_B & 0x7FF) | (1 << 11) | (Work_C << 12)
+                                 | (1 << 16) | ((Cmb_N - 1) << 17);
+                    } else {
+                        Cmb_P = 1;
+                        if(!Get_Combo_Dst(num, 1)) Cmb_P = Combo_Prox_Passo(num, 1);
+                        Cmb_N = 0;
+                        if(Cmb_P > 1) Cmb_N = Trb_Prog_Espera(num, Combo_Espera(num, Cmb_P));
+                        if(Get_Turbo_Ciclos(num) > 0) {
+                            Work_C = Work_C - 1;
+                            if(Work_C == 0) {
+                                Work_A = (1 << 16);
+                            } else if(Cmb_N > 0) {
+                                Work_A = (Cmb_N & 0x7FF) | (Work_C << 12)
+                                         | (1 << 16) | ((Cmb_P - 2) << 17);
+                            } else {
+                                Work_B = Trb_Tempo_Ms(Get_Combo_Tmp(num, Cmb_P));
+                                Work_A = (Work_B & 0x7FF) | (1 << 11) | (Work_C << 12)
+                                         | (1 << 16) | ((Cmb_P - 1) << 17);
+                            }
+                        } else if(Cmb_N > 0) {
+                            Work_A = (Cmb_N & 0x7FF) | (1 << 16) | ((Cmb_P - 2) << 17);
+                        } else {
+                            Work_B = Trb_Tempo_Ms(Get_Combo_Tmp(num, Cmb_P));
+                            Work_A = (Work_B & 0x7FF) | (1 << 11) | (1 << 16) | ((Cmb_P - 1) << 17);
+                        }
+                    }
+                }
+            } else {
+                Work_A = (Work_A & (~0x7FF)) | (Work_B & 0x7FF);
+            }
+            Set_TrbSt_X(num, Work_A);
+        }
+    }
+    Work_B = Get_TrbSt_X(num);
+    Cmb_P = ((Work_B >> 17) & 0x3) + 1;
+    Cmb_N = Get_Combo_Dst(num, Cmb_P);
+    if(Cmb_N) {
+        Cmb_N = Cmb_N - 1;
+        if(Cmb_N > 9 && Cmb_N < 14) {
+            Escrever_Destino(1 << Cmb_N,
+                Trb_Aplicar_Cond(num, Trb_Valor_Eixo(Get_Turbo_Modo(num), Work_B, Work_E)));
+        } else if((Work_B >> 11) & 1) {
+            Est_Tmp = 100;
+            if(Orfao_Adotado(num)) {
+                Work_D = Valor_Alvo_Assoc(num);
+                if(Work_D != VA_NADA) Est_Tmp = abs(Work_D);
+            }
+            Acc_Um(Cmb_N, Trb_Aplicar_Cond(num, Est_Tmp));
+        }
+    }
+    if(Get_Turbo_Ciclos(num) > 0 && ((Work_B >> 16) & 1) &&
+       (Work_B & 0x7FF) == 0 && !((Work_B >> 11) & 1)) {
+        Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+        Aplicar_RespOff_Inst(num);
+    }
+}
+function Get_Fin(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return Fin_01;
+                if(n == 2) return Fin_02;
+                if(n == 3) return Fin_03;
+            } else {
+                if(n == 4) return Fin_04;
+                if(n == 5) return Fin_05;
+                if(n == 6) return Fin_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return Fin_07;
+                if(n == 8) return Fin_08;
+                if(n == 9) return Fin_09;
+            } else {
+                if(n == 10) return Fin_10;
+                if(n == 11) return Fin_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return Fin_12;
+                if(n == 13) return Fin_13;
+                if(n == 14) return Fin_14;
+            } else {
+                if(n == 15) return Fin_15;
+                if(n == 16) return Fin_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return Fin_17;
+                if(n == 18) return Fin_18;
+                if(n == 19) return Fin_19;
+            } else {
+                if(n == 20) return Fin_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Fin(n, v) {
+    if(n== 1) Fin_01=v;   if(n== 2) Fin_02=v;   if(n== 3) Fin_03=v;
+    if(n== 4) Fin_04=v;   if(n== 5) Fin_05=v;   if(n== 6) Fin_06=v;
+    if(n== 7) Fin_07=v;   if(n== 8) Fin_08=v;   if(n== 9) Fin_09=v;
+    if(n==10) Fin_10=v;   if(n==11) Fin_11=v;   if(n==12) Fin_12=v;
+    if(n==13) Fin_13=v;   if(n==14) Fin_14=v;   if(n==15) Fin_15=v;
+    if(n==16) Fin_16=v;   if(n==17) Fin_17=v;   if(n==18) Fin_18=v;
+    if(n==19) Fin_19=v;   if(n==20) Fin_20=v;
+}
+function Get_Blok(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return Blk_01;
+                if(n == 2) return Blk_02;
+                if(n == 3) return Blk_03;
+            } else {
+                if(n == 4) return Blk_04;
+                if(n == 5) return Blk_05;
+                if(n == 6) return Blk_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return Blk_07;
+                if(n == 8) return Blk_08;
+                if(n == 9) return Blk_09;
+            } else {
+                if(n == 10) return Blk_10;
+                if(n == 11) return Blk_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return Blk_12;
+                if(n == 13) return Blk_13;
+                if(n == 14) return Blk_14;
+            } else {
+                if(n == 15) return Blk_15;
+                if(n == 16) return Blk_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return Blk_17;
+                if(n == 18) return Blk_18;
+                if(n == 19) return Blk_19;
+            } else {
+                if(n == 20) return Blk_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Blok(n, v) {
+    if(n== 1) Blk_01=v;   if(n== 2) Blk_02=v;   if(n== 3) Blk_03=v;
+    if(n== 4) Blk_04=v;   if(n== 5) Blk_05=v;   if(n== 6) Blk_06=v;
+    if(n== 7) Blk_07=v;   if(n== 8) Blk_08=v;   if(n== 9) Blk_09=v;
+    if(n==10) Blk_10=v;   if(n==11) Blk_11=v;   if(n==12) Blk_12=v;
+    if(n==13) Blk_13=v;   if(n==14) Blk_14=v;   if(n==15) Blk_15=v;
+    if(n==16) Blk_16=v;   if(n==17) Blk_17=v;   if(n==18) Blk_18=v;
+    if(n==19) Blk_19=v;   if(n==20) Blk_20=v;
+}
+function BTN_FN_Bloqueia_v3(num) {
+    Work_N = Get_Blok(num);
+    if(!Work_N) return 0;
+    return Ler_Btn_Fisico(Work_N - 1);
+}
+function Get_Dly(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return Dly_01;
+                if(n == 2) return Dly_02;
+                if(n == 3) return Dly_03;
+            } else {
+                if(n == 4) return Dly_04;
+                if(n == 5) return Dly_05;
+                if(n == 6) return Dly_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return Dly_07;
+                if(n == 8) return Dly_08;
+                if(n == 9) return Dly_09;
+            } else {
+                if(n == 10) return Dly_10;
+                if(n == 11) return Dly_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return Dly_12;
+                if(n == 13) return Dly_13;
+                if(n == 14) return Dly_14;
+            } else {
+                if(n == 15) return Dly_15;
+                if(n == 16) return Dly_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return Dly_17;
+                if(n == 18) return Dly_18;
+                if(n == 19) return Dly_19;
+            } else {
+                if(n == 20) return Dly_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Dly(n, v) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) Dly_01=v;
+                if(n == 2) Dly_02=v;
+                if(n == 3) Dly_03=v;
+            } else {
+                if(n == 4) Dly_04=v;
+                if(n == 5) Dly_05=v;
+                if(n == 6) Dly_06=v;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) Dly_07=v;
+                if(n == 8) Dly_08=v;
+                if(n == 9) Dly_09=v;
+            } else {
+                if(n == 10) Dly_10=v;
+                if(n == 11) Dly_11=v;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) Dly_12=v;
+                if(n == 13) Dly_13=v;
+                if(n == 14) Dly_14=v;
+            } else {
+                if(n == 15) Dly_15=v;
+                if(n == 16) Dly_16=v;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) Dly_17=v;
+                if(n == 18) Dly_18=v;
+                if(n == 19) Dly_19=v;
+            } else {
+                if(n == 20) Dly_20=v;
+            }
+        }
+    }
+}
+function Delay_Passou(num) {
+    if(Get_Delay(num) == 0) return 1;
+    if(Get_Fonte_Tipo(num) != FONTE_NENHUMA) {
+        if(!Zona_Ativa_Fonte(num)) { Delay_Zerar(num); return 0; }
+    }
+    if(!((Dly_Arm >> (num - 1)) & 1)) {
+        Set_Dly(num, Delay_Ms(Get_Delay(num)));
+        Dly_Arm = Dly_Arm | (1 << (num - 1));
+    }
+    Work_N = Get_Dly(num);
+    if(Work_N <= 0) return 1;
+    Work_N = Work_N - get_rtime();
+    if(Work_N < 0) Work_N = 0;
+    Set_Dly(num, Work_N);
+    return Work_N <= 0;
+}
+function Delay_Zerar(num) {
+    Dly_Arm = Dly_Arm & (~(1 << (num - 1)));
+    Set_Dly(num, 0);
+}
+function Ent_Livre(num) {
+    if(Get_Blok(num) && Ler_Btn_Fisico(Get_Blok(num) - 1)) return 0;
+    if(Get_Gatilho_Duplo_Btn(num)      && Ler_Btn_Fisico(Get_Gatilho_Duplo_Btn(num) - 1))      return 0;
+    if(Get_Gatilho_Final_Btn(num)      && Ler_Btn_Fisico(Get_Gatilho_Final_Btn(num) - 1))      return 0;
+    if(Get_Gatilho_Hphold_Btn(num)     && Ler_Btn_Fisico(Get_Gatilho_Hphold_Btn(num) - 1))     return 0;
+    if(Get_Gatilho_FinalAfter_Btn(num) && Ler_Btn_Fisico(Get_Gatilho_FinalAfter_Btn(num) - 1)) return 0;
+    if(Get_Fonte_Tipo(num) == FONTE_NENHUMA) return 1;
+    if(Zona_Ativa_Fonte(num)) return 0;
+    return 1;
+}
+function Suprime_Gatilhos(num) {
+    Work_N = Get_Blok(num);                  if(Work_N) Set_Btn_Fisico(Work_N - 1, 0);
+    Work_N = Get_Gatilho_Duplo_Btn(num);      if(Work_N) Set_Btn_Fisico(Work_N - 1, 0);
+    Work_N = Get_Gatilho_Final_Btn(num);      if(Work_N) Set_Btn_Fisico(Work_N - 1, 0);
+    Work_N = Get_Gatilho_Hphold_Btn(num);     if(Work_N) Set_Btn_Fisico(Work_N - 1, 0);
+    Work_N = Get_Gatilho_FinalAfter_Btn(num); if(Work_N) Set_Btn_Fisico(Work_N - 1, 0);
+}
+function Gatilho_Btn_Um(btn, fin) {
+    if(btn == 0 || fin) return;
+    Gb_N = Gb_N + 1;
+    Work_N = Ler_Btn_Fisico(btn - 1);
+    if(Work_N > Gb_V) Gb_V = Work_N;
+}
+function Gatilho_Btn_Val(num) {
+    Gb_V = 0;
+    Gb_N = 0;
+    Gatilho_Btn_Um(Get_Gatilho_Duplo_Btn(num),      (Get_Fin(num) >> 0) & 1);
+    Gatilho_Btn_Um(Get_Gatilho_Final_Btn(num),      (Get_Fin(num) >> 1) & 1);
+    Gatilho_Btn_Um(Get_Gatilho_Hphold_Btn(num),     (Get_Fin(num) >> 2) & 1);
+    Gatilho_Btn_Um(Get_Gatilho_FinalAfter_Btn(num), (Get_Fin(num) >> 3) & 1);
+    if(Gb_N == 0) return 100;
+    return Gb_V;
+}
+function Gama_Val(num, v) {
+    Gv_V = (v * (Get_Cond_Mult(num) + 1)) / 10;
+    if(Gv_V > 100)  Gv_V = 100;
+    if(Gv_V < -100) Gv_V = -100;
+    return Gv_V;
+}
+function Gama_Sinal(num) {
+    if(Get_Cond_Dir(num) == F1_DIR_NEGATIVO) return -1;
+    return 1;
+}
+function Trb_Aplicar_Cond(num, v) {
+    if(Get_Fonte_Tipo(num) == FONTE_NENHUMA) return Gama_Val(num, v);
+    if(Get_Fonte_Categoria(Get_Fonte_Tipo(num)) == CAT_BOTAO) return v;
+    Pipe_Val = (v * (Get_Cond_Mult(num) + 1)) / 10;
+    if(Pipe_Val > 100)  Pipe_Val = 100;
+    if(Pipe_Val < -100) Pipe_Val = -100;
+    return Pipe_Val;
+}
+function Run_Instance_v3(num) {
+    Spv_N = -1;
+    Spv_A = Get_Spvar_A(num); Spv_B = Get_Spvar_B(num); Spv_C = Get_Spvar_C(num);
+    Spv_N = num;
+    Work_A = Spv_A;
+    if(!(Work_A & 1)) return;
+    if(CurrentMode == 0) return;
+    if(!((Work_A >> CurrentMode) & 1)) return;
+    if((Ent_Trava >> (num - 1)) & 1) {
+        if(Get_Fonte_Virt(num)) { Suprime_Gatilhos(num); Suprime_Fonte(num); }
+        if(Ent_Livre(num)) Ent_Trava = Ent_Trava & (~(1 << (num - 1)));
+        return;
+    }
+    Gatilho_HPHOLD_v3(num);
+    Gatilho_DUPLO_v3(num);
+    BTN_FN_Finaliza_v3(num);
+    BTN_FN_FinalAfter_v3(num);
+    Ve_On = FALSE;
+    if(Get_Fonte_Virt(num)) Suprime_Gatilhos(num);
+    Religa_Fonte(num);
+    if(Get_Fonte_Virt(num)) Suprime_Fonte(num);
+    if(!Inst_Esta_Ativa(num)) return;
+    if((Bloq_Mask  >> (num - 1)) & 1) {
+        return;
+    }
+    if((Excl_Veto  >> (num - 1)) & 1) return;
+    if((Assoc_Mask >> (num - 1)) & 1) {
+        if(Disparo_Unico(num)) {
+            Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+            Aplicar_RespOff_Inst(num);
+        }
+        Delay_Zerar(num);
+        return;
+    }
+    if(BTN_FN_Bloqueia_v3(num)) return;
+    if((Resp_Off_Fonte >> (num - 1)) & 1) return;
+    if(!Delay_Passou(num)) return;
+    if(Get_Fonte_Tipo(num) == FONTE_NENHUMA) {
+        if(Get_F1_Tipo(num) == DST_TIPO_TURBO) { Executar_Turbo_Fonte(num); return; }
+        if(Get_F1_Tipo(num) == DST_TIPO_DIRECT) {
+            Gb_V = Gatilho_Btn_Val(num);
+            Gb_N = Gama_Sinal(num);
+            if(Orfao_Adotado(num)) {
+                Est_Tmp = Valor_Alvo_Assoc(num);
+                if(Est_Tmp != VA_NADA) { Gb_V = Est_Tmp; Gb_N = 1; }
+            }
+            Work_D = Gb_V;
+            if(Work_D) {
+                Escrever_Destino(Dst_Mask(num), Gama_Val(num, Work_D) * Gb_N);
+            } else {
+                Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+                Aplicar_RespOff_Inst(num);
+            }
+            return;
+        }
+        Gama_Val(num, 100);
+        Estatc_Escrever_Dst_Val(Dst_Mask(num), Gv_V, Gv_V * Gama_Sinal(num));
+        return;
+    }
+    if(Get_F1_Tipo(num) == DST_TIPO_DIRECT) {
+        if(Zona_Ativa_Fonte(num)) {
+            Work_D = Ler_Fonte(num);
+            Escrever_Destino(Dst_Mask(num), Cond_Aplicar_Fonte(num, Work_D));
+        }
+    }
+    if(Get_F1_Tipo(num) == DST_TIPO_ESTATC) Executar_Estatc_Fonte(num);
+    if(Get_F1_Tipo(num) == DST_TIPO_TURBO)  Executar_Turbo_Fonte(num);
+}
+function Tem_Gatilho_Estado(num) {
+    if(!Cfg_Sujo) return (Msk_GatEst >> (num - 1)) & 1;
+    if(Get_Gatilho_Duplo_Btn(num)      && !((Get_Fin(num) >> 0) & 1)) return 1;
+    if(Get_Gatilho_Final_Btn(num)      && !((Get_Fin(num) >> 1) & 1)) return 1;
+    if(Get_Gatilho_Hphold_Btn(num)     && !((Get_Fin(num) >> 2) & 1)) return 1;
+    if(Get_Gatilho_FinalAfter_Btn(num) && !((Get_Fin(num) >> 3) & 1)) return 1;
+    return 0;
+}
+function Inst_Esta_Ativa(num) {
+    if(!Cfg_Sujo) {
+        if((Msk_Livre >> (num - 1)) & 1) return 1;
+        return (Inst_Ativa >> (num - 1)) & 1;
+    }
+    if(Get_Fonte_Tipo(num) == FONTE_NENHUMA) {
+        return (Inst_Ativa >> (num - 1)) & 1;
+    }
+    if(!Tem_Gatilho_Estado(num)) return 1;
+    return (Inst_Ativa >> (num - 1)) & 1;
+}
+function Get_Fa(num) {
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) return Fa_01;
+                if(num == 2) return Fa_02;
+                if(num == 3) return Fa_03;
+            } else {
+                if(num == 4) return Fa_04;
+                if(num == 5) return Fa_05;
+                if(num == 6) return Fa_06;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) return Fa_07;
+                if(num == 8) return Fa_08;
+                if(num == 9) return Fa_09;
+            } else {
+                if(num == 10) return Fa_10;
+                if(num == 11) return Fa_11;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) return Fa_12;
+                if(num == 13) return Fa_13;
+                if(num == 14) return Fa_14;
+            } else {
+                if(num == 15) return Fa_15;
+                if(num == 16) return Fa_16;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) return Fa_17;
+                if(num == 18) return Fa_18;
+                if(num == 19) return Fa_19;
+            } else {
+                if(num == 20) return Fa_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Fa(num, v) {
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) Fa_01=v;
+                if(num == 2) Fa_02=v;
+                if(num == 3) Fa_03=v;
+            } else {
+                if(num == 4) Fa_04=v;
+                if(num == 5) Fa_05=v;
+                if(num == 6) Fa_06=v;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) Fa_07=v;
+                if(num == 8) Fa_08=v;
+                if(num == 9) Fa_09=v;
+            } else {
+                if(num == 10) Fa_10=v;
+                if(num == 11) Fa_11=v;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) Fa_12=v;
+                if(num == 13) Fa_13=v;
+                if(num == 14) Fa_14=v;
+            } else {
+                if(num == 15) Fa_15=v;
+                if(num == 16) Fa_16=v;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) Fa_17=v;
+                if(num == 18) Fa_18=v;
+                if(num == 19) Fa_19=v;
+            } else {
+                if(num == 20) Fa_20=v;
+            }
+        }
+    }
+}
+function Inicializar_Estado() {
+    Inst_Ativa = 0;
+    Ve_Zerar();
+    Work_N = 1;
+    while(Work_N <= 20) {
+        if(Get_Fonte_Tipo(Work_N) != FONTE_NENHUMA) Inst_Ativa = Inst_Ativa | (1 << (Work_N - 1));
+        Set_Dc(Work_N, 0);
+        Set_Fa(Work_N, 0); Set_TrbSt_X(Work_N, 0);
+        Set_Estatc_Travado(Work_N, 0);
+        Set_Estatc_Teto(Work_N, 0);
+        Set_Estatc_Neg(Work_N, 0);
+        Delay_Zerar(Work_N);
+        Aplicar_RespOff_Inst(Work_N);
+        Work_N++;
+    }
+    Hp_Travado = 0;
+    Hp_Press = 0;
+    Fz_Travado = 0;
+    Bloq_Mask = 0;
+    Excl_RespAnt = 0;
+    Src_Acima_Fonte = 0;
+    Assoc_Mask = 0;
+}
+function Estatc_Escrever_Dst_Val(mask, v, sinal) {
+    if((mask >> 0)  & 1) Acc_Um(0,  v);
+    if((mask >> 1)  & 1) Acc_Um(1,  v);
+    if((mask >> 2)  & 1) Acc_Um(2,  v);
+    if((mask >> 3)  & 1) Acc_Um(3,  v);
+    if((mask >> 4)  & 1) Acc_Um(4,  v);
+    if((mask >> 5)  & 1) Acc_Um(5,  v);
+    if((mask >> 6)  & 1) Acc_Um(6,  v);
+    if((mask >> 7)  & 1) Acc_Um(7,  v);
+    if((mask >> 8)  & 1) Acc_Um(8,  v);
+    if((mask >> 9)  & 1) Acc_Um(9,  v);
+    if((mask >> 10) & 1) Acc_Um(10, sinal);
+    if((mask >> 11) & 1) Acc_Um(11, sinal);
+    if((mask >> 12) & 1) Acc_Um(12, sinal);
+    if((mask >> 13) & 1) Acc_Um(13, sinal);
+    if((mask >> 14) & 1) Acc_Um(14, v);
+    if((mask >> 15) & 1) Acc_Um(15, v);
+    if((mask >> 16) & 1) Acc_Um(16, v);
+    if((mask >> 17) & 1) Acc_Um(17, v);
+}
+function Get_Esx(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return Esx_01;
+                if(n == 2) return Esx_02;
+                if(n == 3) return Esx_03;
+            } else {
+                if(n == 4) return Esx_04;
+                if(n == 5) return Esx_05;
+                if(n == 6) return Esx_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return Esx_07;
+                if(n == 8) return Esx_08;
+                if(n == 9) return Esx_09;
+            } else {
+                if(n == 10) return Esx_10;
+                if(n == 11) return Esx_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return Esx_12;
+                if(n == 13) return Esx_13;
+                if(n == 14) return Esx_14;
+            } else {
+                if(n == 15) return Esx_15;
+                if(n == 16) return Esx_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return Esx_17;
+                if(n == 18) return Esx_18;
+                if(n == 19) return Esx_19;
+            } else {
+                if(n == 20) return Esx_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Esx(n, v) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) Esx_01 = v;
+                if(n == 2) Esx_02 = v;
+                if(n == 3) Esx_03 = v;
+            } else {
+                if(n == 4) Esx_04 = v;
+                if(n == 5) Esx_05 = v;
+                if(n == 6) Esx_06 = v;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) Esx_07 = v;
+                if(n == 8) Esx_08 = v;
+                if(n == 9) Esx_09 = v;
+            } else {
+                if(n == 10) Esx_10 = v;
+                if(n == 11) Esx_11 = v;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) Esx_12 = v;
+                if(n == 13) Esx_13 = v;
+                if(n == 14) Esx_14 = v;
+            } else {
+                if(n == 15) Esx_15 = v;
+                if(n == 16) Esx_16 = v;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) Esx_17 = v;
+                if(n == 18) Esx_18 = v;
+                if(n == 19) Esx_19 = v;
+            } else {
+                if(n == 20) Esx_20 = v;
+            }
+        }
+    }
+}
+function Trb_Prog_Espera(num, ms) {
+    if(ms > 2047) { Set_Esx(num, ms - 2047); return 2047; }
+    Set_Esx(num, 0);
+    return ms;
+}
+function Get_TrbSt_X(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return DS_TrbSt_X_01;
+                if(n == 2) return DS_TrbSt_X_02;
+                if(n == 3) return DS_TrbSt_X_03;
+            } else {
+                if(n == 4) return DS_TrbSt_X_04;
+                if(n == 5) return DS_TrbSt_X_05;
+                if(n == 6) return DS_TrbSt_X_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return DS_TrbSt_X_07;
+                if(n == 8) return DS_TrbSt_X_08;
+                if(n == 9) return DS_TrbSt_X_09;
+            } else {
+                if(n == 10) return DS_TrbSt_X_10;
+                if(n == 11) return DS_TrbSt_X_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return DS_TrbSt_X_12;
+                if(n == 13) return DS_TrbSt_X_13;
+                if(n == 14) return DS_TrbSt_X_14;
+            } else {
+                if(n == 15) return DS_TrbSt_X_15;
+                if(n == 16) return DS_TrbSt_X_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return DS_TrbSt_X_17;
+                if(n == 18) return DS_TrbSt_X_18;
+                if(n == 19) return DS_TrbSt_X_19;
+            } else {
+                if(n == 20) return DS_TrbSt_X_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_TrbSt_X(n, v) {
+    if(v == 0 || v == 65536) Set_Esx(n, 0);
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) DS_TrbSt_X_01=v;
+                if(n == 2) DS_TrbSt_X_02=v;
+                if(n == 3) DS_TrbSt_X_03=v;
+            } else {
+                if(n == 4) DS_TrbSt_X_04=v;
+                if(n == 5) DS_TrbSt_X_05=v;
+                if(n == 6) DS_TrbSt_X_06=v;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) DS_TrbSt_X_07=v;
+                if(n == 8) DS_TrbSt_X_08=v;
+                if(n == 9) DS_TrbSt_X_09=v;
+            } else {
+                if(n == 10) DS_TrbSt_X_10=v;
+                if(n == 11) DS_TrbSt_X_11=v;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) DS_TrbSt_X_12=v;
+                if(n == 13) DS_TrbSt_X_13=v;
+                if(n == 14) DS_TrbSt_X_14=v;
+            } else {
+                if(n == 15) DS_TrbSt_X_15=v;
+                if(n == 16) DS_TrbSt_X_16=v;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) DS_TrbSt_X_17=v;
+                if(n == 18) DS_TrbSt_X_18=v;
+                if(n == 19) DS_TrbSt_X_19=v;
+            } else {
+                if(n == 20) DS_TrbSt_X_20=v;
+            }
+        }
+    }
+}
+function Trb_Tempo_Ms(idx) {
+    if(idx == 0) return 30;
+    if(idx == 1) return 50;
+    if(idx == 2) return 70;
+    if(idx == 3) return 100;
+    if(idx == 4) return 150;
+    if(idx == 5) return 250;
+    if(idx == 6) return 500;
+    return 1000;
+}
+function Trb_Lat_Ms(idx) {
+    if(idx ==  0) return 0;
+    if(idx ==  1) return 10;
+    if(idx ==  2) return 20;
+    if(idx ==  3) return 30;
+    if(idx ==  4) return 40;
+    if(idx ==  5) return 50;
+    if(idx ==  6) return 60;
+    if(idx ==  7) return 80;
+    if(idx ==  8) return 100;
+    if(idx ==  9) return 120;
+    if(idx == 10) return 150;
+    if(idx == 11) return 200;
+    if(idx == 12) return 250;
+    if(idx == 13) return 350;
+    if(idx == 14) return 500;
+    return 750;
+}
+function Trb_Valor_Eixo(mod, pack, raw) {
+    Work_N = pack & 0x7FF;
+    if(Work_N == 0 && !((pack >> 11) & 1)) return 0;
+    if(mod == TRB_MOD_ABSF) {
+        if(!((pack >> 11) & 1)) return 0;
+        if(raw < 0) return -100;
+        return 100;
+    }
+    if((pack >> 11) & 1) {
+        if(mod == TRB_MOD_NEG) return -100;
+        return 100;
+    }
+    if(mod == TRB_MOD_ABS) return -100;
+    return 0;
+}
+function Mask_Tem_Bit_Comum(a, b) {
+    if(a & b) return 1;
+    return 0;
+}
+function Tem_Destino(i) {
+    if(Get_Combo_Dst(i, 1)) return 1;
+    if(Get_Combo_Dst(i, 2)) return 1;
+    if(Get_Combo_Dst(i, 3)) return 1;
+    if(Get_Combo_Dst(i, 4)) return 1;
+    return 0;
+}
+function Inst_Perfil_Ativo(i) {
+    if(CurrentMode == 0) return 0;
+    return (Get_Spvar_A(i) >> CurrentMode) & 1;
+}
+function Bloq_Resp_Ativa_v3(i) {
+    if(!Inst_Esta_Ativa(i)) return 0;
+    if(!Inst_Perfil_Ativo(i)) return 0;
+    if((Resp_Off_Fonte >> (i - 1)) & 1) return 0;
+    if((Bloq_Mask >> (i - 1)) & 1) return 0;
+    if((Ent_Trava >> (i - 1)) & 1) return 0;
+    if(BTN_FN_Bloqueia_v3(i)) return 0;
+    if(!Tem_Destino(i)) return 0;
+    if(Get_Delay(i)) {
+        if(!((Dly_Arm >> (i - 1)) & 1)) return 0;
+        if(Get_Dly(i) > 0) return 0;
+    }
+    Work_B = Get_F1_Tipo(i);
+    if(Work_B == DST_TIPO_TURBO) {
+        Work_E = Get_TrbSt_X(i);
+        if((Work_E >> 16) & 1) {
+            if((Work_E & 0x7FF) == 0 && !((Work_E >> 11) & 1)) return 0;
+            return 1;
+        }
+    }
+    if(Work_B == DST_TIPO_ESTATC) {
+        if(Estatc_Travado(i)) return 1;
+    }
+    if(Get_Fonte_Tipo(i) == FONTE_NENHUMA) return 1;
+    return Zona_Ativa_Fonte(i);
+}
+function Computar_Bloq_Instancia_v3(m) {
+    Work_A = Get_F1_Bloq(m);
+    if(!Work_A) return;
+    if(Mask_Tem_Bit_Comum(Work_A, Bloq_Snap_Resp & Excl_RespAnt)) {
+        Bloq_Mask = Bloq_Mask | (1 << (m - 1));
+        Bloq_Snap_Resp = Bloq_Snap_Resp & (~(1 << (m - 1)));
+        return;
+    }
+    if(((Excl_RespAnt >> (m - 1)) & 1) && ((Bloq_Snap_Resp >> (m - 1)) & 1)) return;
+    if(Mask_Tem_Bit_Comum(Work_A, Bloq_Snap_Resp)) {
+        Bloq_Mask = Bloq_Mask | (1 << (m - 1));
+        Bloq_Snap_Resp = Bloq_Snap_Resp & (~(1 << (m - 1)));
+    }
+}
+function Computar_Excl_Instancia_v3(m) {
+    Work_A = Get_F1_Excl(m);
+    if(!Work_A) return;
+    if(Mask_Tem_Bit_Comum(Work_A, Bloq_Snap_Resp & (~Excl_RespAnt))) {
+        Excl_Veto = Excl_Veto | (1 << (m - 1));
+        Inst_Ativa = Inst_Ativa & (~(1 << (m - 1)));
+        Resp_Off_Fonte = Resp_Off_Fonte | (1 << (m - 1));
+        Set_TrbSt_X(m, 0);
+        Set_Estatc_Travado(m, 0);
+        Bloq_Snap_Resp = Bloq_Snap_Resp & (~(1 << (m - 1)));
+    }
+}
+function Computar_Assoc_Instancia_v3(m) {
+    Work_A = Get_F1_Assoc(m) & Mod_Apto;
+    if(!Work_A) return;
+    if(!Mask_Tem_Bit_Comum(Work_A, Bloq_Snap_Resp)) {
+        Assoc_Mask = Assoc_Mask | (1 << (m - 1));
+        Bloq_Snap_Resp = Bloq_Snap_Resp & (~(1 << (m - 1)));
+    }
+}
+function Snap_Um_v3(i) {
+    if(Bloq_Resp_Ativa_v3(i)) Bloq_Snap_Resp = Bloq_Snap_Resp | (1 << (i - 1));
+}
+function Computar_Snapshot_v3() {
+    Bloq_Snap_Resp = 0;
+    Mod_Apto = Msk_Apto_Est;
+    if(Msk_Perf & 1) Snap_Um_v3(1);
+    if(Msk_Perf & 2) Snap_Um_v3(2);
+    if(Msk_Perf & 4) Snap_Um_v3(3);
+    if(Msk_Perf & 8) Snap_Um_v3(4);
+    if(Msk_Perf & 16) Snap_Um_v3(5);
+    if(Msk_Perf & 32) Snap_Um_v3(6);
+    if(Msk_Perf & 64) Snap_Um_v3(7);
+    if(Msk_Perf & 128) Snap_Um_v3(8);
+    if(Msk_Perf & 256) Snap_Um_v3(9);
+    if(Msk_Perf & 512) Snap_Um_v3(10);
+    if(Msk_Perf & 1024) Snap_Um_v3(11);
+    if(Msk_Perf & 2048) Snap_Um_v3(12);
+    if(Msk_Perf & 4096) Snap_Um_v3(13);
+    if(Msk_Perf & 8192) Snap_Um_v3(14);
+    if(Msk_Perf & 16384) Snap_Um_v3(15);
+    if(Msk_Perf & 32768) Snap_Um_v3(16);
+    if(Msk_Perf & 65536) Snap_Um_v3(17);
+    if(Msk_Perf & 131072) Snap_Um_v3(18);
+    if(Msk_Perf & 262144) Snap_Um_v3(19);
+    if(Msk_Perf & 524288) Snap_Um_v3(20);
+}
+function Computar_Bloq_Passada() {
+    if(Msk_Bloq & 1) Computar_Bloq_Instancia_v3(1);
+    if(Msk_Bloq & 2) Computar_Bloq_Instancia_v3(2);
+    if(Msk_Bloq & 4) Computar_Bloq_Instancia_v3(3);
+    if(Msk_Bloq & 8) Computar_Bloq_Instancia_v3(4);
+    if(Msk_Bloq & 16) Computar_Bloq_Instancia_v3(5);
+    if(Msk_Bloq & 32) Computar_Bloq_Instancia_v3(6);
+    if(Msk_Bloq & 64) Computar_Bloq_Instancia_v3(7);
+    if(Msk_Bloq & 128) Computar_Bloq_Instancia_v3(8);
+    if(Msk_Bloq & 256) Computar_Bloq_Instancia_v3(9);
+    if(Msk_Bloq & 512) Computar_Bloq_Instancia_v3(10);
+    if(Msk_Bloq & 1024) Computar_Bloq_Instancia_v3(11);
+    if(Msk_Bloq & 2048) Computar_Bloq_Instancia_v3(12);
+    if(Msk_Bloq & 4096) Computar_Bloq_Instancia_v3(13);
+    if(Msk_Bloq & 8192) Computar_Bloq_Instancia_v3(14);
+    if(Msk_Bloq & 16384) Computar_Bloq_Instancia_v3(15);
+    if(Msk_Bloq & 32768) Computar_Bloq_Instancia_v3(16);
+    if(Msk_Bloq & 65536) Computar_Bloq_Instancia_v3(17);
+    if(Msk_Bloq & 131072) Computar_Bloq_Instancia_v3(18);
+    if(Msk_Bloq & 262144) Computar_Bloq_Instancia_v3(19);
+    if(Msk_Bloq & 524288) Computar_Bloq_Instancia_v3(20);
+}
+function Computar_Mods_Bloq_v3() {
+    Snap_Orig = Bloq_Snap_Resp;
+    Bloq_Mask = 0;
+    if(!Msk_Bloq) return;
+    Computar_Bloq_Passada();
+    if(!Bloq_Mask) return;
+    Bloq_Snap_Resp = Snap_Orig & (~Bloq_Mask);
+    Bloq_Mask = 0;
+    Computar_Bloq_Passada();
+    Bloq_Snap_Resp = Snap_Orig & (~Bloq_Mask);
+    Bloq_Mask = 0;
+    Computar_Bloq_Passada();
+    Bloq_Snap_Resp = Snap_Orig & (~Bloq_Mask);
+}
+function Computar_Mods_Excl_v3() {
+    if(Msk_Excl & 1) Computar_Excl_Instancia_v3(1);
+    if(Msk_Excl & 2) Computar_Excl_Instancia_v3(2);
+    if(Msk_Excl & 4) Computar_Excl_Instancia_v3(3);
+    if(Msk_Excl & 8) Computar_Excl_Instancia_v3(4);
+    if(Msk_Excl & 16) Computar_Excl_Instancia_v3(5);
+    if(Msk_Excl & 32) Computar_Excl_Instancia_v3(6);
+    if(Msk_Excl & 64) Computar_Excl_Instancia_v3(7);
+    if(Msk_Excl & 128) Computar_Excl_Instancia_v3(8);
+    if(Msk_Excl & 256) Computar_Excl_Instancia_v3(9);
+    if(Msk_Excl & 512) Computar_Excl_Instancia_v3(10);
+    if(Msk_Excl & 1024) Computar_Excl_Instancia_v3(11);
+    if(Msk_Excl & 2048) Computar_Excl_Instancia_v3(12);
+    if(Msk_Excl & 4096) Computar_Excl_Instancia_v3(13);
+    if(Msk_Excl & 8192) Computar_Excl_Instancia_v3(14);
+    if(Msk_Excl & 16384) Computar_Excl_Instancia_v3(15);
+    if(Msk_Excl & 32768) Computar_Excl_Instancia_v3(16);
+    if(Msk_Excl & 65536) Computar_Excl_Instancia_v3(17);
+    if(Msk_Excl & 131072) Computar_Excl_Instancia_v3(18);
+    if(Msk_Excl & 262144) Computar_Excl_Instancia_v3(19);
+    if(Msk_Excl & 524288) Computar_Excl_Instancia_v3(20);
+    Excl_RespAnt = Bloq_Snap_Resp;
+}
+function Valor_Alvo_Assoc(num) {
+    Va_Msk = Get_F1_Assoc(num) & Mod_Apto;
+    Va_Visto = 1 << (num - 1);
+    Va_Nv = 0;
+    while(Va_Msk && Va_Nv < 4) {
+        Va_Visto = Va_Visto | Va_Msk;
+        Va_Prox = 0;
+        Esp_I = 1;
+        while(Esp_I <= 20) {
+            if((Va_Msk >> (Esp_I - 1)) & 1) {
+                if(Get_Fonte_Tipo(Esp_I) != FONTE_NENHUMA) {
+                    if(Zona_Ativa_Fonte(Esp_I)) return Cond_Aplicar_Fonte(Esp_I, Ler_Fonte(Esp_I));
+                } else {
+                    Va_Prox = Va_Prox | (Get_F1_Assoc(Esp_I) & Mod_Apto);
+                }
+            }
+            Esp_I = Esp_I + 1;
+        }
+        Va_Msk = Va_Prox & (~Va_Visto);
+        Va_Nv = Va_Nv + 1;
+    }
+    return VA_NADA;
+}
+function Orfao_Adotado(num) {
+    if(Get_Fonte_Tipo(num) != FONTE_NENHUMA) return 0;
+    if(Tem_Gatilho_Estado(num)) return 0;
+    return Get_F1_Assoc(num) != 0;
+}
+function Adotar_Orfao(m) {
+    if(Get_Fonte_Tipo(m) != FONTE_NENHUMA) return;
+    if(Tem_Gatilho_Estado(m)) return;
+    Work_A = Get_F1_Assoc(m);
+    if(!Work_A) return;
+    Work_A = Work_A & Mod_Apto;
+    if(!Work_A) return;
+    if(Mask_Tem_Bit_Comum(Work_A, Bloq_Snap_Resp & (~Excl_RespAnt))) {
+        Inst_Ativa = Inst_Ativa | (1 << (m - 1));
+        Aplicar_RespOff_Inst(m);
+    }
+}
+function Adotar_Orfaos() {
+    if(Msk_Orfao & 1) Adotar_Orfao(1);
+    if(Msk_Orfao & 2) Adotar_Orfao(2);
+    if(Msk_Orfao & 4) Adotar_Orfao(3);
+    if(Msk_Orfao & 8) Adotar_Orfao(4);
+    if(Msk_Orfao & 16) Adotar_Orfao(5);
+    if(Msk_Orfao & 32) Adotar_Orfao(6);
+    if(Msk_Orfao & 64) Adotar_Orfao(7);
+    if(Msk_Orfao & 128) Adotar_Orfao(8);
+    if(Msk_Orfao & 256) Adotar_Orfao(9);
+    if(Msk_Orfao & 512) Adotar_Orfao(10);
+    if(Msk_Orfao & 1024) Adotar_Orfao(11);
+    if(Msk_Orfao & 2048) Adotar_Orfao(12);
+    if(Msk_Orfao & 4096) Adotar_Orfao(13);
+    if(Msk_Orfao & 8192) Adotar_Orfao(14);
+    if(Msk_Orfao & 16384) Adotar_Orfao(15);
+    if(Msk_Orfao & 32768) Adotar_Orfao(16);
+    if(Msk_Orfao & 65536) Adotar_Orfao(17);
+    if(Msk_Orfao & 131072) Adotar_Orfao(18);
+    if(Msk_Orfao & 262144) Adotar_Orfao(19);
+    if(Msk_Orfao & 524288) Adotar_Orfao(20);
+}
+function Computar_Mods_Assoc_v3() {
+    Assoc_Mask = 0;
+    if(Msk_Assoc & 1) Computar_Assoc_Instancia_v3(1);
+    if(Msk_Assoc & 2) Computar_Assoc_Instancia_v3(2);
+    if(Msk_Assoc & 4) Computar_Assoc_Instancia_v3(3);
+    if(Msk_Assoc & 8) Computar_Assoc_Instancia_v3(4);
+    if(Msk_Assoc & 16) Computar_Assoc_Instancia_v3(5);
+    if(Msk_Assoc & 32) Computar_Assoc_Instancia_v3(6);
+    if(Msk_Assoc & 64) Computar_Assoc_Instancia_v3(7);
+    if(Msk_Assoc & 128) Computar_Assoc_Instancia_v3(8);
+    if(Msk_Assoc & 256) Computar_Assoc_Instancia_v3(9);
+    if(Msk_Assoc & 512) Computar_Assoc_Instancia_v3(10);
+    if(Msk_Assoc & 1024) Computar_Assoc_Instancia_v3(11);
+    if(Msk_Assoc & 2048) Computar_Assoc_Instancia_v3(12);
+    if(Msk_Assoc & 4096) Computar_Assoc_Instancia_v3(13);
+    if(Msk_Assoc & 8192) Computar_Assoc_Instancia_v3(14);
+    if(Msk_Assoc & 16384) Computar_Assoc_Instancia_v3(15);
+    if(Msk_Assoc & 32768) Computar_Assoc_Instancia_v3(16);
+    if(Msk_Assoc & 65536) Computar_Assoc_Instancia_v3(17);
+    if(Msk_Assoc & 131072) Computar_Assoc_Instancia_v3(18);
+    if(Msk_Assoc & 262144) Computar_Assoc_Instancia_v3(19);
+    if(Msk_Assoc & 524288) Computar_Assoc_Instancia_v3(20);
+}
+function Recalc_Um(i) {
+    Rc_A = Get_Spvar_A(i);
+    Rc_B = 1 << (i - 1);
+    if(CurrentMode > 0 && ((Rc_A >> CurrentMode) & 1)) {
+        Msk_Perf = Msk_Perf | Rc_B;
+        if(Rc_A & 1) Msk_Run = Msk_Run | Rc_B;
+        if(Tem_Destino(i)) Msk_Apto_Est = Msk_Apto_Est | Rc_B;
+    }
+    if(Get_F1_Assoc(i)) {
+        Msk_Assoc = Msk_Assoc | Rc_B;
+        if(Get_Fonte_Tipo(i) == FONTE_NENHUMA && !Tem_Gatilho_Estado(i)) Msk_Orfao = Msk_Orfao | Rc_B;
+    }
+    if(Tem_Gatilho_Estado(i)) Msk_GatEst = Msk_GatEst | Rc_B;
+    else if(Get_Fonte_Tipo(i) != FONTE_NENHUMA) Msk_Livre = Msk_Livre | Rc_B;
+    if(Get_F1_Bloq(i)) Msk_Bloq = Msk_Bloq | Rc_B;
+    if(Get_F1_Excl(i)) Msk_Excl = Msk_Excl | Rc_B;
+    if((Rc_A & 1) && CurrentMode > 0 && ((Rc_A >> CurrentMode) & 1) && (Get_Fin(i) >> SHIFT_VE)) {
+        Msk_Ve = Msk_Ve | Rc_B;
+        Ve_Marcar(i, 0, Get_Gatilho_Duplo_Btn(i));
+        Ve_Marcar(i, 1, Get_Gatilho_Final_Btn(i));
+        Ve_Marcar(i, 2, Get_Gatilho_Hphold_Btn(i));
+        Ve_Marcar(i, 3, Get_Gatilho_FinalAfter_Btn(i));
+    }
+}
+function Recalc_Mascaras() {
+    Msk_Perf = 0; Msk_Run = 0; Msk_Apto_Est = 0; Msk_Orfao = 0;
+    Msk_Assoc = 0; Msk_Bloq = 0; Msk_Excl = 0; Msk_GatEst = 0; Msk_Livre = 0;
+    Ve_Btns = 0; Msk_Ve = 0;
+    Recalc_Um(1);
+    Recalc_Um(2);
+    Recalc_Um(3);
+    Recalc_Um(4);
+    Recalc_Um(5);
+    Recalc_Um(6);
+    Recalc_Um(7);
+    Recalc_Um(8);
+    Recalc_Um(9);
+    Recalc_Um(10);
+    Recalc_Um(11);
+    Recalc_Um(12);
+    Recalc_Um(13);
+    Recalc_Um(14);
+    Recalc_Um(15);
+    Recalc_Um(16);
+    Recalc_Um(17);
+    Recalc_Um(18);
+    Recalc_Um(19);
+    Recalc_Um(20);
+    Cfg_Sujo = FALSE;
+}
+function Run_Pipeline() {
+    Spv_N = -1;
+    if(Cfg_Sujo) Recalc_Mascaras();
+    Zerar_Acc();
+    Computar_Snapshot_v3();
+    Adotar_Orfaos();
+    Computar_Mods_Assoc_v3();
+    Computar_Mods_Bloq_v3();
+    Computar_Mods_Excl_v3();
+    if(Msk_Run & 1) Run_Instance_v3(1);
+    if(Msk_Run & 2) Run_Instance_v3(2);
+    if(Msk_Run & 4) Run_Instance_v3(3);
+    if(Msk_Run & 8) Run_Instance_v3(4);
+    if(Msk_Run & 16) Run_Instance_v3(5);
+    if(Msk_Run & 32) Run_Instance_v3(6);
+    if(Msk_Run & 64) Run_Instance_v3(7);
+    if(Msk_Run & 128) Run_Instance_v3(8);
+    if(Msk_Run & 256) Run_Instance_v3(9);
+    if(Msk_Run & 512) Run_Instance_v3(10);
+    if(Msk_Run & 1024) Run_Instance_v3(11);
+    if(Msk_Run & 2048) Run_Instance_v3(12);
+    if(Msk_Run & 4096) Run_Instance_v3(13);
+    if(Msk_Run & 8192) Run_Instance_v3(14);
+    if(Msk_Run & 16384) Run_Instance_v3(15);
+    if(Msk_Run & 32768) Run_Instance_v3(16);
+    if(Msk_Run & 65536) Run_Instance_v3(17);
+    if(Msk_Run & 131072) Run_Instance_v3(18);
+    if(Msk_Run & 262144) Run_Instance_v3(19);
+    if(Msk_Run & 524288) Run_Instance_v3(20);
+    Spv_N = -1;
+    Aplicar_Acc();
+    Ve_Fechar();
+}
+function Ajust_Scroll_Down() {
+    if(MenuCursor >= ScrollTop + VISIBLE_ROWS) {
+        ScrollTop = MenuCursor - VISIBLE_ROWS + 1;
+    }
+    if(MenuCursor == 0) ScrollTop = 0;
+}
+function Ajust_Scr_Cond() {
+    if(Wz_SubCursor < Wz_ScrTop) Wz_ScrTop = Wz_SubCursor;
+    if(Wz_SubCursor > Wz_ScrTop + 1) Wz_ScrTop = Wz_SubCursor - 1;
+    if(Wz_SubCursor == 0) Wz_ScrTop = 0;
+}
+function Ajust_Scr_Btn() {
+    if(Wz_SubCursor < Wz_ScrTop) Wz_ScrTop = Wz_SubCursor;
+    if(Wz_SubCursor > Wz_ScrTop + 1) Wz_ScrTop = Wz_SubCursor - 1;
+    if(Wz_SubCursor == 0) Wz_ScrTop = 0;
+}
+function Ajust_Scr_Gama() {
+    if(Wz_SubCursor < Wz_ScrTop) Wz_ScrTop = Wz_SubCursor;
+    if(Wz_SubCursor > Wz_ScrTop + 3) Wz_ScrTop = Wz_SubCursor - 3;
+    if(Wz_SubCursor == 0) Wz_ScrTop = 0;
+}
+function Gc_Ultimo(t) {
+    if(t == 4) return 0;
+    if(t == 2) return 4;
+    if(t == 3) return 3;
+    return 2;
+}
+function Gc_Campo(t, p) {
+    if(t == 4) return 0;
+    if(p == 0) return 0;
+    if(t == 2) return p;
+    if(t == 3) { if(p == 1) return 1; return p + 1; }
+    return p + 2;
+}
+function Ajust_Scroll_Up() {
+    if(MenuCursor < ScrollTop) ScrollTop = MenuCursor;
+    if(MenuCursor == 0) ScrollTop = 0;
+    if(MenuCursor > ScrollTop + VISIBLE_ROWS - 1) {
+        ScrollTop = MenuCursor - VISIBLE_ROWS + 1;
+        if(ScrollTop < 0) ScrollTop = 0;
+    }
+}
+function Save_Cur(md) {
+    if(md ==  2) Cur_2  = Wz_SubCursor;
+    if(md ==  3) Cur_3  = Wz_SubCursor;
+    if(md ==  4) Cur_4  = Wz_SubCursor;
+    if(md ==  5) Cur_5  = Wz_SubCursor;
+    if(md ==  6) Cur_6  = Wz_SubCursor;
+    if(md ==  7) Cur_7  = Wz_SubCursor;
+    if(md ==  8) { Cur_8  = Wz_SubCursor; Top_8  = Wz_ScrTop; }
+    if(md ==  9) Cur_9  = Wz_SubCursor;
+    if(md == 10) { Cur_10 = Wz_SubCursor; Top_10 = Wz_ScrTop; }
+    if(md == 36) Cur_36 = Wz_SubCursor;
+    if(md == 16) Cur_16 = Wz_SubCursor;
+    if(md == 17) { Cur_17 = Wz_SubCursor; Top_17 = Wz_ScrTop; }
+}
+function Load_Cur(md) {
+    if(md ==  2) Wz_SubCursor = Cur_2;
+    if(md ==  3) Wz_SubCursor = Cur_3;
+    if(md ==  4) Wz_SubCursor = Cur_4;
+    if(md ==  5) Wz_SubCursor = Cur_5;
+    if(md ==  6) Wz_SubCursor = Cur_6;
+    if(md ==  7) Wz_SubCursor = Cur_7;
+    if(md ==  8) { Wz_SubCursor = Cur_8;  Wz_ScrTop = Top_8;  }
+    if(md ==  9) Wz_SubCursor = Cur_9;
+    if(md == 10) { Wz_SubCursor = Cur_10; Wz_ScrTop = Top_10; }
+    if(md == 36) Wz_SubCursor = Cur_36;
+    if(md == 16) Wz_SubCursor = Cur_16;
+    if(md == 17) { Wz_SubCursor = Cur_17; Wz_ScrTop = Top_17; }
+}
+function Reset_Cursors() {
+    Cur_2=0; Cur_3=0; Cur_4=0; Cur_5=0; Cur_6=0;
+    Cur_7=0; Cur_8=0; Cur_9=0; Cur_10=0; Cur_36=0;
+    Top_8=0; Top_10=0; Cur_16=0; Cur_17=0; Top_17=0;
+}
+function Reset_Page() {
+    if(MenuDin == 36) {
+        Wz_S1 = FALSE; Wz_S2 = FALSE; Wz_S3 = FALSE; Wz_S4 = FALSE;
+        Set_Spvar_A(WzSlot, 1);
+        Set_Spvar_B(WzSlot, 0);
+        Set_Spvar_C(WzSlot, 0);
+        Zero_F1_Behavior(WzSlot);
+        Set_F1_Excl(WzSlot, 0); Set_F1_Assoc(WzSlot, 0); Set_F1_Bloq(WzSlot, 0);
+        Set_Blok(WzSlot, 0);
+        Set_Fin(WzSlot, 0);
+        Set_TrbSt_X(WzSlot, 0);
+        Set_Estatc_Travado(WzSlot, 0);
+        Delay_Zerar(WzSlot);
+        Inst_Ativa = Inst_Ativa & (~(1 << (WzSlot - 1)));
+        Vib_Disparar();
+    }
+}
+function Criar_Instancia() {
+    Total_Inst++;
+    Set_Spvar_A(Total_Inst, 1);
+    Set_Spvar_B(Total_Inst, 0);
+    Set_Spvar_C(Total_Inst, 0);
+    Zero_F1_Behavior(Total_Inst);
+    Set_Fin(Total_Inst, 0);
+    Set_Blok(Total_Inst, 0);
+    Cfg_Ram = Cfg_Ram & (~(1 << (Total_Inst - 1)));
+    Reset_Cursors();
+    WzSlot      = Total_Inst;
+    Load_Wz(WzSlot);
+    MenuCursor  = WzSlot - 1;
+    MenuDin     = 36;
+    Wz_SubCursor = 0;
+    Wz_Entrando = TRUE;
+}
+function Swap_Mask_Bits(mask, pa, pb) {
+    Swp_A = (mask >> pa) & 1;
+    Swp_B = (mask >> pb) & 1;
+    mask = mask & (~(1 << pa));
+    mask = mask & (~(1 << pb));
+    if(Swp_B) mask = mask | (1 << pa);
+    if(Swp_A) mask = mask | (1 << pb);
+    return mask;
+}
+function Swap_Ref_Slot(slot, pa, pb) {
+    Set_F1_Excl(slot,  Swap_Mask_Bits(Get_F1_Excl(slot),  pa, pb));
+    Set_F1_Assoc(slot, Swap_Mask_Bits(Get_F1_Assoc(slot), pa, pb));
+    Set_F1_Bloq(slot,  Swap_Mask_Bits(Get_F1_Bloq(slot),  pa, pb));
+}
+function Swap_Refs(pa, pb) {
+    Swap_Ref_Slot(1,  pa, pb); Swap_Ref_Slot(2,  pa, pb); Swap_Ref_Slot(3,  pa, pb);
+    Swap_Ref_Slot(4,  pa, pb); Swap_Ref_Slot(5,  pa, pb); Swap_Ref_Slot(6,  pa, pb);
+    Swap_Ref_Slot(7,  pa, pb); Swap_Ref_Slot(8,  pa, pb); Swap_Ref_Slot(9,  pa, pb);
+    Swap_Ref_Slot(10, pa, pb); Swap_Ref_Slot(11, pa, pb); Swap_Ref_Slot(12, pa, pb);
+    Swap_Ref_Slot(13, pa, pb); Swap_Ref_Slot(14, pa, pb); Swap_Ref_Slot(15, pa, pb);
+    Swap_Ref_Slot(16, pa, pb); Swap_Ref_Slot(17, pa, pb); Swap_Ref_Slot(18, pa, pb);
+    Swap_Ref_Slot(19, pa, pb); Swap_Ref_Slot(20, pa, pb);
+}
+function Swap_Ind(pa, pb) {
+    Cfg_Ram = Swap_Mask_Bits(Cfg_Ram, pa, pb);
+}
+function Swap_Pos(a, b) {
+    Swp_T = Get_Spvar_A(a); Set_Spvar_A(a, Get_Spvar_A(b)); Set_Spvar_A(b, Swp_T);
+    Swp_T = Get_Spvar_B(a); Set_Spvar_B(a, Get_Spvar_B(b)); Set_Spvar_B(b, Swp_T);
+    Swp_T = Get_Spvar_C(a); Set_Spvar_C(a, Get_Spvar_C(b)); Set_Spvar_C(b, Swp_T);
+    Swp_T = Get_F1_Excl(a);  Set_F1_Excl(a,  Get_F1_Excl(b));  Set_F1_Excl(b,  Swp_T);
+    Swp_T = Get_F1_Assoc(a); Set_F1_Assoc(a, Get_F1_Assoc(b)); Set_F1_Assoc(b, Swp_T);
+    Swp_T = Get_F1_Bloq(a);  Set_F1_Bloq(a,  Get_F1_Bloq(b));  Set_F1_Bloq(b,  Swp_T);
+    Swp_T = Get_GT_Relig(a); Set_GT_Relig(a, Get_GT_Relig(b)); Set_GT_Relig(b, Swp_T);
+    Swp_T = Get_Fin(a);  Set_Fin(a,  Get_Fin(b));  Set_Fin(b,  Swp_T);
+    Swp_T = Get_Blok(a); Set_Blok(a, Get_Blok(b)); Set_Blok(b, Swp_T);
+    Swap_Refs(a - 1, b - 1);
+    Swap_Ind(a - 1, b - 1);
+    Inicializar_Estado();
+}
+function Deletar_Instancia(num) {
+    Ajustar_Refs(num);
+    Compactar_Lista(num);
+    Zerar_Posicao(Total_Inst);
+    Total_Inst--;
+    Inicializar_Estado();
+}
+function Ajustar_Refs(num) {
+    Ajust_Ref_Slot(1,  num);
+    Ajust_Ref_Slot(2,  num);
+    Ajust_Ref_Slot(3,  num);
+    Ajust_Ref_Slot(4,  num);
+    Ajust_Ref_Slot(5,  num);
+    Ajust_Ref_Slot(6,  num);
+    Ajust_Ref_Slot(7,  num);
+    Ajust_Ref_Slot(8,  num);
+    Ajust_Ref_Slot(9,  num);
+    Ajust_Ref_Slot(10, num);
+    Ajust_Ref_Slot(11, num);
+    Ajust_Ref_Slot(12, num);
+    Ajust_Ref_Slot(13, num);
+    Ajust_Ref_Slot(14, num);
+    Ajust_Ref_Slot(15, num);
+    Ajust_Ref_Slot(16, num);
+    Ajust_Ref_Slot(17, num);
+    Ajust_Ref_Slot(18, num);
+    Ajust_Ref_Slot(19, num);
+    Ajust_Ref_Slot(20, num);
+}
+function Shift_Mask_Del(mask, p) {
+    Work_D = mask & ((1 << p) - 1);
+    Work_E = mask & (~((1 << (p + 1)) - 1));
+    Work_E = (Work_E >> 1) & 0xFFFFF;
+    return Work_D | Work_E;
+}
+function Ajust_Ref_Slot(slot, num) {
+    if(slot == num) return;
+    if(slot > Total_Inst) return;
+    Work_C = num - 1;
+    Set_F1_Excl(slot,  Shift_Mask_Del(Get_F1_Excl(slot),  Work_C));
+    Set_F1_Assoc(slot, Shift_Mask_Del(Get_F1_Assoc(slot), Work_C));
+    Set_F1_Bloq(slot,  Shift_Mask_Del(Get_F1_Bloq(slot),  Work_C));
+}
+function Compactar_Lista(num) {
+    if(num <= 1 && Total_Inst > 1) Compact_Pos(1, 2);
+    if(num <= 2 && Total_Inst > 2) Compact_Pos(2, 3);
+    if(num <= 3 && Total_Inst > 3) Compact_Pos(3, 4);
+    if(num <= 4 && Total_Inst > 4) Compact_Pos(4, 5);
+    if(num <= 5 && Total_Inst > 5) Compact_Pos(5, 6);
+    if(num <= 6 && Total_Inst > 6) Compact_Pos(6, 7);
+    if(num <= 7 && Total_Inst > 7) Compact_Pos(7, 8);
+    if(num <= 8 && Total_Inst > 8) Compact_Pos(8, 9);
+    if(num <= 9 && Total_Inst > 9) Compact_Pos(9, 10);
+    if(num <= 10 && Total_Inst > 10) Compact_Pos(10, 11);
+    if(num <= 11 && Total_Inst > 11) Compact_Pos(11, 12);
+    if(num <= 12 && Total_Inst > 12) Compact_Pos(12, 13);
+    if(num <= 13 && Total_Inst > 13) Compact_Pos(13, 14);
+    if(num <= 14 && Total_Inst > 14) Compact_Pos(14, 15);
+    if(num <= 15 && Total_Inst > 15) Compact_Pos(15, 16);
+    if(num <= 16 && Total_Inst > 16) Compact_Pos(16, 17);
+    if(num <= 17 && Total_Inst > 17) Compact_Pos(17, 18);
+    if(num <= 18 && Total_Inst > 18) Compact_Pos(18, 19);
+    if(num <= 19 && Total_Inst > 19) Compact_Pos(19, 20);
+}
+function Zero_F1_Behavior(pos) {
+    Set_Cond_Mult(pos, 9);
+    Set_Cond_ThrIn(pos, 1);
+    Set_Cond_ThrOut(pos, 0);
+    Set_Cond_Dir(pos, 1);
+    Set_GT_Relig(pos, 0);
+    Set_Hold_Modo(pos, 0);
+}
+function Compact_Pos(dst, src) {
+    Set_Spvar_A(dst, Get_Spvar_A(src));
+    Set_Spvar_B(dst, Get_Spvar_B(src));
+    Set_Spvar_C(dst, Get_Spvar_C(src));
+    Set_F1_Excl(dst,  Get_F1_Excl(src));
+    Set_F1_Assoc(dst, Get_F1_Assoc(src));
+    Set_F1_Bloq(dst,  Get_F1_Bloq(src));
+    Set_GT_Relig(dst, Get_GT_Relig(src));
+    Set_Fin(dst,  Get_Fin(src));
+    Set_Blok(dst, Get_Blok(src));
+}
+function Zerar_Posicao(pos) {
+    Set_Spvar_A(pos, 0);
+    Set_Spvar_B(pos, 0);
+    Set_Spvar_C(pos, 0);
+    Set_F1_Excl(pos,  0); Set_F1_Assoc(pos, 0); Set_F1_Bloq(pos, 0);
+    Set_Fin(pos, 0); Set_Blok(pos, 0);
+    Zero_F1_Behavior(pos);
+}
+function Get_F1_Excl(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return DS_F1_EXCL_01;
+                if(n == 2) return DS_F1_EXCL_02;
+                if(n == 3) return DS_F1_EXCL_03;
+            } else {
+                if(n == 4) return DS_F1_EXCL_04;
+                if(n == 5) return DS_F1_EXCL_05;
+                if(n == 6) return DS_F1_EXCL_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return DS_F1_EXCL_07;
+                if(n == 8) return DS_F1_EXCL_08;
+                if(n == 9) return DS_F1_EXCL_09;
+            } else {
+                if(n == 10) return DS_F1_EXCL_10;
+                if(n == 11) return DS_F1_EXCL_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return DS_F1_EXCL_12;
+                if(n == 13) return DS_F1_EXCL_13;
+                if(n == 14) return DS_F1_EXCL_14;
+            } else {
+                if(n == 15) return DS_F1_EXCL_15;
+                if(n == 16) return DS_F1_EXCL_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return DS_F1_EXCL_17;
+                if(n == 18) return DS_F1_EXCL_18;
+                if(n == 19) return DS_F1_EXCL_19;
+            } else {
+                if(n == 20) return DS_F1_EXCL_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_F1_Excl(n, v) {
+    if(n== 1) DS_F1_EXCL_01=v; if(n== 2) DS_F1_EXCL_02=v;
+    if(n== 3) DS_F1_EXCL_03=v; if(n== 4) DS_F1_EXCL_04=v;
+    if(n== 5) DS_F1_EXCL_05=v; if(n== 6) DS_F1_EXCL_06=v;
+    if(n== 7) DS_F1_EXCL_07=v; if(n== 8) DS_F1_EXCL_08=v;
+    if(n== 9) DS_F1_EXCL_09=v; if(n==10) DS_F1_EXCL_10=v;
+    if(n==11) DS_F1_EXCL_11=v; if(n==12) DS_F1_EXCL_12=v;
+    if(n==13) DS_F1_EXCL_13=v; if(n==14) DS_F1_EXCL_14=v;
+    if(n==15) DS_F1_EXCL_15=v; if(n==16) DS_F1_EXCL_16=v;
+    if(n==17) DS_F1_EXCL_17=v;
+    if(n==18) DS_F1_EXCL_18=v;
+    if(n==19) DS_F1_EXCL_19=v;
+    if(n==20) DS_F1_EXCL_20=v;
+}
+function Get_F1_Assoc(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return DS_F1_ASSOC_01;
+                if(n == 2) return DS_F1_ASSOC_02;
+                if(n == 3) return DS_F1_ASSOC_03;
+            } else {
+                if(n == 4) return DS_F1_ASSOC_04;
+                if(n == 5) return DS_F1_ASSOC_05;
+                if(n == 6) return DS_F1_ASSOC_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return DS_F1_ASSOC_07;
+                if(n == 8) return DS_F1_ASSOC_08;
+                if(n == 9) return DS_F1_ASSOC_09;
+            } else {
+                if(n == 10) return DS_F1_ASSOC_10;
+                if(n == 11) return DS_F1_ASSOC_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return DS_F1_ASSOC_12;
+                if(n == 13) return DS_F1_ASSOC_13;
+                if(n == 14) return DS_F1_ASSOC_14;
+            } else {
+                if(n == 15) return DS_F1_ASSOC_15;
+                if(n == 16) return DS_F1_ASSOC_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return DS_F1_ASSOC_17;
+                if(n == 18) return DS_F1_ASSOC_18;
+                if(n == 19) return DS_F1_ASSOC_19;
+            } else {
+                if(n == 20) return DS_F1_ASSOC_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_F1_Assoc(n, v) {
+    if(n== 1) DS_F1_ASSOC_01=v; if(n== 2) DS_F1_ASSOC_02=v;
+    if(n== 3) DS_F1_ASSOC_03=v; if(n== 4) DS_F1_ASSOC_04=v;
+    if(n== 5) DS_F1_ASSOC_05=v; if(n== 6) DS_F1_ASSOC_06=v;
+    if(n== 7) DS_F1_ASSOC_07=v; if(n== 8) DS_F1_ASSOC_08=v;
+    if(n== 9) DS_F1_ASSOC_09=v; if(n==10) DS_F1_ASSOC_10=v;
+    if(n==11) DS_F1_ASSOC_11=v; if(n==12) DS_F1_ASSOC_12=v;
+    if(n==13) DS_F1_ASSOC_13=v; if(n==14) DS_F1_ASSOC_14=v;
+    if(n==15) DS_F1_ASSOC_15=v; if(n==16) DS_F1_ASSOC_16=v;
+    if(n==17) DS_F1_ASSOC_17=v;
+    if(n==18) DS_F1_ASSOC_18=v;
+    if(n==19) DS_F1_ASSOC_19=v;
+    if(n==20) DS_F1_ASSOC_20=v;
+}
+function Get_F1_Bloq(n) {
+    if(n <= 11) {
+        if(n <= 6) {
+            if(n <= 3) {
+                if(n == 1) return DS_F1_BLOQ_01;
+                if(n == 2) return DS_F1_BLOQ_02;
+                if(n == 3) return DS_F1_BLOQ_03;
+            } else {
+                if(n == 4) return DS_F1_BLOQ_04;
+                if(n == 5) return DS_F1_BLOQ_05;
+                if(n == 6) return DS_F1_BLOQ_06;
+            }
+        } else {
+            if(n <= 9) {
+                if(n == 7) return DS_F1_BLOQ_07;
+                if(n == 8) return DS_F1_BLOQ_08;
+                if(n == 9) return DS_F1_BLOQ_09;
+            } else {
+                if(n == 10) return DS_F1_BLOQ_10;
+                if(n == 11) return DS_F1_BLOQ_11;
+            }
+        }
+    } else {
+        if(n <= 16) {
+            if(n <= 14) {
+                if(n == 12) return DS_F1_BLOQ_12;
+                if(n == 13) return DS_F1_BLOQ_13;
+                if(n == 14) return DS_F1_BLOQ_14;
+            } else {
+                if(n == 15) return DS_F1_BLOQ_15;
+                if(n == 16) return DS_F1_BLOQ_16;
+            }
+        } else {
+            if(n <= 19) {
+                if(n == 17) return DS_F1_BLOQ_17;
+                if(n == 18) return DS_F1_BLOQ_18;
+                if(n == 19) return DS_F1_BLOQ_19;
+            } else {
+                if(n == 20) return DS_F1_BLOQ_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_F1_Bloq(n, v) {
+    if(n== 1) DS_F1_BLOQ_01=v; if(n== 2) DS_F1_BLOQ_02=v;
+    if(n== 3) DS_F1_BLOQ_03=v; if(n== 4) DS_F1_BLOQ_04=v;
+    if(n== 5) DS_F1_BLOQ_05=v; if(n== 6) DS_F1_BLOQ_06=v;
+    if(n== 7) DS_F1_BLOQ_07=v; if(n== 8) DS_F1_BLOQ_08=v;
+    if(n== 9) DS_F1_BLOQ_09=v; if(n==10) DS_F1_BLOQ_10=v;
+    if(n==11) DS_F1_BLOQ_11=v; if(n==12) DS_F1_BLOQ_12=v;
+    if(n==13) DS_F1_BLOQ_13=v; if(n==14) DS_F1_BLOQ_14=v;
+    if(n==15) DS_F1_BLOQ_15=v; if(n==16) DS_F1_BLOQ_16=v;
+    if(n==17) DS_F1_BLOQ_17=v;
+    if(n==18) DS_F1_BLOQ_18=v;
+    if(n==19) DS_F1_BLOQ_19=v;
+    if(n==20) DS_F1_BLOQ_20=v;
+}
+function Count_Instances() {
+    Total_Inst = 0;
+    Cfg_Ram = 0;
+    Work_N = 1;
+    while(Work_N <= 20) {
+        if(Get_Spvar_A(Work_N) & 1) Total_Inst++;
+        Work_N++;
+    }
+}
+function Load_Wz(num) {
+    Snap_A  = Get_Spvar_A(num);
+    Snap_B  = Get_Spvar_B(num);
+    Snap_C  = Get_Spvar_C(num);
+    Snap_EX = Get_F1_Excl(num);
+    Snap_AS = Get_F1_Assoc(num);
+    Snap_BL = Get_F1_Bloq(num);
+    Work_A = Get_Spvar_A(num);
+    Wz_S1 = (Work_A >> BIT_S1) & 1;
+    Wz_S2 = (Work_A >> BIT_S2) & 1;
+    Wz_S3 = (Work_A >> BIT_S3) & 1;
+    Wz_S4 = (Work_A >> BIT_S4) & 1;
+}
+function Get_F1_Tipo(num) {
+    if(num == Spv_N) { Work_A = Spv_A; return (Work_A >> SHIFT_F1_DST_TIPO) & 0x03; }
+    Work_A = Get_Spvar_A(num);
+    return (Work_A >> SHIFT_F1_DST_TIPO) & 0x03;
+}
+function Set_F1_Tipo(num, tipo) {
+    Work_A = Get_Spvar_A(num);
+    Work_A = Work_A & (~(0x03 << SHIFT_F1_DST_TIPO));
+    Work_A = Work_A | ((tipo & 0x03) << SHIFT_F1_DST_TIPO);
+    Set_Spvar_A(num, Work_A);
+}
+function Commit_Wz(num) {
+    Work_A = Get_Spvar_A(num);
+    Work_A = Work_A & ~(1 << BIT_S1);
+    Work_A = Work_A & ~(1 << BIT_S2);
+    Work_A = Work_A & ~(1 << BIT_S3);
+    Work_A = Work_A & ~(1 << BIT_S4);
+    Work_A = Work_A | 1;
+    if(Wz_S1) Work_A = Work_A | (1 << BIT_S1);
+    if(Wz_S2) Work_A = Work_A | (1 << BIT_S2);
+    if(Wz_S3) Work_A = Work_A | (1 << BIT_S3);
+    if(Wz_S4) Work_A = Work_A | (1 << BIT_S4);
+    Set_Spvar_A(num, Work_A);
+    if(Get_Fonte_Tipo(num) != FONTE_NENHUMA) Inst_Ativa = Inst_Ativa | (1 << (num - 1));
+    else                                     Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+    Aplicar_RespOff_Inst(num);
+    Hp_Travado = Hp_Travado & (~(1 << (num - 1)));
+    if(Get_Spvar_A(num)   != Snap_A  || Get_Spvar_B(num)  != Snap_B  ||
+       Get_Spvar_C(num)   != Snap_C  || Get_F1_Excl(num)   != Snap_EX ||
+       Get_F1_Assoc(num)  != Snap_AS || Get_F1_Bloq(num)  != Snap_BL) {
+        Cfg_Ram = Cfg_Ram | (1 << (num - 1));
+        Snap_A = Get_Spvar_A(num); Snap_B = Get_Spvar_B(num); Snap_C = Get_Spvar_C(num);
+            Snap_EX = Get_F1_Excl(num); Snap_AS = Get_F1_Assoc(num); Snap_BL = Get_F1_Bloq(num);
+    }
+}
+function Get_Spvar_A(num) {
+    if(num == Spv_N) return Spv_A;
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) return DS_A_01;
+                if(num == 2) return DS_A_02;
+                if(num == 3) return DS_A_03;
+            } else {
+                if(num == 4) return DS_A_04;
+                if(num == 5) return DS_A_05;
+                if(num == 6) return DS_A_06;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) return DS_A_07;
+                if(num == 8) return DS_A_08;
+                if(num == 9) return DS_A_09;
+            } else {
+                if(num == 10) return DS_A_10;
+                if(num == 11) return DS_A_11;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) return DS_A_12;
+                if(num == 13) return DS_A_13;
+                if(num == 14) return DS_A_14;
+            } else {
+                if(num == 15) return DS_A_15;
+                if(num == 16) return DS_A_16;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) return DS_A_17;
+                if(num == 18) return DS_A_18;
+                if(num == 19) return DS_A_19;
+            } else {
+                if(num == 20) return DS_A_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Spvar_A(num, val) {
+    if(num == Spv_N) Spv_A = val;
+    if(num== 1) DS_A_01 = val;
+    if(num== 2) DS_A_02 = val;
+    if(num== 3) DS_A_03 = val;
+    if(num== 4) DS_A_04 = val;
+    if(num== 5) DS_A_05 = val;
+    if(num== 6) DS_A_06 = val;
+    if(num== 7) DS_A_07 = val;
+    if(num== 8) DS_A_08 = val;
+    if(num== 9) DS_A_09 = val;
+    if(num==10) DS_A_10 = val;
+    if(num==11) DS_A_11 = val;
+    if(num==12) DS_A_12 = val;
+    if(num==13) DS_A_13 = val;
+    if(num==14) DS_A_14 = val;
+    if(num==15) DS_A_15 = val;
+    if(num==16) DS_A_16 = val;
+    if(num==17) DS_A_17 = val;
+    if(num==18) DS_A_18 = val;
+    if(num==19) DS_A_19 = val;
+    if(num==20) DS_A_20 = val;
+}
+function Get_Spvar_B(num) {
+    if(num == Spv_N) return Spv_B;
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) return DS_B_01;
+                if(num == 2) return DS_B_02;
+                if(num == 3) return DS_B_03;
+            } else {
+                if(num == 4) return DS_B_04;
+                if(num == 5) return DS_B_05;
+                if(num == 6) return DS_B_06;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) return DS_B_07;
+                if(num == 8) return DS_B_08;
+                if(num == 9) return DS_B_09;
+            } else {
+                if(num == 10) return DS_B_10;
+                if(num == 11) return DS_B_11;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) return DS_B_12;
+                if(num == 13) return DS_B_13;
+                if(num == 14) return DS_B_14;
+            } else {
+                if(num == 15) return DS_B_15;
+                if(num == 16) return DS_B_16;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) return DS_B_17;
+                if(num == 18) return DS_B_18;
+                if(num == 19) return DS_B_19;
+            } else {
+                if(num == 20) return DS_B_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Spvar_B(num, val) {
+    if(num == Spv_N) Spv_B = val;
+    if(num== 1) DS_B_01 = val;
+    if(num== 2) DS_B_02 = val;
+    if(num== 3) DS_B_03 = val;
+    if(num== 4) DS_B_04 = val;
+    if(num== 5) DS_B_05 = val;
+    if(num== 6) DS_B_06 = val;
+    if(num== 7) DS_B_07 = val;
+    if(num== 8) DS_B_08 = val;
+    if(num== 9) DS_B_09 = val;
+    if(num==10) DS_B_10 = val;
+    if(num==11) DS_B_11 = val;
+    if(num==12) DS_B_12 = val;
+    if(num==13) DS_B_13 = val;
+    if(num==14) DS_B_14 = val;
+    if(num==15) DS_B_15 = val;
+    if(num==16) DS_B_16 = val;
+    if(num==17) DS_B_17 = val;
+    if(num==18) DS_B_18 = val;
+    if(num==19) DS_B_19 = val;
+    if(num==20) DS_B_20 = val;
+}
+function Get_Spvar_C(num) {
+    if(num == Spv_N) return Spv_C;
+    if(num <= 11) {
+        if(num <= 6) {
+            if(num <= 3) {
+                if(num == 1) return DS_C_01;
+                if(num == 2) return DS_C_02;
+                if(num == 3) return DS_C_03;
+            } else {
+                if(num == 4) return DS_C_04;
+                if(num == 5) return DS_C_05;
+                if(num == 6) return DS_C_06;
+            }
+        } else {
+            if(num <= 9) {
+                if(num == 7) return DS_C_07;
+                if(num == 8) return DS_C_08;
+                if(num == 9) return DS_C_09;
+            } else {
+                if(num == 10) return DS_C_10;
+                if(num == 11) return DS_C_11;
+            }
+        }
+    } else {
+        if(num <= 16) {
+            if(num <= 14) {
+                if(num == 12) return DS_C_12;
+                if(num == 13) return DS_C_13;
+                if(num == 14) return DS_C_14;
+            } else {
+                if(num == 15) return DS_C_15;
+                if(num == 16) return DS_C_16;
+            }
+        } else {
+            if(num <= 19) {
+                if(num == 17) return DS_C_17;
+                if(num == 18) return DS_C_18;
+                if(num == 19) return DS_C_19;
+            } else {
+                if(num == 20) return DS_C_20;
+            }
+        }
+    }
+    return 0;
+}
+function Set_Spvar_C(num, val) {
+    if(num == Spv_N) Spv_C = val;
+    if(num== 1) DS_C_01 = val;
+    if(num== 2) DS_C_02 = val;
+    if(num== 3) DS_C_03 = val;
+    if(num== 4) DS_C_04 = val;
+    if(num== 5) DS_C_05 = val;
+    if(num== 6) DS_C_06 = val;
+    if(num== 7) DS_C_07 = val;
+    if(num== 8) DS_C_08 = val;
+    if(num== 9) DS_C_09 = val;
+    if(num==10) DS_C_10 = val;
+    if(num==11) DS_C_11 = val;
+    if(num==12) DS_C_12 = val;
+    if(num==13) DS_C_13 = val;
+    if(num==14) DS_C_14 = val;
+    if(num==15) DS_C_15 = val;
+    if(num==16) DS_C_16 = val;
+    if(num==17) DS_C_17 = val;
+    if(num==18) DS_C_18 = val;
+    if(num==19) DS_C_19 = val;
+    if(num==20) DS_C_20 = val;
+}
+function Get_Fonte_Tipo(num) {
+    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_TIPO) & 0x1F; }
+    return (Get_Spvar_A(num) >> SHIFT_FONTE_TIPO) & 0x1F;
+}
+function Set_Fonte_Tipo(num, v) {
+    Work_A = Get_Spvar_A(num) & (~(0x1F << SHIFT_FONTE_TIPO));
+    Work_A = Work_A | ((v & 0x1F) << SHIFT_FONTE_TIPO);
+    Set_Spvar_A(num, Work_A);
+}
+function Get_Fonte_Virt(num) {
+    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_VIRT) & 1; }
+    return (Get_Spvar_A(num) >> SHIFT_FONTE_VIRT) & 1;
+}
+function Set_Fonte_Virt(num, v) {
+    Work_A = Get_Spvar_A(num) & (~(1 << SHIFT_FONTE_VIRT));
+    if(v) Work_A = Work_A | (1 << SHIFT_FONTE_VIRT);
+    Set_Spvar_A(num, Work_A);
+}
+function Beta_Cat(tipo) {
+    if(tipo == FONTE_NENHUMA) return CAT_NENHUMA;
+    return Get_Fonte_Categoria(tipo);
+}
+function Get_Fonte_Categoria(tipo) {
+    if(tipo == FONTE_FINGER_X || tipo == FONTE_FINGER_Y) return CAT_TOUCH;
+    if(tipo == FONTE_LX || tipo == FONTE_LY || tipo == FONTE_RX || tipo == FONTE_RY) return CAT_EIXO;
+    if(tipo == FONTE_L2 || tipo == FONTE_R2) return CAT_GATILHO;
+    return CAT_BOTAO;
+}
+function Get_Cond_Mult(num) {
+    if(num == Spv_N) { Cond_Tmp = (Spv_B >> SHIFT_COND_PACK) & 0x3F; return Cond_Tmp / 3; }
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_PACK) & 0x3F;
+    return Cond_Tmp / 3;
+}
+function Set_Cond_Mult(num, v) {
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_PACK) & 0x3F;
+    Cond_Tmp = (v & 0x1F) * 3 + (Cond_Tmp - ((Cond_Tmp / 3) * 3));
+    Work_A = Get_Spvar_B(num) & (~(0x3F << SHIFT_COND_PACK));
+    Set_Spvar_B(num, Work_A | ((Cond_Tmp & 0x3F) << SHIFT_COND_PACK));
+}
+function Get_Cond_ThrIn(num) {
+    if(num == Spv_N) { Cond_Tmp = (Spv_B >> SHIFT_COND_THR) & 0x1FF; return Cond_Tmp / 20; }
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_THR) & 0x1FF;
+    return Cond_Tmp / 20;
+}
+function Set_Cond_ThrIn(num, v) {
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_THR) & 0x1FF;
+    Cond_Tmp = (v & 0x1F) * 20 + (Cond_Tmp - ((Cond_Tmp / 20) * 20));
+    Work_A = Get_Spvar_B(num) & (~(0x1FF << SHIFT_COND_THR));
+    Set_Spvar_B(num, Work_A | ((Cond_Tmp & 0x1FF) << SHIFT_COND_THR));
+}
+function Get_Cond_ThrOut(num) {
+    if(num == Spv_N) { Cond_Tmp = (Spv_B >> SHIFT_COND_THR) & 0x1FF; return Cond_Tmp - ((Cond_Tmp / 20) * 20); }
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_THR) & 0x1FF;
+    return Cond_Tmp - ((Cond_Tmp / 20) * 20);
+}
+function Set_Cond_ThrOut(num, v) {
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_THR) & 0x1FF;
+    Cond_Tmp = ((Cond_Tmp / 20) * 20) + (v & 0x1F);
+    Work_A = Get_Spvar_B(num) & (~(0x1FF << SHIFT_COND_THR));
+    Set_Spvar_B(num, Work_A | ((Cond_Tmp & 0x1FF) << SHIFT_COND_THR));
+}
+function Get_Cond_Dir(num) {
+    if(num == Spv_N) { Cond_Tmp = (Spv_B >> SHIFT_COND_PACK) & 0x3F; return Cond_Tmp - ((Cond_Tmp / 3) * 3); }
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_PACK) & 0x3F;
+    return Cond_Tmp - ((Cond_Tmp / 3) * 3);
+}
+function Set_Cond_Dir(num, v) {
+    Cond_Tmp = (Get_Spvar_B(num) >> SHIFT_COND_PACK) & 0x3F;
+    Cond_Tmp = ((Cond_Tmp / 3) * 3) + (v & 0x3);
+    Work_A = Get_Spvar_B(num) & (~(0x3F << SHIFT_COND_PACK));
+    Set_Spvar_B(num, Work_A | ((Cond_Tmp & 0x3F) << SHIFT_COND_PACK));
+}
+function Get_Hold_Modo(num) {
+    if(num == Spv_N) { return (Spv_B >> BIT_HOLD_MODO) & 1; }
+ return (Get_Spvar_B(num) >> BIT_HOLD_MODO) & 1;
+}
+function Set_Hold_Modo(num, v) {
+    Work_A = Get_Spvar_B(num) & (~(1 << BIT_HOLD_MODO));
+    if(v) Work_A = Work_A | (1 << BIT_HOLD_MODO);
+    Set_Spvar_B(num, Work_A);
+}
+function Get_Turbo_Lat(num) { if(num == Spv_N) { return (Spv_C >> 18) & 0xF; } return (Get_Spvar_C(num) >> 18) & 0xF; }
+function Set_Turbo_Lat(num, v) {
+    Work_A = Get_Spvar_C(num) & (~(0xF << 18));
+    Set_Spvar_C(num, Work_A | ((v & 0xF) << 18));
+}
+function Get_Turbo_Ciclos(num) { if(num == Spv_N) { return (Spv_C >> 22) & 0x7; } return (Get_Spvar_C(num) >> 22) & 0x7; }
+function Set_Turbo_Ciclos(num, v) {
+    Work_A = Get_Spvar_C(num) & (~(0x7 << 22));
+    Set_Spvar_C(num, Work_A | ((v & 0x7) << 22));
+}
+function Dst_Mask(num) {
+    Cmb_Tmp = (Get_Spvar_A(num) >> SHIFT_F1_DST) & 0x1FFFF;
+    Cmb_D1 = Cmb_Tmp - ((Cmb_Tmp / 19) * 19);
+    Cmb_D2 = (Cmb_Tmp / 19) - ((Cmb_Tmp / 361) * 19);
+    Cmb_D3 = (Cmb_Tmp / 361) - ((Cmb_Tmp / 6859) * 19);
+    Cmb_D4 = Cmb_Tmp / 6859;
+    Cmb_N = 0;
+    if(Cmb_D1) Cmb_N = Cmb_N | (1 << (Cmb_D1 - 1));
+    if(Cmb_D2) Cmb_N = Cmb_N | (1 << (Cmb_D2 - 1));
+    if(Cmb_D3) Cmb_N = Cmb_N | (1 << (Cmb_D3 - 1));
+    if(Cmb_D4) Cmb_N = Cmb_N | (1 << (Cmb_D4 - 1));
+    return Cmb_N;
+}
+function Get_Combo_Dst(num, passo) {
+    Cmb_Tmp = (Get_Spvar_A(num) >> SHIFT_F1_DST) & 0x1FFFF;
+    if(passo == 2) Cmb_Tmp = Cmb_Tmp / 19;
+    if(passo == 3) Cmb_Tmp = Cmb_Tmp / 361;
+    if(passo == 4) return Cmb_Tmp / 6859;
+    return Cmb_Tmp - ((Cmb_Tmp / 19) * 19);
+}
+function Set_Combo_Dst(num, passo, v) {
+    Cmb_Tmp = (Get_Spvar_A(num) >> SHIFT_F1_DST) & 0x1FFFF;
+    Cmb_D1 = Cmb_Tmp - ((Cmb_Tmp / 19) * 19);
+    Cmb_D2 = (Cmb_Tmp / 19) - ((Cmb_Tmp / 361) * 19);
+    Cmb_D3 = (Cmb_Tmp / 361) - ((Cmb_Tmp / 6859) * 19);
+    Cmb_D4 = Cmb_Tmp / 6859;
+    if(passo == 1) Cmb_D1 = v;
+    if(passo == 2) Cmb_D2 = v;
+    if(passo == 3) Cmb_D3 = v;
+    if(passo == 4) Cmb_D4 = v;
+    Cmb_Tmp = ((((Cmb_D4 * 19) + Cmb_D3) * 19 + Cmb_D2) * 19) + Cmb_D1;
+    Work_A = Get_Spvar_A(num) & (~(0x1FFFF << SHIFT_F1_DST));
+    Set_Spvar_A(num, Work_A | ((Cmb_Tmp & 0x1FFFF) << SHIFT_F1_DST));
+}
+function Get_Combo_TmpPack(num) {
+    Cmb_Tmp = (Get_Spvar_C(num) >> 25) & 0x7F;
+    Cmb_Tmp = Cmb_Tmp | (((Get_Spvar_B(num) >> 29) & 0x7) << 7);
+    Cmb_Tmp = Cmb_Tmp | (((Get_Spvar_A(num) >> 30) & 0x3) << 10);
+    return Cmb_Tmp;
+}
+function Set_Combo_TmpPack(num, v) {
+    Work_A = Get_Spvar_C(num) & (~(0x7F << 25));
+    Set_Spvar_C(num, Work_A | ((v & 0x7F) << 25));
+    Work_A = Get_Spvar_B(num) & (~(0x7 << 29));
+    Set_Spvar_B(num, Work_A | (((v >> 7) & 0x7) << 29));
+    Work_A = Get_Spvar_A(num) & (~(0x3 << 30));
+    Set_Spvar_A(num, Work_A | (((v >> 10) & 0x3) << 30));
+}
+function Get_Combo_Tmp(num, passo) {
+    Cmb_Tmp = Get_Combo_TmpPack(num);
+    if(passo == 2) Cmb_Tmp = Cmb_Tmp / 8;
+    if(passo == 3) Cmb_Tmp = Cmb_Tmp / 64;
+    if(passo == 4) return Cmb_Tmp / 512;
+    return Cmb_Tmp - ((Cmb_Tmp / 8) * 8);
+}
+function Set_Combo_Tmp(num, passo, v) {
+    Cmb_Tmp = Get_Combo_TmpPack(num);
+    Cmb_D1 = Cmb_Tmp - ((Cmb_Tmp / 8) * 8);
+    Cmb_D2 = (Cmb_Tmp / 8) - ((Cmb_Tmp / 64) * 8);
+    Cmb_D3 = (Cmb_Tmp / 64) - ((Cmb_Tmp / 512) * 8);
+    Cmb_D4 = Cmb_Tmp / 512;
+    if(passo == 1) Cmb_D1 = v;
+    if(passo == 2) Cmb_D2 = v;
+    if(passo == 3) Cmb_D3 = v;
+    if(passo == 4) Cmb_D4 = v;
+    Set_Combo_TmpPack(num, ((((Cmb_D4 * 8) + Cmb_D3) * 8 + Cmb_D2) * 8) + Cmb_D1);
+}
+function Combo_Espera(num, ate) {
+    Esp_N = 0;
+    Esp_I = 1;
+    while(Esp_I < ate) {
+        Esp_N = Esp_N + Trb_Tempo_Ms(Get_Combo_Tmp(num, Esp_I));
+        Esp_I = Esp_I + 1;
+    }
+    return Esp_N;
+}
+function Combo_Prox_Passo(num, de) {
+    Cmb_N = de;
+    while(Cmb_N < 4) {
+        Cmb_N = Cmb_N + 1;
+        if(Get_Combo_Dst(num, Cmb_N)) return Cmb_N;
+    }
+    return 0;
+}
+function Combo_Lat_Extra(num, de) {
+    Esp_N = 0;
+    Esp_I = de;
+    while(Esp_I < 4) {
+        Esp_I = Esp_I + 1;
+        if(Get_Combo_Dst(num, Esp_I)) return Esp_N;
+        Esp_N = Esp_N + Trb_Tempo_Ms(Get_Combo_Tmp(num, Esp_I));
+    }
+    return 0;
+}
+function Get_Turbo_Modo(num) { if(num == Spv_N) { return (Spv_B >> 27) & 0x3; } return (Get_Spvar_B(num) >> 27) & 0x3; }
+function Set_Turbo_Modo(num, v) {
+    Work_A = Get_Spvar_B(num) & (~(0x3 << 27));
+    Set_Spvar_B(num, Work_A | ((v & 0x3) << 27));
+}
+function Load_Wz_Fonte(num) {
+    Wz_Fonte_Tipo    = Get_Fonte_Tipo(num);
+    Wz_Fonte_Virt = Get_Fonte_Virt(num);
+    Wz_Delay         = Get_Delay(num);
+}
+function Commit_Wz_Fonte(num) {
+    Set_Fonte_Tipo(num,    Wz_Fonte_Tipo);
+    Set_Fonte_Virt(num, Wz_Fonte_Virt);
+    Set_Delay(num,         Wz_Delay);
+}
+function Load_Wz_Cond(num) {
+    Wz_Cond_Mult   = Get_Cond_Mult(num);
+    Wz_Cond_ThrIn  = Get_Cond_ThrIn(num);
+    Wz_Cond_ThrOut = Get_Cond_ThrOut(num);
+    Wz_Cond_Dir    = Get_Cond_Dir(num);
+}
+function Commit_Wz_Cond(num) {
+    Set_Cond_Mult(num,   Wz_Cond_Mult);
+    Set_Cond_ThrIn(num,  Wz_Cond_ThrIn);
+    Set_Cond_ThrOut(num, Wz_Cond_ThrOut);
+    Set_Cond_Dir(num,    Wz_Cond_Dir);
+}
+function Load_Wz_Tipo(num) {
+    Wz_Tipo     = Get_F1_Tipo(num);
+    Wz_Cmb_D1 = Get_Combo_Dst(num, 1); Wz_Cmb_T1 = Get_Combo_Tmp(num, 1);
+    Wz_Cmb_D2 = Get_Combo_Dst(num, 2); Wz_Cmb_T2 = Get_Combo_Tmp(num, 2);
+    Wz_Cmb_D3 = Get_Combo_Dst(num, 3); Wz_Cmb_T3 = Get_Combo_Tmp(num, 3);
+    Wz_Cmb_D4 = Get_Combo_Dst(num, 4); Wz_Cmb_T4 = Get_Combo_Tmp(num, 4);
+    Wz_Turbo_Lat   = Get_Turbo_Lat(num);
+    Wz_Turbo_Modo  = Get_Turbo_Modo(num);
+    Wz_Turbo_Ciclos= Get_Turbo_Ciclos(num);
+}
+function Commit_Wz_Tipo(num) {
+    Set_F1_Tipo(num, Wz_Tipo);
+    Set_Combo_Dst(num, 1, Wz_Cmb_D1); Set_Combo_Tmp(num, 1, Wz_Cmb_T1);
+    Set_Combo_Dst(num, 2, Wz_Cmb_D2); Set_Combo_Tmp(num, 2, Wz_Cmb_T2);
+    if(Wz_Tipo == DST_TIPO_TURBO) {
+        Set_Combo_Dst(num, 3, Wz_Cmb_D3); Set_Combo_Tmp(num, 3, Wz_Cmb_T3);
+        Set_Combo_Dst(num, 4, Wz_Cmb_D4); Set_Combo_Tmp(num, 4, Wz_Cmb_T4);
+    } else {
+        Set_Combo_Dst(num, 3, 0);         Set_Combo_Tmp(num, 3, Wz_Cmb_T3);
+        Set_Combo_Dst(num, 4, 0);         Set_Combo_Tmp(num, 4, Wz_Cmb_T4);
+    }
+    Set_Turbo_Lat(num,    Wz_Turbo_Lat);
+    Set_Turbo_Modo(num,   Wz_Turbo_Modo);
+    Set_Turbo_Ciclos(num, Wz_Turbo_Ciclos);
+}
+function Load_Wz_Mod(tipo) {
+    if(tipo == 0) Wz_Mod_Sel = Get_F1_Excl(WzSlot);
+    else if(tipo == 1) Wz_Mod_Sel = Get_F1_Assoc(WzSlot);
+    else Wz_Mod_Sel = Get_F1_Bloq(WzSlot);
+}
+function Commit_Wz_Mod(tipo) {
+    if(tipo == 0) Set_F1_Excl(WzSlot, Wz_Mod_Sel);
+    else if(tipo == 1) Set_F1_Assoc(WzSlot, Wz_Mod_Sel);
+    else Set_F1_Bloq(WzSlot, Wz_Mod_Sel);
+}
+function Mod_Row_To_Inst(row_idx) {
+    Work_N = row_idx + 1;
+    if(Work_N >= WzSlot) Work_N = Work_N + 1;
+    return Work_N;
+}
+function Load_Wz_Gatilho(num) {
+    Wz_Blok = Get_Blok(num);
+    Wz_Fin  = Get_Fin(num);
+    Wz_Gatilho_Hphold_Btn   = Get_Gatilho_Hphold_Btn(num);
+    Wz_Gatilho_Hphold_Tempo = Get_Gatilho_Hphold_Tempo(num);
+    Wz_Gatilho_Hold_Modo    = Get_Hold_Modo(num);
+    Wz_Gatilho_Duplo_Btn    = Get_Gatilho_Duplo_Btn(num);
+    Wz_Gatilho_Final_Btn    = Get_Gatilho_Final_Btn(num);
+    Wz_Gatilho_FA_Btn       = Get_Gatilho_FinalAfter_Btn(num);
+    Wz_Gatilho_FA_Tempo     = Get_FA_Tempo(num);
+}
+function Commit_Wz_Gatilho(num) {
+    Set_Blok(num,                 Wz_Blok);
+    Set_Fin(num,                  Wz_Fin);
+    Set_Gatilho_Hphold_Btn(num,   Wz_Gatilho_Hphold_Btn);
+    Set_Gatilho_Hphold_Tempo(num, Wz_Gatilho_Hphold_Tempo);
+    Set_Hold_Modo(num,            Wz_Gatilho_Hold_Modo);
+    Set_Gatilho_Duplo_Btn(num,    Wz_Gatilho_Duplo_Btn);
+    Set_Gatilho_Final_Btn(num,    Wz_Gatilho_Final_Btn);
+    Set_Gatilho_FinalAfter_Btn(num, Wz_Gatilho_FA_Btn);
+    Set_FA_Tempo(num,             Wz_Gatilho_FA_Tempo);
+}
+function Update_OLED() {
+    cls_oled(0);
+    OLED_Timer = OLED_TIMEOUT;
+    rect_oled(0, 0, 128, 64, 0, 1);
+    if(Wz_Entrando) {
+        if(MenuDin == 100) Load_Wz_Fonte(WzSlot);
+        if(MenuDin == 101) Load_Wz_Cond(WzSlot);
+        if(MenuDin == 102) Load_Wz_Gatilho(WzSlot);
+        if(MenuDin == 104) Load_Wz_Tipo(WzSlot);
+        if(MenuDin == 105) Load_Wz_Tipo(WzSlot);
+        if(MenuDin == 106) Load_Wz_Mod(Wz_Mod_Tipo);
+        if(MenuDin == 101 || MenuDin == 103 || MenuDin == 105 || MenuDin == 106) Wz_ScrTop = 0;
+        if(MenuDin == 102) {
+            Wz_ScrTop = 0;
+            if(Wz_Gatilho_Lista_Cur > 1) Wz_ScrTop = Wz_Gatilho_Lista_Cur - 1;
+        }
+    }
+    if(MenuDin == 1) {
+        print(5, 2, 0, 1, DS_TITULO[0]);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        if(MenuCursor == ScrollTop) rect_oled(0, ROW0_Y - 2, 128, 18, 0, 1);
+        Print_Inst_Row(ScrollTop, ITEM_X, ROW0_Y);
+        if(MenuCursor == ScrollTop + 1) rect_oled(0, ROW1_Y - 2, 128, 18, 0, 1);
+        Print_Inst_Row(ScrollTop + 1, ITEM_X, ROW1_Y);
+        if(ScrollTop > 0) print(120, 2, 0, 1, SCR_UP[0]);
+        if(ScrollTop + VISIBLE_ROWS <= Total_Inst) print(120, FOOTER_Y, 0, 1, SCR_DN[0]);
+        print(5, FOOTER_Y, 0, 1, NAV_LISTA[0]);
+        return;
+    }
+    if(MenuDin == 100) {
+        print(5, 2, 0, 1, WZ_FONTES[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        if(Wz_SubCursor == 0) print(2, 17, 0, 1, SCR_SEL[0]);
+        Print_Fonte_Label(10, 17, Wz_Fonte_Tipo);
+        if(Wz_SubCursor == 1) print(2, 26, 0, 1, SCR_SEL[0]);
+        print(10, 27, 0, 1, F1_MODO_LBL[0]);
+        if(Wz_Fonte_Virt) print(70, 27, 0, 1, F1_VIRT[0]);
+        else              print(70, 27, 0, 1, F1_FISC[0]);
+        if(Wz_SubCursor == 2) print(2, 39, 0, 1, SCR_SEL[0]);
+        print(10, 39, 0, 1, DLY_LBL[0]);
+        if(Wz_Delay == 0) print(70, 39, 0, 1, DLY_0[0]);
+        if(Wz_Delay == 1) print(70, 39, 0, 1, DLY_1[0]);
+        if(Wz_Delay == 2) print(70, 39, 0, 1, DLY_2[0]);
+        if(Wz_Delay == 3) print(70, 39, 0, 1, DLY_3[0]);
+        print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
+        return;
+    }
+    if(MenuDin == 101) {
+        print(5, 2, 0, 1, WZ_COND[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        Work_C = Beta_Cat(Wz_Fonte_Tipo);
+        if(Work_C == CAT_NENHUMA) {
+            Print_Cond_Row(0, ROW0_Y, Work_C);
+            Print_Sinal_Row(ROW1_Y);
+        } else if(Work_C == CAT_TOUCH) {
+            rect_oled(0, 18, 128, 20, 0, 1);
+            print(3, 22, 1, 1, F1_MULT_LBL[0]);
+            Print_Mult_Label(78, 22, Wz_Cond_Mult);
+            print(3, 44, 0, 1, F1_SOMENTE[0]);
+        } else {
+            Print_Cond_Row(Wz_ScrTop,     ROW0_Y, Work_C);
+            Print_Cond_Row(Wz_ScrTop + 1, ROW1_Y, Work_C);
+            Work_D = 3; if(Work_C == CAT_GATILHO) Work_D = 2;
+            if(Wz_ScrTop > 0) print(120, 14, 0, 1, SCR_UP[0]);
+            if(Wz_ScrTop + 2 <= Work_D) print(120, FOOTER_Y, 0, 1, SCR_DN[0]);
+        }
+        print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
+        return;
+    }
+    if(MenuDin == 102) {
+        print(5, 2, 0, 1, GTL_LBL[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        Print_Gatilho_Lista_Row(Wz_ScrTop,     ROW0_Y);
+        Print_Gatilho_Lista_Row(Wz_ScrTop + 1, ROW1_Y);
+        if(Wz_ScrTop > 0) print(120, 14, 0, 1, SCR_UP[0]);
+        if(Wz_ScrTop + 2 <= 4) print(120, FOOTER_Y, 0, 1, SCR_DN[0]);
+        print(5, FOOTER_Y, 0, 1, NAV_FN[0]);
+        return;
+    }
+    if(MenuDin == 103) {
+        if(Wz_Gatilho_Lista_Cur == 0) print(5, 2, 0, 1, GTL_DUPLO[0]);
+        if(Wz_Gatilho_Lista_Cur == 1) print(5, 2, 0, 1, FN_FINAL[0]);
+        if(Wz_Gatilho_Lista_Cur == 2) print(5, 2, 0, 1, GTL_HPHOLD[0]);
+        if(Wz_Gatilho_Lista_Cur == 3) print(5, 2, 0, 1, FN_FINAFT[0]);
+        if(Wz_Gatilho_Lista_Cur == 4) print(5, 2, 0, 1, FN_BLOQ[0]);
+        Print_Inst_Label(WzSlot, 72, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        Print_Gama_Cfg_Row(Wz_Gatilho_Lista_Cur, Wz_ScrTop,     13);
+        Print_Gama_Cfg_Row(Wz_Gatilho_Lista_Cur, Wz_ScrTop + 1, 26);
+        Print_Gama_Cfg_Row(Wz_Gatilho_Lista_Cur, Wz_ScrTop + 2, 39);
+        Print_Gama_Cfg_Row(Wz_Gatilho_Lista_Cur, Wz_ScrTop + 3, 52);
+        if(Wz_ScrTop > 0) print(120, 2, 0, 1, SCR_UP[0]);
+        else if(Wz_ScrTop + 4 <= Gc_Ultimo(Wz_Gatilho_Lista_Cur)) print(120, 2, 0, 1, SCR_DN[0]);
+        return;
+    }
+    if(MenuDin == 104) {
+        print(5, 2, 0, 1, DST_TIPO_L[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        rect_oled(0, 18, 128, 20, 0, 1);
+        if(Wz_Tipo == DST_TIPO_DIRECT) print(30, 22, 1, 1, DST_DIRECT[0]);
+        if(Wz_Tipo == DST_TIPO_ESTATC) print(30, 22, 1, 1, DST_ESTATC[0]);
+        if(Wz_Tipo == DST_TIPO_TURBO)  print(35, 22, 1, 1, DST_TURBO[0]);
+        print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
+        return;
+    }
+    if(MenuDin == 105) {
+        print(5, 2, 0, 1, LBL_DEST[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        if(Wz_Tipo == DST_TIPO_TURBO) {
+            Print_Turbo_Dst_Row(Wz_ScrTop,     ROW0_Y);
+            Print_Turbo_Dst_Row(Wz_ScrTop + 1, ROW1_Y);
+            if(Wz_ScrTop > 0)  print(120, 14, 0, 1, SCR_UP[0]);
+            if(Wz_ScrTop + 2 <= 10) print(120, FOOTER_Y, 0, 1, SCR_DN[0]);
+        } else {
+            Print_Dst2_Row(0, ROW0_Y);
+            Print_Dst2_Row(1, ROW1_Y);
+        }
+        print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
+        return;
+    }
+    if(MenuDin == 106) {
+        if(Wz_Mod_Tipo == 0) print(5, 2, 0, 1, MOD_EXCL_L[0]);
+        if(Wz_Mod_Tipo == 1) print(5, 2, 0, 1, MOD_ASSOC_L[0]);
+        if(Wz_Mod_Tipo == 2) print(5, 2, 0, 1, MOD_BLOQ_L[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        if(Total_Inst <= 1) {
+            print(18, 22, 0, 1, MOD_SEM_L[0]);
+        } else {
+            Print_Mod_Row_v3(Wz_ScrTop,     ROW0_Y);
+            Print_Mod_Row_v3(Wz_ScrTop + 1, ROW1_Y);
+            if(Wz_ScrTop > 0) print(120, 14, 0, 1, SCR_UP[0]);
+            if(Wz_ScrTop + 2 <= Total_Inst - 2) print(120, FOOTER_Y, 0, 1, SCR_DN[0]);
+        }
+        print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
+        return;
+    }
+    if(MenuDin == 107) {
+        print(5, 2, 0, 1, HIMDS_L[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        Print_Himds_Lista_Row(0, 14);
+        Print_Himds_Lista_Row(1, 27);
+        Print_Himds_Lista_Row(2, 40);
+        print(5, FOOTER_Y, 0, 1, NAV_FN[0]);
+        return;
+    }
+    if(MenuDin == 36) {
+        print(5, 2, 0, 1, WZ_PERFIS[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        if(Wz_SubCursor <= 1) {
+            if(Wz_SubCursor == 0) rect_oled(0, PERF_ROW0_Y - 2, 128, 18, 0, 1);
+            print(10, PERF_ROW0_Y - 3, 1, 1, LBL_S1[0]);
+            if(Wz_S1) print(60, PERF_ROW0_Y - 3, 1, 1, VAL_ON[0]);
+            else      print(60, PERF_ROW0_Y - 3, 1, 1, VAL_OFF[0]);
+            if(Wz_SubCursor == 1) rect_oled(0, PERF_ROW1_Y - 2, 128, 18, 0, 1);
+            print(10, PERF_ROW1_Y - 3, 1, 1, LBL_S2[0]);
+            if(Wz_S2) print(60, PERF_ROW1_Y - 3, 1, 1, VAL_ON[0]);
+            else      print(60, PERF_ROW1_Y - 3, 1, 1, VAL_OFF[0]);
+            print(120, FOOTER_Y, 0, 1, SCR_DN[0]);
+        } else {
+            if(Wz_SubCursor == 2) rect_oled(0, PERF_ROW0_Y - 2, 128, 18, 0, 1);
+            print(10, PERF_ROW0_Y - 3, 1, 1, LBL_S3[0]);
+            if(Wz_S3) print(60, PERF_ROW0_Y - 3, 1, 1, VAL_ON[0]);
+            else      print(60, PERF_ROW0_Y - 3, 1, 1, VAL_OFF[0]);
+            if(Wz_SubCursor == 3) rect_oled(0, PERF_ROW1_Y - 2, 128, 18, 0, 1);
+            print(10, PERF_ROW1_Y - 3, 1, 1, LBL_S4[0]);
+            if(Wz_S4) print(60, PERF_ROW1_Y - 3, 1, 1, VAL_ON[0]);
+            else      print(60, PERF_ROW1_Y - 3, 1, 1, VAL_OFF[0]);
+            print(120, 2, 0, 1, SCR_UP[0]);
+        }
+        print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
+        return;
+    }
+    if(MenuDin == MENUDIN_DEL_CONF) {
+        print(5, 2, 0, 1, DEL_CONF[0]);
+        Print_Inst_Label(Del_Slot, 70, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        print(5, 18, 0, 1, DS_RAM[0]);
+        print(5, 35, 1, 1, DEL_SIM[0]);
+        print(5, FOOTER_Y, 0, 1, DEL_AVISO[0]);
+        return;
+    }
+    if(MenuDin == 37) {
+        print(5, 2, 0, 1, WZ_CONFIRM[0]);
+        Print_Inst_Label(WzSlot, 78, 2);
+        rect_oled(0, 11, 128, 1, 0, 1);
+        print(5, 20, 0, 1, DS_RAM[0]);
+        print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
+        return;
+    }
+    if(MenuLevel > 0)    { Tela_Status();     return; }
+    if(CurrentMode == 0) { Tela_Identidade(); return; }
+    Tela_Dominio(CurrentMode);
+}
+function Tela_Identidade() {
+    image_oled(21, 2, OLED_WHITE, FALSE, DS_TIMBRE[0]);
+    line_oled(4, 34, 123, 34, 1, 1);
+    print(4, 37, 0, 1, GAME_NAME_1[0]);
+    print(4, 49, 0, 1, GAME_NAME_2[0]);
+}
+function Tela_Dominio(n) {
+    rect_oled(9, 4, 23, 15, Igual(n, 1), 1);
+    print(18, 7, 0, 1 - Igual(n, 1), DS_N1[0]);
+    rect_oled(38, 4, 23, 15, Igual(n, 2), 1);
+    print(47, 7, 0, 1 - Igual(n, 2), DS_N2[0]);
+    rect_oled(67, 4, 23, 15, Igual(n, 3), 1);
+    print(76, 7, 0, 1 - Igual(n, 3), DS_N3[0]);
+    rect_oled(96, 4, 23, 15, Igual(n, 4), 1);
+    print(105, 7, 0, 1 - Igual(n, 4), DS_N4[0]);
+    line_oled(4, 22, 123, 22, 1, 1);
+    line_oled(4, 45, 123, 45, 1, 1);
+    print(4, 48, 0, 1, DS_TITULO[0]);
+    line_oled(50, 52, 122, 52, 1, 1);
+    rect_oled(50, 50, 4, 5, 1, 1);
+    line_oled(60, 52, 60, 56, 1, 1);
+    rect_oled(57, 56, 7, 6, Igual(n, 1), 1);
+    line_oled(75, 52, 75, 56, 1, 1);
+    rect_oled(72, 56, 7, 6, Igual(n, 2), 1);
+    line_oled(90, 52, 90, 56, 1, 1);
+    rect_oled(87, 56, 7, 6, Igual(n, 3), 1);
+    line_oled(105, 52, 105, 56, 1, 1);
+    rect_oled(102, 56, 7, 6, Igual(n, 4), 1);
+    Nome_Dominio(n);
+}
+function Nome_Dominio(n) {
+    if(n == 1) { print(12, 25, 1, 1, MODE_S1[0]); return; }
+    if(n == 2) { print(12, 25, 1, 1, MODE_S2[0]); return; }
+    if(n == 3) { print(12, 25, 1, 1, MODE_S3[0]); return; }
+    print(12, 25, 1, 1, MODE_S4[0]);
+}
+function Tela_Status() {
+    print(5, 10, 1, 1, MENU_TITLE[0]);
+    print(5, 36, 0, 1, DS_VERSAO[0]);
+    line_oled(4, 5, 123, 5, 1, 1);
+    line_oled(4, 31, 123, 31, 1, 1);
+    line_oled(4, 49, 123, 49, 1, 1);
+    line_oled(6, 56, 16, 56, 1, 1);
+    rect_oled(16, 54, 5, 5, 1, 1);
+    line_oled(25, 51, 33, 61, 1, 1);
+    line_oled(33, 51, 25, 61, 1, 1);
+    rect_oled(40, 53, 13, 7, 0, 1);
+    rect_oled(63, 53, 13, 7, 0, 1);
+    rect_oled(86, 53, 13, 7, 0, 1);
+    rect_oled(109, 53, 13, 7, 0, 1);
+}
+function Igual(a, b) {
+    if(a == b) return 1;
+    return 0;
+}
+function Print_Inst_Row(idx, x, y) {
+    if(idx == Total_Inst && Total_Inst < MAX_INST) {
+        print(x, y, 1, 1, DS_NOVO[0]);
+        return;
+    }
+    if(idx >= Total_Inst) return;
+    Print_Inst_Label(idx + 1, x, y);
+    if((Cfg_Ram >> idx) & 1) print(100, y, 0, 1, IND_RAM[0]);
+}
+function Print_Inst_Label(num, x, y) {
+    if(num ==  1) print(x, y, 0, 1, LBL_01[0]);
+    if(num ==  2) print(x, y, 0, 1, LBL_02[0]);
+    if(num ==  3) print(x, y, 0, 1, LBL_03[0]);
+    if(num ==  4) print(x, y, 0, 1, LBL_04[0]);
+    if(num ==  5) print(x, y, 0, 1, LBL_05[0]);
+    if(num ==  6) print(x, y, 0, 1, LBL_06[0]);
+    if(num ==  7) print(x, y, 0, 1, LBL_07[0]);
+    if(num ==  8) print(x, y, 0, 1, LBL_08[0]);
+    if(num ==  9) print(x, y, 0, 1, LBL_09[0]);
+    if(num == 10) print(x, y, 0, 1, LBL_10[0]);
+    if(num == 11) print(x, y, 0, 1, LBL_11[0]);
+    if(num == 12) print(x, y, 0, 1, LBL_12[0]);
+    if(num == 13) print(x, y, 0, 1, LBL_13[0]);
+    if(num == 14) print(x, y, 0, 1, LBL_14[0]);
+    if(num == 15) print(x, y, 0, 1, LBL_15[0]);
+    if(num == 16) print(x, y, 0, 1, LBL_16[0]);
+    if(num == 17) print(x, y, 0, 1, LBL_17[0]);
+    if(num == 18) print(x, y, 0, 1, LBL_18[0]);
+    if(num == 19) print(x, y, 0, 1, LBL_19[0]);
+    if(num == 20) print(x, y, 0, 1, LBL_20[0]);
+}
+function Print_Cond_Row(idx, y, categoria) {
+    if(idx == 0) {
+        if(idx == Wz_SubCursor) rect_oled(0, y - 2, 128, 18, 0, 1);
+        print(3, y, 1, 1, F1_MULT_LBL[0]);
+        Print_Mult_Label(82, y, Wz_Cond_Mult);
+        return;
+    }
+    if(idx == 1) {
+        if(idx == Wz_SubCursor) rect_oled(0, y - 2, 128, 18, 0, 1);
+        print(3, y, 1, 1, F1_TIN_LBL[0]);
+        Print_Thresh_Val(95, y, Wz_Cond_ThrIn);
+        return;
+    }
+    if(idx == 2) {
+        if(idx == Wz_SubCursor) rect_oled(0, y - 2, 128, 18, 0, 1);
+        print(3, y, 1, 1, F1_TOUT_LBL[0]);
+        if(Wz_Cond_ThrOut == 0) print(95, y, 1, 1, TAIL_OFF[0]);
+        else                    Print_Thresh_Val(95, y, Wz_Cond_ThrOut);
+        return;
+    }
+    if(idx == 3 && categoria == CAT_EIXO) {
+        if(idx == Wz_SubCursor) rect_oled(0, y - 2, 128, 18, 0, 1);
+        print(3, y, 1, 1, F1_DIR_LBL[0]);
+        if(Wz_Cond_Dir == 0) print(89, y, 1, 1, F1_DIR_NEG[0]);
+        if(Wz_Cond_Dir == 1) print(89, y, 1, 1, F1_DIR_ABS[0]);
+        if(Wz_Cond_Dir == 2) print(89, y, 1, 1, F1_DIR_POS[0]);
+    }
+}
+function Print_Sinal_Row(y) {
+    if(Wz_SubCursor == 1) rect_oled(0, y - 2, 128, 18, 0, 1);
+    print(3, y, 1, 1, F1_SINAL_LBL[0]);
+    if(Wz_Cond_Dir == F1_DIR_NEGATIVO) print(89, y, 1, 1, F1_DIR_NEG[0]);
+    else                               print(89, y, 1, 1, F1_DIR_POS[0]);
+}
+function Print_Dst_Label(x, y, idx) {
+    if(idx ==  0) print(x, y, 0, 1, DST_L1[0]);
+    if(idx ==  1) print(x, y, 0, 1, DST_L2[0]);
+    if(idx ==  2) print(x, y, 0, 1, DST_L3[0]);
+    if(idx ==  3) print(x, y, 0, 1, DST_R1[0]);
+    if(idx ==  4) print(x, y, 0, 1, DST_R2[0]);
+    if(idx ==  5) print(x, y, 0, 1, DST_R3[0]);
+    if(idx ==  6) print(x, y, 0, 1, DST_CRS[0]);
+    if(idx ==  7) print(x, y, 0, 1, DST_CIR[0]);
+    if(idx ==  8) print(x, y, 0, 1, DST_SQU[0]);
+    if(idx ==  9) print(x, y, 0, 1, DST_TRI[0]);
+    if(idx == 10) print(x, y, 0, 1, DST_LX_S[0]);
+    if(idx == 11) print(x, y, 0, 1, DST_LY_S[0]);
+    if(idx == 12) print(x, y, 0, 1, DST_RX_S[0]);
+    if(idx == 13) print(x, y, 0, 1, DST_RY_S[0]);
+    if(idx == 14) print(x, y, 0, 1, BTN_UP[0]);
+    if(idx == 15) print(x, y, 0, 1, BTN_DN[0]);
+    if(idx == 16) print(x, y, 0, 1, BTN_LT[0]);
+    if(idx == 17) print(x, y, 0, 1, BTN_RT[0]);
+}
+function Print_Cic_Val(x, y, idx) {
+    if(idx == 0)  print(x, y, 0, 1, CIC_ATV[0]);
+    if(idx == 1)  print(x, y, 0, 1, CIC_1[0]);
+    if(idx == 2)  print(x, y, 0, 1, CIC_2[0]);
+    if(idx == 3)  print(x, y, 0, 1, CIC_3[0]);
+    if(idx == 4)  print(x, y, 0, 1, CIC_4[0]);
+    if(idx == 5)  print(x, y, 0, 1, CIC_5[0]);
+    if(idx == 6)  print(x, y, 0, 1, CIC_6[0]);
+    if(idx == 7)  print(x, y, 0, 1, CIC_7[0]);
+}
+function Print_Mod_Row_v3(idx, y) {
+    Work_C = Mod_Row_To_Inst(idx);
+    if(Work_C > Total_Inst) return;
+    if(idx == Wz_SubCursor) print(2, y, 0, 1, SCR_SEL[0]);
+    if((Wz_Mod_Sel >> (Work_C - 1)) & 1) print(10, y, 0, 1, BTN_MARC[0]);
+    else                                  print(10, y, 0, 1, BTN_VAZIO[0]);
+    Print_Inst_Label(Work_C, 30, y);
+}
+function Print_Turbo_Dst_Row(idx, y) {
+    if(idx < 0 || idx > 10) return;
+    if(idx == Wz_SubCursor) print(2, y, 0, 1, SCR_SEL[0]);
+    if(idx == 0) { print(12, y, 0, 1, TRB_LAT_L[0]); Print_Lat_Val(60, y, Wz_Turbo_Lat); return; }
+    if(idx == 1) {
+        print(12, y, 0, 1, TRB_MODO_L[0]);
+        if(Wz_Turbo_Modo == TRB_MOD_ABS)  print(60, y, 0, 1, TRB_M_ABS[0]);
+        if(Wz_Turbo_Modo == TRB_MOD_POS)  print(60, y, 0, 1, TRB_M_POS[0]);
+        if(Wz_Turbo_Modo == TRB_MOD_NEG)  print(60, y, 0, 1, TRB_M_NEG[0]);
+        if(Wz_Turbo_Modo == TRB_MOD_ABSF) print(60, y, 0, 1, TRB_M_ABSF[0]);
+        return;
+    }
+    if(idx == 2) { print(12, y, 0, 1, TRB_CIC_L[0]); Print_Cic_Val(60, y, Wz_Turbo_Ciclos); return; }
+    if(idx == 3) { print(12, y, 0, 1, CMB_P1[0]); Print_Cmb_Dst(45, y, Wz_Cmb_D1); return; }
+    if(idx == 4) { print(22, y, 0, 1, TRB_PERM_L[0]); Print_TrbTmp_Val(70, y, Wz_Cmb_T1); return; }
+    if(idx == 5) { print(12, y, 0, 1, CMB_P2[0]); Print_Cmb_Dst(45, y, Wz_Cmb_D2); return; }
+    if(idx == 6) { print(22, y, 0, 1, TRB_PERM_L[0]); Print_TrbTmp_Val(70, y, Wz_Cmb_T2); return; }
+    if(idx == 7) { print(12, y, 0, 1, CMB_P3[0]); Print_Cmb_Dst(45, y, Wz_Cmb_D3); return; }
+    if(idx == 8) { print(22, y, 0, 1, TRB_PERM_L[0]); Print_TrbTmp_Val(70, y, Wz_Cmb_T3); return; }
+    if(idx == 9) { print(12, y, 0, 1, CMB_P4[0]); Print_Cmb_Dst(45, y, Wz_Cmb_D4); return; }
+    print(22, y, 0, 1, TRB_PERM_L[0]); Print_TrbTmp_Val(70, y, Wz_Cmb_T4);
+}
+function Print_Dst2_Row(idx, y) {
+    if(idx == Wz_SubCursor) print(2, y, 0, 1, SCR_SEL[0]);
+    if(idx == 0) { print(12, y, 0, 1, CMB_P1[0]); Print_Cmb_Dst(45, y, Wz_Cmb_D1); return; }
+    print(12, y, 0, 1, CMB_P2[0]); Print_Cmb_Dst(45, y, Wz_Cmb_D2);
+}
+function Print_Cmb_Dst(x, y, v) {
+    if(v == 0) { print(x, y, 0, 1, BTN_NENHUM[0]); return; }
+    Print_Dst_Label(x, y, v - 1);
+}
+function Print_Lat_Val(x, y, idx) {
+    if(idx ==  0) print(x, y, 0, 1, LATT_0[0]);
+    if(idx ==  1) print(x, y, 0, 1, LATT_1[0]);
+    if(idx ==  2) print(x, y, 0, 1, LATT_2[0]);
+    if(idx ==  3) print(x, y, 0, 1, LATT_3[0]);
+    if(idx ==  4) print(x, y, 0, 1, LATT_4[0]);
+    if(idx ==  5) print(x, y, 0, 1, LATT_5[0]);
+    if(idx ==  6) print(x, y, 0, 1, LATT_6[0]);
+    if(idx ==  7) print(x, y, 0, 1, LATT_7[0]);
+    if(idx ==  8) print(x, y, 0, 1, LATT_8[0]);
+    if(idx ==  9) print(x, y, 0, 1, LATT_9[0]);
+    if(idx == 10) print(x, y, 0, 1, LATT_10[0]);
+    if(idx == 11) print(x, y, 0, 1, LATT_11[0]);
+    if(idx == 12) print(x, y, 0, 1, LATT_12[0]);
+    if(idx == 13) print(x, y, 0, 1, LATT_13[0]);
+    if(idx == 14) print(x, y, 0, 1, LATT_14[0]);
+    if(idx == 15) print(x, y, 0, 1, LATT_15[0]);
+}
+function Print_TrbTmp_Val(x, y, idx) {
+    if(idx == 0) print(x, y, 0, 1, TRBT_0[0]);
+    if(idx == 1) print(x, y, 0, 1, TRBT_1[0]);
+    if(idx == 2) print(x, y, 0, 1, TRBT_2[0]);
+    if(idx == 3) print(x, y, 0, 1, TRBT_3[0]);
+    if(idx == 4) print(x, y, 0, 1, TRBT_4[0]);
+    if(idx == 5) print(x, y, 0, 1, TRBT_5[0]);
+    if(idx == 6) print(x, y, 0, 1, TRBT_6[0]);
+    if(idx == 7) print(x, y, 0, 1, TRBT_7[0]);
+}
+function Print_Btn_Label(x, y, idx) {
+    if(idx ==  0) print(x, y, 0, 1, BTN_L1[0]);
+    if(idx ==  1) print(x, y, 0, 1, BTN_L2[0]);
+    if(idx ==  2) print(x, y, 0, 1, BTN_L3[0]);
+    if(idx ==  3) print(x, y, 0, 1, BTN_R1[0]);
+    if(idx ==  4) print(x, y, 0, 1, BTN_R2[0]);
+    if(idx ==  5) print(x, y, 0, 1, BTN_R3[0]);
+    if(idx ==  6) print(x, y, 0, 1, BTN_CRS[0]);
+    if(idx ==  7) print(x, y, 0, 1, BTN_CIR[0]);
+    if(idx ==  8) print(x, y, 0, 1, BTN_SQU[0]);
+    if(idx ==  9) print(x, y, 0, 1, BTN_TRI[0]);
+    if(idx == 10) print(x, y, 0, 1, BTN_UP[0]);
+    if(idx == 11) print(x, y, 0, 1, BTN_DN[0]);
+    if(idx == 12) print(x, y, 0, 1, BTN_LT[0]);
+    if(idx == 13) print(x, y, 0, 1, BTN_RT[0]);
+    if(idx == 14) print(x, y, 0, 1, BTN_TCH[0]);
+    if(idx == 15) print(x, y, 0, 1, BTN_SHR[0]);
+}
+function Print_Gatilho_Btn(x, y, val) {
+    if(val == 0) { print(x, y, 0, 1, BTN_NENHUM[0]); return; }
+    Print_Btn_Label(x, y, val - 1);
+}
+function Print_Himds_Lista_Row(idx, y) {
+    if(idx == Wz_Mod_Tipo) print(2, y, 0, 1, SCR_SEL[0]);
+    if(idx == 0) {
+        print(10, y, 0, 1, MOD_EXCL_L[0]);
+        if(Get_F1_Excl(WzSlot) != 0) print(115, y, 0, 1, FN_ATIVO[0]);
+    }
+    if(idx == 1) {
+        print(10, y, 0, 1, MOD_ASSOC_L[0]);
+        if(Get_F1_Assoc(WzSlot) != 0) print(115, y, 0, 1, FN_ATIVO[0]);
+    }
+    if(idx == 2) {
+        print(10, y, 0, 1, MOD_BLOQ_L[0]);
+        if(Get_F1_Bloq(WzSlot) != 0) print(115, y, 0, 1, FN_ATIVO[0]);
+    }
+}
+function Print_Gatilho_Lista_Row(idx, y) {
+    if(idx == Wz_Gatilho_Lista_Cur) print(2, y, 0, 1, SCR_SEL[0]);
+    if(idx == 0) { print(10, y, 0, 1, GTL_DUPLO[0]);  if(Wz_Gatilho_Duplo_Btn)  print(115, y, 0, 1, FN_ATIVO[0]); }
+    if(idx == 1) { print(10, y, 0, 1, FN_FINAL[0]);   if(Wz_Gatilho_Final_Btn)  print(115, y, 0, 1, FN_ATIVO[0]); }
+    if(idx == 2) { print(10, y, 0, 1, GTL_HPHOLD[0]); if(Wz_Gatilho_Hphold_Btn) print(115, y, 0, 1, FN_ATIVO[0]); }
+    if(idx == 3) { print(10, y, 0, 1, FN_FINAFT[0]);  if(Wz_Gatilho_FA_Btn)     print(115, y, 0, 1, FN_ATIVO[0]); }
+    if(idx == 4) { print(10, y, 0, 1, FN_BLOQ[0]);    if(Wz_Blok)               print(115, y, 0, 1, FN_ATIVO[0]); }
+}
+function Print_After_Val(x, y, idx) {
+    if(idx == 0) print(x, y, 0, 1, AFT_0[0]);
+    if(idx == 1) print(x, y, 0, 1, AFT_1[0]);
+    if(idx == 2) print(x, y, 0, 1, AFT_2[0]);
+    if(idx == 3) print(x, y, 0, 1, AFT_3[0]);
+    if(idx == 4) print(x, y, 0, 1, AFT_4[0]);
+    if(idx == 5) print(x, y, 0, 1, AFT_5[0]);
+    if(idx == 6) print(x, y, 0, 1, AFT_6[0]);
+    if(idx == 7) print(x, y, 0, 1, AFT_7[0]);
+}
+function Print_Gama_Cfg_Row(t, p, y) {
+    if(p > Gc_Ultimo(t)) return;
+    if(Wz_SubCursor == p) print(2, y, 0, 1, SCR_SEL[0]);
+    Gc_Dcp = Gc_Campo(t, p);
+    if(Gc_Dcp == 0) {
+        if(t == 0)      Print_Gatilho_Btn(15, y, Wz_Gatilho_Duplo_Btn);
+        else if(t == 1) Print_Gatilho_Btn(15, y, Wz_Gatilho_Final_Btn);
+        else if(t == 2) Print_Gatilho_Btn(15, y, Wz_Gatilho_Hphold_Btn);
+        else if(t == 4) Print_Gatilho_Btn(15, y, Wz_Blok);
+        else            Print_Gatilho_Btn(15, y, Wz_Gatilho_FA_Btn);
+        return;
+    }
+    if(Gc_Dcp == 1) {
+        if(t == 2) { print(10, y, 0, 1, GTL_TMP_LBL[0]); Print_Hphold_Tempo(68, y, Wz_Gatilho_Hphold_Tempo); }
+        else       { print(10, y, 0, 1, FT_LBL[0]);      Print_After_Val(68, y, Wz_Gatilho_FA_Tempo); }
+        return;
+    }
+    if(Gc_Dcp == 2) {
+        print(10, y, 0, 1, HOLD_MD_L[0]);
+        if(Wz_Gatilho_Hold_Modo) print(68, y, 0, 1, HOLD_MD_ATE[0]);
+        else                     print(68, y, 0, 1, HOLD_MD_AP[0]);
+        return;
+    }
+    if(Gc_Dcp == 3) {
+        print(10, y, 0, 1, GTL_MODO_L[0]);
+        if((Wz_Fin >> Gatilho_Idx(t)) & 1) print(68, y, 0, 1, GTL_FIN[0]);
+        else                               print(68, y, 0, 1, GTL_ALT[0]);
+        return;
+    }
+    print(10, y, 0, 1, GTL_VE_L[0]);
+    if((Wz_Fin >> (SHIFT_VE + Gatilho_Idx(t))) & 1) print(68, y, 0, 1, GTL_VE_DLT[0]);
+    else                                            print(68, y, 0, 1, GTL_VE_FIS[0]);
+}
+function Print_Digito(x, y, d) {
+    if(d == 0) print(x, y, 0, 1, TH_00[0]);
+    if(d == 1) print(x, y, 0, 1, CIC_1[0]);
+    if(d == 2) print(x, y, 0, 1, CIC_2[0]);
+    if(d == 3) print(x, y, 0, 1, CIC_3[0]);
+    if(d == 4) print(x, y, 0, 1, CIC_4[0]);
+    if(d == 5) print(x, y, 0, 1, CIC_5[0]);
+    if(d == 6) print(x, y, 0, 1, CIC_6[0]);
+    if(d == 7) print(x, y, 0, 1, CIC_7[0]);
+    if(d == 8) print(x, y, 0, 1, CIC_8[0]);
+    if(d == 9) print(x, y, 0, 1, CIC_9[0]);
+}
+function Hphold_Tempo_Ms(idx) {
+    if(idx <= 25) return 50 + idx * 10;
+    if(idx <= 39) return 350 + (idx - 26) * 50;
+    if(idx <= 55) return 1100 + (idx - 40) * 100;
+    return 2800 + (idx - 56) * 200;
+}
+function Print_Hphold_Tempo(x, y, idx) {
+    Work_N = Hphold_Tempo_Ms(idx);
+    Work_D = Work_N / 1000;
+    Work_C = Work_N - (Work_D * 1000);
+    Work_C = Work_C / 10;
+    Print_Digito(x, y, Work_D);
+    print(x + 6, y, 0, 1, PONTO[0]);
+    Print_Digito(x + 10, y, Work_C / 10);
+    Print_Digito(x + 16, y, Work_C - ((Work_C/10)*10));
+    print(x + 22, y, 0, 1, SEG_L[0]);
+}
+function Print_Fonte_Label(x, y, tipo) {
+    if(tipo == FONTE_NENHUMA)  print(x, y, 0, 1, BTN_NENHUM[0]);
+    if(tipo == FONTE_FINGER_X) print(x, y, 0, 1, F1_AX_F1X[0]);
+    if(tipo == FONTE_FINGER_Y) print(x, y, 0, 1, F1_AX_F1Y[0]);
+    if(tipo == FONTE_LX)       print(x, y, 0, 1, F1_AX_LX[0]);
+    if(tipo == FONTE_LY)       print(x, y, 0, 1, F1_AX_LY[0]);
+    if(tipo == FONTE_RX)       print(x, y, 0, 1, F1_AX_RX[0]);
+    if(tipo == FONTE_RY)       print(x, y, 0, 1, F1_AX_RY[0]);
+    if(tipo == FONTE_L2)       print(x, y, 0, 1, BTN_L2[0]);
+    if(tipo == FONTE_R2)       print(x, y, 0, 1, BTN_R2[0]);
+    if(tipo == FONTE_L1)       print(x, y, 0, 1, BTN_L1[0]);
+    if(tipo == FONTE_L3)       print(x, y, 0, 1, BTN_L3[0]);
+    if(tipo == FONTE_R1)       print(x, y, 0, 1, BTN_R1[0]);
+    if(tipo == FONTE_R3)       print(x, y, 0, 1, BTN_R3[0]);
+    if(tipo == FONTE_UP)       print(x, y, 0, 1, BTN_UP[0]);
+    if(tipo == FONTE_DOWN)     print(x, y, 0, 1, BTN_DN[0]);
+    if(tipo == FONTE_LEFT)     print(x, y, 0, 1, BTN_LT[0]);
+    if(tipo == FONTE_RIGHT)    print(x, y, 0, 1, BTN_RT[0]);
+    if(tipo == FONTE_TRIANGLE) print(x, y, 0, 1, BTN_TRI[0]);
+    if(tipo == FONTE_CIRCLE)   print(x, y, 0, 1, BTN_CIR[0]);
+    if(tipo == FONTE_CROSS)    print(x, y, 0, 1, BTN_CRS[0]);
+    if(tipo == FONTE_SQUARE)   print(x, y, 0, 1, BTN_SQU[0]);
+    if(tipo == FONTE_TOUCH)    print(x, y, 0, 1, BTN_TCH[0]);
+    if(tipo == FONTE_SHARE)    print(x, y, 0, 1, BTN_SHR[0]);
+}
+function Print_Thresh_Val(x, y, idx) {
+    if(idx ==  0) print(x, y, 1, 1, TH_00[0]);
+    if(idx ==  1) print(x, y, 1, 1, TH_05[0]);
+    if(idx ==  2) print(x, y, 1, 1, TH_10[0]);
+    if(idx ==  3) print(x, y, 1, 1, TH_15[0]);
+    if(idx ==  4) print(x, y, 1, 1, TH_20[0]);
+    if(idx ==  5) print(x, y, 1, 1, TH_25[0]);
+    if(idx ==  6) print(x, y, 1, 1, TH_30[0]);
+    if(idx ==  7) print(x, y, 1, 1, TH_35[0]);
+    if(idx ==  8) print(x, y, 1, 1, TH_40[0]);
+    if(idx ==  9) print(x, y, 1, 1, TH_45[0]);
+    if(idx == 10) print(x, y, 1, 1, TH_50[0]);
+    if(idx == 11) print(x, y, 1, 1, TH_55[0]);
+    if(idx == 12) print(x, y, 1, 1, TH_60[0]);
+    if(idx == 13) print(x, y, 1, 1, TH_65[0]);
+    if(idx == 14) print(x, y, 1, 1, TH_70[0]);
+    if(idx == 15) print(x, y, 1, 1, TH_75[0]);
+    if(idx == 16) print(x, y, 1, 1, TH_80[0]);
+    if(idx == 17) print(x, y, 1, 1, TH_85[0]);
+    if(idx == 18) print(x, y, 1, 1, TH_90[0]);
+    if(idx == 19) print(x, y, 1, 1, TH_95[0]);
+    if(idx == 20) print(x, y, 1, 1, TH_100[0]);
+}
+function Print_Mult_Label(x, y, idx) {
+    if(idx ==  0) print(x, y, 1, 1, M_01[0]);
+    if(idx ==  1) print(x, y, 1, 1, M_02[0]);
+    if(idx ==  2) print(x, y, 1, 1, M_03[0]);
+    if(idx ==  3) print(x, y, 1, 1, M_04[0]);
+    if(idx ==  4) print(x, y, 1, 1, M_05[0]);
+    if(idx ==  5) print(x, y, 1, 1, M_06[0]);
+    if(idx ==  6) print(x, y, 1, 1, M_07[0]);
+    if(idx ==  7) print(x, y, 1, 1, M_08[0]);
+    if(idx ==  8) print(x, y, 1, 1, M_09[0]);
+    if(idx ==  9) print(x, y, 1, 1, M_10[0]);
+    if(idx == 10) print(x, y, 1, 1, M_11[0]);
+    if(idx == 11) print(x, y, 1, 1, M_12[0]);
+    if(idx == 12) print(x, y, 1, 1, M_13[0]);
+    if(idx == 13) print(x, y, 1, 1, M_14[0]);
+    if(idx == 14) print(x, y, 1, 1, M_15[0]);
+    if(idx == 15) print(x, y, 1, 1, M_16[0]);
+    if(idx == 16) print(x, y, 1, 1, M_17[0]);
+    if(idx == 17) print(x, y, 1, 1, M_18[0]);
+    if(idx == 18) print(x, y, 1, 1, M_19[0]);
+}
+function Reset_Perfil() {
+    Inicializar_Estado();
+    Hp_Travado = 0xFFFFF;
+    Hp_Press   = 0;
+    Fz_Travado = 0xFFFFF;
+    Ent_Trava  = 0xFFFFF;
+    Tap_T     = 0;
+    Vib_T     = 0;
+    Fb_T      = 0;
+    Fb_Pulsos = 0;
+    Fb_Aceso  = FALSE;
+    Fb_Aplicar();
+}
+function Switch_Mode(m) {
+    Cfg_Sujo = TRUE;
+    if(CurrentMode == m) CurrentMode = 0;
+    else                 CurrentMode = m;
+    Reset_Menus();
+    Reset_Perfil();
+    Tela_Trocando();
+    if(CurrentMode > 0) Fb_Disparar(FB_VERDE,     RUMBLE_A, 1, FB_ACESO_LONGO);
+    else                Fb_Disparar(FB_VERMELHO,  RUMBLE_B, 2, FB_ACESO_CURTO);
+    update_leds();
+}
+function Reset_Menus() {
+    MenuLevel       = 0;
+    MenuDin         = 0;
+    MenuCursor      = 0;
+    ScrollTop       = 0;
+    Dc_Touch        = 0;
+    Wz_Entrando     = FALSE;
+    Sq_Timer        = 0;
+    Tri_Timer       = 0;
+    Del_Slot        = 0;
+}
+function update_leds() {
+    if(CurrentMode == 0) colorled(0, 0, 0, 0);
+    if(CurrentMode == 1) colorled(LED_FRACO, 0, 0, 0);
+    if(CurrentMode == 2) colorled(0, LED_FRACO, 0, 0);
+    if(CurrentMode == 3) colorled(0, 0, LED_FRACO, 0);
+    if(CurrentMode == 4) colorled(0, 0, 0, LED_FRACO);
+}
+function colorled(a, b, c, d) {
+    set_led(LED_1, a); set_led(LED_2, b);
+    set_led(LED_3, c); set_led(LED_4, d);
+}
+function Saidas_Manter() {
+    Tap_Manter();
+    Vib_Manter();
+    Fb_Manter();
+}
+function Tap_Disparar() {
+    Tap_T = TIME_TOQUE;
+}
+function Tap_Manter() {
+    if(Tap_T <= 0) return;
+    Tap_T = Tap_T - get_rtime();
+    set_val(PS5_TOUCH, 100);
+}
+function Vib_Disparar() {
+    Vib_T = FB_SALVOU;
+    set_rumble(RUMBLE_A, FB_RUMBLE_FORCA);
+}
+function Vib_Manter() {
+    if(Vib_T <= 0) return;
+    Vib_T = Vib_T - get_rtime();
+    if(Vib_T <= 0) {
+        reset_rumble();
+        return;
+    }
+    set_rumble(RUMBLE_A, FB_RUMBLE_FORCA);
+}
+function Fb_Disparar(cor, rumble, pulsos, ms_aceso) {
+    Vib_T      = 0;
+    Fb_Cor     = cor;
+    Fb_Rumble  = rumble;
+    Fb_Pulsos  = pulsos;
+    Fb_MsAceso = ms_aceso;
+    Fb_Aceso   = TRUE;
+    Fb_T       = ms_aceso;
+    Fb_Aplicar();
+}
+function Fb_Aplicar() {
+    if(Fb_Aceso) {
+        set_rumble(Fb_Rumble, FB_RUMBLE_FORCA);
+        if(Fb_Cor == FB_VERDE)         colorled(0, 0, LED_NORMAL, 0);
+        else if(Fb_Cor == FB_VERMELHO) colorled(0, LED_NORMAL, 0, 0);
+        return;
+    }
+    reset_rumble();
+    if(Fb_Cor != FB_SEM_COR) colorled(0, 0, 0, 0);
+}
+function Fb_Manter() {
+    if(Fb_T <= 0) return;
+    Fb_T = Fb_T - get_rtime();
+    if(Fb_T <= 0) Fb_Virar();
+    Fb_Aplicar();
+}
+function Fb_Virar() {
+    if(Fb_Aceso) {
+        Fb_Aceso = FALSE;
+        Fb_T     = FB_APAGADO;
+        return;
+    }
+    Fb_Pulsos = Fb_Pulsos - 1;
+    if(Fb_Pulsos > 0) {
+        Fb_Aceso = TRUE;
+        Fb_T     = Fb_MsAceso;
+        return;
+    }
+    Fb_T = 0;
+    Update_OLED();
+}
+function Tela_Trocando() {
+    cls_oled(0);
+    Tela_Agenda_T = TIME_TROCA_LIMPA;
+}
+function Tela_Redesenho() {
+    if(Tela_Agenda_T <= 0) return;
+    Tela_Agenda_T = Tela_Agenda_T - get_rtime();
+    if(Tela_Agenda_T <= 0) Update_OLED();
+}
