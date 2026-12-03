@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="D-Sig">
-<link rel="icon" type="image/png" href="./icone-192.png?v=1.0.2">
-<link rel="apple-touch-icon" href="./icone-192.png?v=1.0.2">
+<link rel="icon" type="image/png" href="./icone-192.png?v=1.0.3">
+<link rel="apple-touch-icon" href="./icone-192.png?v=1.0.3">
 <style>
 :root{
   --bg:#0d1117; --panel:#151b23; --panel2:#1c242e; --line:#2a3440;
@@ -125,7 +125,7 @@ textarea{width:100%;height:190px;background:#0a0e14;border:1px solid var(--line)
 <body>
 <header>
   <button class="btn sm" id="volta" style="display:none" aria-label="Voltar">‹</button>
-  <img id="logo" src="./icone-192.png?v=1.0.2" alt="" width="34" height="34">
+  <img id="logo" src="./icone-192.png?v=1.0.3" alt="" width="34" height="34">
   <h1 id="titulo">D-Sig<span class="sub" id="subtitulo"></span></h1>
 </header>
 <div class="wrap" id="app"></div>
@@ -168,7 +168,7 @@ const image DS_TIMBRE[] = {
 const string DS_N1 = "1"; const string DS_N2 = "2";
 const string DS_N3 = "3"; const string DS_N4 = "4";
 const string DS_TITULO    = "D-Sig";
-const string DS_VERSAO    = "D-Sig RAM 1.0.2";
+const string DS_VERSAO    = "D-Sig RAM 1.0.3";
 const string DS_NOVO      = "[+] NOVA";
 const string DS_RAM       = "[RAM]";
 const string IND_RAM      = "R";
@@ -4958,21 +4958,30 @@ var PERDIDOS=[];
 // 1.0.18: biblioteca que nao pode ser lida NAO e biblioteca vazia. O ler() devolvia null
 // para qualquer excecao, o app abria com a lista em branco, e a primeira edicao gravava
 // essa lista em branco POR CIMA do que estava guardado — a perda vinha do conserto, nao
-// do defeito. Agora o texto ilegivel e copiado para a chave 'dsig_ilegivel' antes de
+// do defeito. Agora o texto ilegivel e copiado para a chave 'dsig_ram_ilegivel' antes de
 // qualquer gravacao, e a tela diz que isso aconteceu.
 var ILEGIVEL=false;
 function ler(){var bruto=null;try{
-  // A biblioteca vive sob a chave 'dsig'. Nao ha leitura de chave antiga: a passagem
-  // de uma versao para a outra e feita por Exportar / importar, que e o backup de
-  // qualquer jeito — o Cronus nao devolve o script depois de gravado.
+  // A biblioteca vive sob a chave 'dsig_ram'.
+  // 1.0.3: ERA 'dsig', A MESMA DO D-SIG. O localStorage e por DOMINIO, nao por pasta, e
+  // os dois apps sao servidos de cdanv.github.io — /D-Sig/ e /D-Sig-RAM/. Com a mesma
+  // chave nao havia duas bibliotecas: havia UMA, e o que se salvasse aqui ia por cima
+  // do que o D-Sig le. Pior, esta linha grava os DIRECT/STATIC ja com os destinos 3 e 4
+  // zerados (a mudanca da 1.0.2), e o app antigo leria isso sem saber.
+  // A unica leitura da chave antiga e esta, UMA vez, e so para COPIAR: o 'dsig' nunca
+  // mais e escrito por este app, entao o D-Sig continua intacto do outro lado. Isto nao
+  // contradiz a regra de que versao se migra por Exportar / importar — nao e passagem
+  // de versao, e colisao entre dois apps diferentes no mesmo dominio.
   if(!temLS)return mem.d;
-  bruto=localStorage.getItem('dsig');
+  bruto=localStorage.getItem('dsig_ram');
+  if(bruto===null){var _v=localStorage.getItem('dsig');
+    if(_v!==null){bruto=_v;try{localStorage.setItem('dsig_ram',_v)}catch(e2){}}}
   var d=JSON.parse(bruto||'null');
   if(d===null)return null;
   if(!d||!Array.isArray(d.jogos))throw new Error('sem lista de jogos');
   normaliza(d);
   return d}catch(e){
-    if(bruto){ILEGIVEL=true;try{localStorage.setItem('dsig_ilegivel',bruto)}catch(e2){}}
+    if(bruto){ILEGIVEL=true;try{localStorage.setItem('dsig_ram_ilegivel',bruto)}catch(e3){}}
     return null}}
 
 // A normalizacao vive aqui, FORA do ler(), porque a importacao precisa da mesma. Ela
@@ -5067,7 +5076,7 @@ function normaliza(d){
 var GRAVA_OK=true;
 function grava(d){mem.d=d;
   if(!temLS)return;
-  try{localStorage.setItem('dsig',JSON.stringify(d));GRAVA_OK=true}
+  try{localStorage.setItem('dsig_ram',JSON.stringify(d));GRAVA_OK=true}
   catch(e){if(GRAVA_OK){GRAVA_OK=false;
     setTimeout(function(){alert('Não consegui salvar neste navegador (armazenamento cheio ou bloqueado).'+
       '\n\nO que você editar agora se perde ao fechar. Use Exportar / importar para guardar a biblioteca.')},0)}}}
@@ -5176,7 +5185,7 @@ function base(){return{jogos:[],ordem:'manual'}}
 var D=ler()||base(), tela='cat', jg=0, md=0, modo='';
 if(ILEGIVEL){
   setTimeout(function(){alert('A biblioteca guardada neste navegador não pôde ser lida, e o app abriu vazio.'+
-    '\n\nNada foi apagado: o texto original foi copiado para a chave "dsig_ilegivel" do armazenamento '+
+    '\n\nNada foi apagado: o texto original foi copiado para a chave "dsig_ram_ilegivel" do armazenamento '+
     'deste navegador. Se você tem um backup exportado, importe-o em Exportar / importar.')},400);
 }
 if(PERDIDOS.length){
@@ -6091,7 +6100,7 @@ function telaCat(A){
   var noZen=D.jogos.filter(function(j){return j.noZen}).length;
   if(!D.jogos.length){var v=document.createElement('div');v.className='vazio';
     // 1.0.26: a tela vazia e onde a mascote tem espaco. O icone do app continua o D.
-    v.innerHTML='<img class="masc" src="./mascote.png?v=1.0.2" alt="A mascote do D-Sig: uma vespa-marinha sorrindo, com um raio no peito e quatro tentáculos" width="168" height="168">'+
+    v.innerHTML='<img class="masc" src="./mascote.png?v=1.0.3" alt="A mascote do D-Sig: uma vespa-marinha sorrindo, com um raio no peito e quatro tentáculos" width="168" height="168">'+
       'Nenhum jogo cadastrado.';A.appendChild(v)}
   // v7m: a lista pode ficar na ordem que voce arrastou (manual) ou em ordem alfabetica.
   // A escolha fica gravada junto com o catalogo. Na ordem A-Z as setas somem, porque quem
@@ -6629,7 +6638,7 @@ function telaInfo(A){
   // 1.0.26: a mascote, e por que ela.
   var sm=document.createElement('section');
   sm.innerHTML='<h2>A mascote</h2>'+
-    '<img class="masc peq" src="./mascote.png?v=1.0.2" alt="" width="120" height="120">'+
+    '<img class="masc peq" src="./mascote.png?v=1.0.3" alt="" width="120" height="120">'+
     '<div style="padding:9px 0;font-size:14px;line-height:1.55;color:var(--dim)">'+
     '<b style="color:var(--txt)">Vespa-marinha</b><br>Uma água-viva em forma de cubo: quatro lados, e os tentáculos saem dos '+
     'quatro cantos — os <b>quatro destinos</b> de um MOD e os <b>quatro domínios</b>. Ela não tem cérebro central: são quatro '+

@@ -16,7 +16,7 @@ if (!LIB) { console.error('uso: node testa_copia.js <index.html> <cfg.json>'); p
 function abre() {
   const lib = JSON.parse(fs.readFileSync(LIB, 'utf8'));
   const dom = new JSDOM(fs.readFileSync(APP, 'utf8'), {
-    runScripts: 'dangerously', url: 'https://cdanv.github.io/D-Sig/',
+    runScripts: 'dangerously', url: 'https://cdanv.github.io/D-Sig-RAM/',
     beforeParse(w) { const st = { dsig: JSON.stringify(lib) };
       Object.defineProperty(w, 'localStorage', { value: { getItem: k => k in st ? st[k] : null,
         setItem: (k, v) => { st[k] = String(v); }, removeItem: k => { delete st[k]; } } });
@@ -146,8 +146,15 @@ const semNota = m => { const c = JSON.parse(JSON.stringify(m)); delete c.nota; r
   ver('a tela do jogo passa a oferecer Colar', w.tela === 'jogo' && !!bp && !bp.disabled);
   bp.click();
   ver('colar abre o editor do MOD novo', w.tela === 'mod' && w.md === n0 && usados(w, j).length === n0 + 1);
-  ver('e a biblioteca foi gravada com ele', JSON.parse(w.__st.dsig).jogos[0].mods[n0].fonte === j.mods[src].fonte &&
-    w.spvars(JSON.parse(w.__st.dsig).jogos[0].mods[n0]).join() === w.spvars(j.mods[src]).join());
+  // A semente entra em 'dsig' (a chave do D-Sig) e a gravacao tem de sair em 'dsig_ram':
+  // o caminho inteiro da copia unica da 1.0.3 passa por aqui.
+  ver('e a biblioteca foi gravada com ele', JSON.parse(w.__st.dsig_ram).jogos[0].mods[n0].fonte === j.mods[src].fonte &&
+    w.spvars(JSON.parse(w.__st.dsig_ram).jogos[0].mods[n0]).join() === w.spvars(j.mods[src]).join());
+  // E A CONFERENCIA QUE PROTEGE O APP ANTIGO. Os dois sao servidos do mesmo dominio e
+  // dividem o localStorage; se este app voltar a escrever em 'dsig', ele passa por cima
+  // da biblioteca que o D-Sig le. Aqui a semente tem de continuar byte a byte como veio.
+  ver('e o D-Sig nao foi tocado', w.__st.dsig === JSON.stringify(JSON.parse(fs.readFileSync(LIB, 'utf8'))),
+    w.__st.dsig === JSON.stringify(JSON.parse(fs.readFileSync(LIB, 'utf8'))) ? '' : "a chave 'dsig' mudou");
 }
 console.log(falhas ? `\n${falhas} conferencia(s) reprovaram` : '\ncopiar e colar: tudo bate');
 process.exit(falhas ? 1 : 0);

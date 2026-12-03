@@ -128,6 +128,21 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
+**Versão 1.0.3.** Só o app: o motor não mudou.
+
+O D-Sig RAM deixou de **dividir a biblioteca com o D-Sig**. Os dois são servidos do
+mesmo domínio (`cdanv.github.io`), e o navegador guarda dados por domínio e não por
+pasta — então a mesma chave significava uma biblioteca só, e salvar aqui passava por
+cima do que o outro app lia. A chave agora é própria, e na primeira abertura o catálogo
+do D-Sig é **copiado** uma vez; o original fica intacto. O `id` do manifest também era
+igual nos dois, o que fazia o navegador tratá-los como o mesmo app instalado.
+
+O **fundo do ícone virou `#2a1030`** (roxo profundo), porque o desenho dos dois apps é o
+mesmo e o fundo era a única coisa capaz de separá-los na tela inicial. A escolha foi
+medida em Lab, não a olho: qualquer fundo escuro mantém as sete cores do efeito acima de
+ΔE 88, então o contraste nunca foi a restrição — o critério que decide é a distância do
+`#0d1117`, e este é o maior entre os candidatos (ΔE 23,3) sem perder nenhuma franja.
+
 **Versão 1.0.2.** Três mudanças, todas de modelo, nenhuma de layout de bits.
 
 O **DIRECT e o STATIC passaram de quatro saídas para duas.** O TURBO mantém os quatro

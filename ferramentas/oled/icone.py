@@ -53,7 +53,19 @@ import numpy as np, math, sys, os
 
 AQUI   = os.path.dirname(os.path.abspath(__file__))
 RAIZ   = os.path.dirname(os.path.dirname(AQUI))
-FUNDO  = (13, 17, 23)        # #0d1117, o mesmo de sempre
+# 1.0.3 — O FUNDO MUDOU, E O MOTIVO NAO E ESTETICO. O D-Sig e o D-Sig RAM sao servidos
+# pelo MESMO dominio (cdanv.github.io) e tem o mesmo desenho; na tela inicial os dois
+# atalhos eram indistinguiveis. O fundo e a unica coisa que pode separa-los.
+# A escolha foi MEDIDA, nao a olho. O que o fundo precisa e ficar longe das sete cores
+# que o efeito produz (R, G, B, amarelo, ciano, magenta e o branco do miolo). Medindo em
+# Lab, QUALQUER fundo escuro mantem as sete acima de dE 88 — o contraste nunca foi a
+# restricao, e o elo mais fraco e sempre o branco. Entao o criterio que sobra e a
+# distancia do #0d1117: o #2a1030 esta a dE 23,3 dele (o maior entre os candidatos) e a
+# sua pior franja fica em dE 93,8, praticamente a mesma do fundo antigo (95,1).
+# Nao use contraste WCAG para decidir isto: ele mede legibilidade de TEXTO por
+# luminancia, e o azul puro e escuro — ja dava 2,2:1 com o fundo ANTIGO. O WCAG nao ve
+# diferenca de matiz, que e justamente o que faz a franja aparecer.
+FUNDO  = (42, 16, 48)        # #2a1030, roxo profundo — ver a nota acima
 RAIO   = 0.18                # canto arredondado, fracao do lado
 DESLOC = 0.024               # deslocamento de cada canal com ESCALA = 1, fracao do lado
 ANGULOS = (90, 210, 330)     # R, G, B — 120 graus entre si

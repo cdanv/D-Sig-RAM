@@ -132,43 +132,32 @@ aparelho tem as 64 SPVARs zeradas e é pulado, com o motivo.
 
 ---
 
-## Atualizando de uma versão anterior
+## Vindo do D-Sig
 
-O repositório passou de `sigrouter` para `D-Sig`, então o endereço mudou:
-o app agora vive em `https://cdanv.github.io/D-Sig/`. Duas consequências,
-e as duas pedem a mesma coisa — **exportar antes**:
+O D-Sig RAM é um app **separado** do D-Sig, no mesmo domínio:
+`https://cdanv.github.io/D-Sig-RAM/`. Os dois podem ficar instalados
+lado a lado, e desde a 1.0.3 têm ícones de cores diferentes — fundo
+roxo aqui, quase preto no D-Sig — justamente porque o desenho é o mesmo.
 
-- O app instalado aponta para o endereço antigo. O GitHub redireciona o
-  endereço de um repositório renomeado, mas o service worker antigo
-  continua servindo a versão que ele guardou, do cache, mesmo online.
-  Instalar de novo a partir do endereço novo é o caminho limpo.
-- A biblioteca é guardada no navegador sob uma chave, e a chave mudou de
-  nome junto com o projeto. Não há leitura da chave antiga — foi uma
-  escolha, para que nenhuma referência ao nome anterior ficasse no
-  código.
+**A biblioteca é copiada sozinha, uma vez.** Na primeira abertura, se o
+D-Sig RAM ainda não tem catálogo próprio e o D-Sig tem, ele copia o que
+está lá. É cópia, não mudança de lugar: o D-Sig continua com o dele,
+intacto, e a partir daí os dois seguem separados — o que você editar de
+um lado não aparece do outro.
 
-**A ordem, em cada aparelho:**
+Isso foi preciso porque o navegador guarda os dados por **domínio**, não
+por pasta. Até a 1.0.2 os dois apps usavam a mesma chave e portanto a
+mesma biblioteca: salvar aqui passava por cima do que o D-Sig lia. Se
+você usou o D-Sig RAM antes da 1.0.3 e editou alguma coisa, confira o
+catálogo do D-Sig — ele pode ter recebido essas edições.
 
-1. Abra o app **antigo**, ainda instalado: **Exportar / importar →
-   Exportar**. Guarde o arquivo (WhatsApp para si mesmo serve).
-2. Desinstale o app antigo.
-3. Abra `https://cdanv.github.io/D-Sig/` e instale. A biblioteca aparece
-   **vazia** — é esperado.
-4. **Exportar / importar → Importar** o arquivo do passo 1.
+**Exportar continua sendo o backup de verdade.** A cópia automática
+resolve a primeira abertura, não a perda do aparelho ou a limpeza dos
+dados do navegador. Use **Exportar / importar → Exportar** de vez em
+quando, e para levar o catálogo de um aparelho para outro.
 
-Rede de segurança: o navegador guarda os dados por **domínio**, não por
-pasta, e o domínio não mudou. Se o arquivo do passo 1 se perder, os dados
-antigos ainda estão ali sob a chave `sigrouter` — recuperáveis pelo
-console do navegador com
-`localStorage.setItem('dsig', localStorage.getItem('sigrouter'))`.
-
-**A EEPROM do Zen é preservada.** O layout de bits não mudou (segue em
-**5**), então os MODs já gravados continuam valendo, e o selo da
-configuração também não muda de lugar. Nada a regravar.
-
-**O cache do app se limpa sozinho** dentro do endereço novo: o
-`activate` do service worker apaga todo cache cujo nome seja diferente
-do atual, na primeira abertura.
+**Não há nada a regravar no Cronus por causa disto.** A troca é só de
+onde o navegador guarda o catálogo; o script gerado é o mesmo.
 
 ---
 
