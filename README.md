@@ -73,7 +73,7 @@ entra na primeira vaga da lista e abre para editar.
 O app mostra, em português, o que a combinação vai fazer — e **avisa** quando as
 configurações se atrapalham: dois MODs escrevendo no mesmo destino, alvo de ZETA que não
 divide domínio com quem o aponta, cadeia de ASSOC fechada em círculo, gatilho que o
-VIRT engole.
+PASSIVO engole.
 
 **2. Gere e grave.** "Gerar código" entrega o `.gpc` inteiro. Abra no Zen Studio, Build,
 grave num dos slots.
@@ -128,6 +128,19 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
+**Versão 1.0.4.** O **MODO do ALFA voltou a ser `ATIVO` / `PASSIVO`.**
+
+A 1.0.2 tinha trocado para `FISC` / `VIRT` querendo que o nome dissesse o que o campo
+faz. Errou o alvo: nos **dois** casos a fonte é física — é o mesmo botão, o mesmo
+manche. O que o campo decide não é a natureza da fonte, é se o **jogo também a recebe**,
+junto com os botões de gatilho, ou se o D-Sig a engole. Nenhum nome que descreva a fonte
+caberia nisso, e o antigo já estava na cabeça de quem usa. O bit (`SHIFT_FONTE_PASSIVO`),
+a posição e o comportamento nunca mudaram em nenhuma das duas voltas — só o rótulo foi e
+voltou, e com ele os identificadores no código.
+
+O `FISC` / `FISC+DLT` do **VE** continua: ali a palavra descreve mesmo o que acontece com
+o valor, e é outro campo.
+
 **Versão 1.0.3.** Só o app: o motor não mudou.
 
 O D-Sig RAM deixou de **dividir a biblioteca com o D-Sig**. Os dois são servidos do
@@ -153,9 +166,8 @@ pode gravar nele, e o Commit zera os passos 3 e 4 fora do TURBO. Medido nos 7 jo
 biblioteca antes de cortar: dos 44 MODs DIRECT/STATIC em uso, 38 têm uma saída e 6 têm
 duas; **nenhum** tem três ou quatro.
 
-O **ATIVO/PASSIVO do ALFA virou FISC/VIRT** — mesmo bit, mesmo comportamento, nome que
-diz o que o campo faz: a fonte chega **física** ao jogo, ou é **virtual**, suprimida do
-jogo e visível só ao D-Sig.
+O **ATIVO/PASSIVO do ALFA virou FISC/VIRT** — mesmo bit, mesmo comportamento, só o nome.
+**Desfeito na 1.0.4** (ver acima): o nome descrevia a fonte, e não é a fonte que muda.
 
 O **VE do GAMA** passou a mostrar `FISC` / `FISC+DLT` em vez de `FISICO` / `+DELTA`. O
 `+DELTA` sozinho dizia "só o DELTA" quando o que acontece é o físico **mais** o DELTA.

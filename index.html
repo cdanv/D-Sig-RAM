@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="D-Sig">
-<link rel="icon" type="image/png" href="./icone-192.png?v=1.0.3">
-<link rel="apple-touch-icon" href="./icone-192.png?v=1.0.3">
+<link rel="icon" type="image/png" href="./icone-192.png?v=1.0.4">
+<link rel="apple-touch-icon" href="./icone-192.png?v=1.0.4">
 <style>
 :root{
   --bg:#0d1117; --panel:#151b23; --panel2:#1c242e; --line:#2a3440;
@@ -125,7 +125,7 @@ textarea{width:100%;height:190px;background:#0a0e14;border:1px solid var(--line)
 <body>
 <header>
   <button class="btn sm" id="volta" style="display:none" aria-label="Voltar">‹</button>
-  <img id="logo" src="./icone-192.png?v=1.0.3" alt="" width="34" height="34">
+  <img id="logo" src="./icone-192.png?v=1.0.4" alt="" width="34" height="34">
   <h1 id="titulo">D-Sig<span class="sub" id="subtitulo"></span></h1>
 </header>
 <div class="wrap" id="app"></div>
@@ -168,7 +168,7 @@ const image DS_TIMBRE[] = {
 const string DS_N1 = "1"; const string DS_N2 = "2";
 const string DS_N3 = "3"; const string DS_N4 = "4";
 const string DS_TITULO    = "D-Sig";
-const string DS_VERSAO    = "D-Sig RAM 1.0.3";
+const string DS_VERSAO    = "D-Sig RAM 1.0.4";
 const string DS_NOVO      = "[+] NOVA";
 const string DS_RAM       = "[RAM]";
 const string IND_RAM      = "R";
@@ -206,8 +206,8 @@ const string F1_AX_LY  = "LY";
 const string F1_AX_RX  = "RX";
 const string F1_AX_RY  = "RY";
 const string F1_MODO_LBL= "MODO:";
-const string F1_FISC    = "FISC";
-const string F1_VIRT    = "VIRT";
+const string F1_ATIVO   = "ATIVO";
+const string F1_PASSIV  = "PASSIVO";
 const string F1_TIN_LBL  = "THR_IN:";
 const string F1_TOUT_LBL = "THR_OUT:";
 const string F1_DIR_LBL  = "DIR:";
@@ -353,7 +353,7 @@ define BIT_S4            = 4;
 define SHIFT_F1_DST_TIPO = 11;
 define SHIFT_F1_DST      = 13;
 define SHIFT_FONTE_TIPO    = 5;
-define SHIFT_FONTE_VIRT = 10;
+define SHIFT_FONTE_PASSIVO = 10;
 define FONTE_NENHUMA  = 0;
 define FONTE_FINGER_X = 1;
 define FONTE_FINGER_Y = 2;
@@ -586,7 +586,7 @@ int DS_TrbSt_X_17=0; int DS_TrbSt_X_18=0; int DS_TrbSt_X_19=0; int DS_TrbSt_X_20
 int Esx_01=0; int Esx_02=0; int Esx_03=0; int Esx_04=0; int Esx_05=0; int Esx_06=0; int Esx_07=0; int Esx_08=0; int Esx_09=0; int Esx_10=0; int Esx_11=0;
 int Esx_12=0; int Esx_13=0; int Esx_14=0; int Esx_15=0; int Esx_16=0; int Esx_17=0; int Esx_18=0; int Esx_19=0; int Esx_20=0;
 int Wz_Fonte_Tipo    = 0;
-int Wz_Fonte_Virt = 0;
+int Wz_Fonte_Passivo = 0;
 int Wz_Cond_Mult     = 9;
 int Wz_Cond_ThrIn    = 1;
 int Wz_Cond_ThrOut   = 0;
@@ -908,13 +908,13 @@ function Mnu_Alfa() {
     if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > 2) Wz_SubCursor = 0; Update_OLED(); }
     if(event_press(PS5_LEFT)) {
         if(Wz_SubCursor == 0) { Wz_Fonte_Tipo--; if(Wz_Fonte_Tipo < 0) Wz_Fonte_Tipo = 22; }
-        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 1) Wz_Fonte_Passivo = !Wz_Fonte_Passivo;
         if(Wz_SubCursor == 2) { Wz_Delay--; if(Wz_Delay < 0) Wz_Delay = 3; }
         Update_OLED();
     }
     if(event_press(PS5_RIGHT)) {
         if(Wz_SubCursor == 0) { Wz_Fonte_Tipo++; if(Wz_Fonte_Tipo > 22) Wz_Fonte_Tipo = 0; }
-        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 1) Wz_Fonte_Passivo = !Wz_Fonte_Passivo;
         if(Wz_SubCursor == 2) { Wz_Delay++; if(Wz_Delay > 3) Wz_Delay = 0; }
         Update_OLED();
     }
@@ -2512,7 +2512,7 @@ function Run_Instance_v3(num) {
     if(CurrentMode == 0) return;
     if(!((Work_A >> CurrentMode) & 1)) return;
     if((Ent_Trava >> (num - 1)) & 1) {
-        if(Get_Fonte_Virt(num)) { Suprime_Gatilhos(num); Suprime_Fonte(num); }
+        if(Get_Fonte_Passivo(num)) { Suprime_Gatilhos(num); Suprime_Fonte(num); }
         if(Ent_Livre(num)) Ent_Trava = Ent_Trava & (~(1 << (num - 1)));
         return;
     }
@@ -2521,9 +2521,9 @@ function Run_Instance_v3(num) {
     BTN_FN_Finaliza_v3(num);
     BTN_FN_FinalAfter_v3(num);
     Ve_On = FALSE;
-    if(Get_Fonte_Virt(num)) Suprime_Gatilhos(num);
+    if(Get_Fonte_Passivo(num)) Suprime_Gatilhos(num);
     Religa_Fonte(num);
-    if(Get_Fonte_Virt(num)) Suprime_Fonte(num);
+    if(Get_Fonte_Passivo(num)) Suprime_Fonte(num);
     if(!Inst_Esta_Ativa(num)) return;
     if((Bloq_Mask  >> (num - 1)) & 1) {
         return;
@@ -3956,13 +3956,13 @@ function Set_Fonte_Tipo(num, v) {
     Work_A = Work_A | ((v & 0x1F) << SHIFT_FONTE_TIPO);
     Set_Spvar_A(num, Work_A);
 }
-function Get_Fonte_Virt(num) {
-    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_VIRT) & 1; }
-    return (Get_Spvar_A(num) >> SHIFT_FONTE_VIRT) & 1;
+function Get_Fonte_Passivo(num) {
+    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_PASSIVO) & 1; }
+    return (Get_Spvar_A(num) >> SHIFT_FONTE_PASSIVO) & 1;
 }
-function Set_Fonte_Virt(num, v) {
-    Work_A = Get_Spvar_A(num) & (~(1 << SHIFT_FONTE_VIRT));
-    if(v) Work_A = Work_A | (1 << SHIFT_FONTE_VIRT);
+function Set_Fonte_Passivo(num, v) {
+    Work_A = Get_Spvar_A(num) & (~(1 << SHIFT_FONTE_PASSIVO));
+    if(v) Work_A = Work_A | (1 << SHIFT_FONTE_PASSIVO);
     Set_Spvar_A(num, Work_A);
 }
 function Beta_Cat(tipo) {
@@ -4139,12 +4139,12 @@ function Set_Turbo_Modo(num, v) {
 }
 function Load_Wz_Fonte(num) {
     Wz_Fonte_Tipo    = Get_Fonte_Tipo(num);
-    Wz_Fonte_Virt = Get_Fonte_Virt(num);
+    Wz_Fonte_Passivo = Get_Fonte_Passivo(num);
     Wz_Delay         = Get_Delay(num);
 }
 function Commit_Wz_Fonte(num) {
     Set_Fonte_Tipo(num,    Wz_Fonte_Tipo);
-    Set_Fonte_Virt(num, Wz_Fonte_Virt);
+    Set_Fonte_Passivo(num, Wz_Fonte_Passivo);
     Set_Delay(num,         Wz_Delay);
 }
 function Load_Wz_Cond(num) {
@@ -4258,8 +4258,8 @@ function Update_OLED() {
         Print_Fonte_Label(10, 17, Wz_Fonte_Tipo);
         if(Wz_SubCursor == 1) print(2, 26, 0, 1, SCR_SEL[0]);
         print(10, 27, 0, 1, F1_MODO_LBL[0]);
-        if(Wz_Fonte_Virt) print(70, 27, 0, 1, F1_VIRT[0]);
-        else              print(70, 27, 0, 1, F1_FISC[0]);
+        if(Wz_Fonte_Passivo) print(70, 27, 0, 1, F1_PASSIV[0]);
+        else                 print(70, 27, 0, 1, F1_ATIVO[0]);
         if(Wz_SubCursor == 2) print(2, 39, 0, 1, SCR_SEL[0]);
         print(10, 39, 0, 1, DLY_LBL[0]);
         if(Wz_Delay == 0) print(70, 39, 0, 1, DLY_0[0]);
@@ -6100,7 +6100,7 @@ function telaCat(A){
   var noZen=D.jogos.filter(function(j){return j.noZen}).length;
   if(!D.jogos.length){var v=document.createElement('div');v.className='vazio';
     // 1.0.26: a tela vazia e onde a mascote tem espaco. O icone do app continua o D.
-    v.innerHTML='<img class="masc" src="./mascote.png?v=1.0.3" alt="A mascote do D-Sig: uma vespa-marinha sorrindo, com um raio no peito e quatro tentáculos" width="168" height="168">'+
+    v.innerHTML='<img class="masc" src="./mascote.png?v=1.0.4" alt="A mascote do D-Sig: uma vespa-marinha sorrindo, com um raio no peito e quatro tentáculos" width="168" height="168">'+
       'Nenhum jogo cadastrado.';A.appendChild(v)}
   // v7m: a lista pode ficar na ordem que voce arrastou (manual) ou em ordem alfabetica.
   // A escolha fica gravada junto com o catalogo. Na ordem A-Z as setas somem, porque quem
@@ -6356,7 +6356,7 @@ function telaMod(A){
   // configura no celular e confere no aparelho. O portao compara VEOP e MODOP com as
   // const string do script, e mede se cabem na tela no x em que sao impressas.
   var VEOP=['FISC','FISC+DLT'];
-  var MODOP=['FISC','VIRT'];
+  var MODOP=['ATIVO','PASSIVO'];
   var sa=document.createElement('section');sa.innerHTML='<h2>ALFA</h2>';
   sa.appendChild(fld('Entrada',sel(m.fonte,FONTES,function(v){m.fonte=v;up()})));
   // v7n: o campo passou a se chamar MODO, com as mesmas palavras do OLED e do script.
@@ -6638,7 +6638,7 @@ function telaInfo(A){
   // 1.0.26: a mascote, e por que ela.
   var sm=document.createElement('section');
   sm.innerHTML='<h2>A mascote</h2>'+
-    '<img class="masc peq" src="./mascote.png?v=1.0.3" alt="" width="120" height="120">'+
+    '<img class="masc peq" src="./mascote.png?v=1.0.4" alt="" width="120" height="120">'+
     '<div style="padding:9px 0;font-size:14px;line-height:1.55;color:var(--dim)">'+
     '<b style="color:var(--txt)">Vespa-marinha</b><br>Uma água-viva em forma de cubo: quatro lados, e os tentáculos saem dos '+
     'quatro cantos — os <b>quatro destinos</b> de um MOD e os <b>quatro domínios</b>. Ela não tem cérebro central: são quatro '+

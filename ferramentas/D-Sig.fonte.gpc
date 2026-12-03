@@ -20,8 +20,8 @@
 * -----------------------------------------------------------------------------------
 * ANATOMIA DE UM MOD  (a ordem das telas do wizard)
 *   PL_HAB  DOMINIOS em que o MOD existe (D1-D4)
-*   ALFA    a FONTE: 23 opcoes (--- , touch, eixos, gatilhos, botoes) + FISC/VIRT
-*           VIRT suprime do jogo a fonte E os botoes de gatilho. Com a fonte em "---"
+*   ALFA    a FONTE: 23 opcoes (--- , touch, eixos, gatilhos, botoes) + ATIVO/PASSIVO
+*           PASSIVO suprime do jogo a fonte E os botoes de gatilho. Com a fonte em "---"
 *           o campo continua valendo: e ele que decide se os botoes do GAMA chegam ao jogo.
 *   BETA    as CONDICOES da fonte: MULT (x0.1-x1.9), THR_IN, THR_OUT, DIR.
 *           So aparece para fontes que tem valor a condicionar (touch, eixo, L2/R2).
@@ -234,7 +234,7 @@ const string DS_TITULO    = "D-Sig";   // v3zz
 // a 1.0d gravada mostrar uma letra MAIOR que a do app, e o LEIAME diz que letra maior no
 // aparelho significa app desatualizado — o selo passaria a mentir exatamente na pergunta
 // que ele existe para responder.
-const string DS_VERSAO    = "D-Sig RAM 1.0.3";
+const string DS_VERSAO    = "D-Sig RAM 1.0.4";
 const string DS_NOVO      = "[+] NOVA";
 const string DS_RAM       = "[RAM]";
 // v3z7: indicadores de ESTADO na lista de MODs (substituem o [EEP]/[RAM] fixo, que so
@@ -298,13 +298,17 @@ const string F1_AX_LX  = "LX";
 const string F1_AX_LY  = "LY";
 const string F1_AX_RX  = "RX";
 const string F1_AX_RY  = "RY";
-// 1.0.1: FISC/VIRT virou FISC/VIRT. O bit e o mesmo (SHIFT_FONTE_VIRT) e o
-// comportamento e o mesmo; o que muda e o nome, que agora diz o que o campo faz:
-// a fonte chega FISICA ao jogo, ou e VIRTUAL — suprimida do jogo e visivel so ao D-Sig.
-// Em x=70 cabem 8 caracteres (~7px cada, a tela acaba em 128). FISC e VIRT tem 4.
-const string F1_MODO_LBL= "MODO:";   // v7m: rotulo da linha FISC/VIRT
-const string F1_FISC    = "FISC";
-const string F1_VIRT    = "VIRT";
+// 1.0.4: VOLTOU A SER ATIVO/PASSIVO. A 1.0.2 trocou para ATIVO/PASSIVO querendo que o nome
+// dissesse o que o campo faz, e errou o alvo: nos DOIS casos a fonte e FISICA — e o mesmo
+// botao, o mesmo manche. O que o campo decide nao e a natureza da fonte, e se o JOGO
+// tambem a recebe (junto com os botoes de gatilho) ou se o D-Sig a engole. Nenhum nome
+// que descreva a FONTE ia caber nisso, e o nome antigo ja estava na cabeca de quem usa.
+// O bit, a posicao (SHIFT_FONTE_PASSIVO) e o comportamento nunca mudaram em nenhuma das
+// duas voltas — so o rotulo foi e voltou.
+// Em x=70 cabem 8 caracteres (~7px cada, a tela acaba em 128). PASSIVO tem 7.
+const string F1_MODO_LBL= "MODO:";   // v7m: rotulo da linha ATIVO/PASSIVO
+const string F1_ATIVO   = "ATIVO";
+const string F1_PASSIV  = "PASSIVO";
 // --- FONTE_1 — Condições ---
 const string F1_TIN_LBL  = "THR_IN:";
 const string F1_TOUT_LBL = "THR_OUT:";
@@ -530,7 +534,7 @@ define FB_VERMELHO       = 2;
 //   bit  0      SLOT_USED
 //   bits 1-4    DOMINIOS D1-D4
 //   bits 5-9    FONTE_TIPO (23 valores)
-//   bit  10     FONTE_VIRT
+//   bit  10     FONTE_PASSIVO
 //   bits 11-12  DST_TIPO (DIRECT / STATIC / TURBO)
 //   bits 13-29  DESTINOS — 4 empacotados, 19^4 = 130321
 //   bits 30-31  pack de tempos do combo (bits 10-11 dele)
@@ -552,7 +556,7 @@ define BIT_S3            = 3;
 define BIT_S4            = 4;
 // v3zc RELAYOUT DO SPVAR_A — para caber os 4 D-pads nos destinos (14 -> 18 bits).
 // O INIC saiu (ver Gatilho_Alterna) e o campo de DESTINO nao expandia no lugar, entao
-// tudo desceu: FONTE_TIPO 5-9, VIRT 10, DST_TIPO 11-12, DST 13-30. Sobra o bit 31.
+// tudo desceu: FONTE_TIPO 5-9, PASSIVO 10, DST_TIPO 11-12, DST 13-30. Sobra o bit 31.
 define SHIFT_F1_DST_TIPO = 11;   // 2 bits
 // v3zr: o campo agora guarda 4 DESTINOS EMPACOTADOS (19^4 = 130321 -> 17 bits) para
 // TODOS os tipos. Antes DIRECT/STATIC liam como mascara de 18 e o TURBO como sequencia,
@@ -562,7 +566,7 @@ define SHIFT_F1_DST_TIPO = 11;   // 2 bits
 // representacoes a traduzir na troca de tipo.
 define SHIFT_F1_DST      = 13;   // 17 bits — 4 destinos (0=nenhum, 1-18)
 define SHIFT_FONTE_TIPO    = 5;   // v3zc
-define SHIFT_FONTE_VIRT = 10;  // v3zc
+define SHIFT_FONTE_PASSIVO = 10;  // v3zc
 // v3za: o RELIG DA FONTE FOI REMOVIDO. (O bit que ele ocupava nao esta mais livre —
 // o campo de DESTINO cresceu sobre ele. Ver o mapa de bits, que e a fonte de verdade.)
 // Motivo: existiam DOIS caminhos independentes de religar uma instancia (o RELIG da
@@ -772,7 +776,7 @@ int Dc_Touch             = 0;    // janela do duplo DOWN que alterna o touchpad.
 // v3zh (decisao do Daniel): nasce em FALSE. Antes o touch (FINGER1/2 e os eixos X/Y)
 // entrava DESLIGADO em todo perfil, o que impedia usa-lo como fonte sem antes liga-lo.
 // Agora entra vivo e se comporta como qualquer outro botao/eixo na configuracao do
-// MenuDin — o FISC/VIRT da FONTE ja cobre o proposito de anular quando preciso.
+// MenuDin — o ATIVO/PASSIVO da FONTE ja cobre o proposito de anular quando preciso.
 // O desligamento global virou funcao escondida: com o menu de status aberto, segurar L2
 // e dar um duplo-clique rapido no DOWN (ver Menu_Touchpad).
 // AUDITORIA: este comentario dizia R2. O codigo sempre leu L2 — o erro estava so no texto,
@@ -1076,7 +1080,7 @@ int Esx_12=0; int Esx_13=0; int Esx_14=0; int Esx_15=0; int Esx_16=0; int Esx_17
 // --- Wizard FONTE_1 EIXO_X (0=F1X 1=LX 2=RX) ---
 // --- Wizard FONTE ÚNICA v3 (edição temporária) ---
 int Wz_Fonte_Tipo    = 0;    // FONTE_* (0-21)
-int Wz_Fonte_Virt = 0;
+int Wz_Fonte_Passivo = 0;
 int Wz_Cond_Mult     = 9;    // v3za: default x1.0 (escala sem OFF)
 int Wz_Cond_ThrIn    = 1;
 int Wz_Cond_ThrOut   = 0;
@@ -1117,7 +1121,7 @@ int Wz_Gatilho_FA_Tempo     = 5;   // v5: idx5 = 500ms na tabela de 8
     // inversão — só LX/RX
 // --- Wizard FONTE_1 EIXO_Y (0=F1Y 1=LY 2=RY) ---
     // eixo Y selecionado (0=F1Y 1=LY 2=RY)
-    // VIRT
+    // PASSIVO
    // multiplicador
     // thresh in — só LY/RY
     // thresh out — só LY/RY
@@ -1566,7 +1570,7 @@ function Util_ShareToque() {
 //    1  LISTA DE MODs ........ navega, cria (X no [+]), reordena (L2+UP/DOWN),
 //                              deleta (TRIANGLE 1s), entra no MOD (X)
 //   36  PL_HAB ............... em quais dominios o MOD existe. SQUARE 1s zera o MOD
-//  100  ALFA ................. a fonte e o MODO (FISC/VIRT), mais o DELAY
+//  100  ALFA ................. a fonte e o MODO (ATIVO/PASSIVO), mais o DELAY
 //  101  BETA ................. condicoes da fonte: MULT, THR_IN, THR_OUT, DIR
 //  102  GAMA (lista) ......... os cinco gatilhos; X entra na config de um
 //  103  GAMA (config) ........ botao, tempo e modo do gatilho sob o cursor
@@ -1781,7 +1785,7 @@ function Mnu_Lista() {
 }
     //------------------------------------------------------
     // WIZARD v3 — FONTES ÚNICA (MenuDin=100)
-    // Ordem fechada: ON/OFF -> fonte (cicla 22 opções) -> VIRT/ATIVO -> RELIG
+    // Ordem fechada: ON/OFF -> fonte (cicla 22 opções) -> PASSIVO/ATIVO -> RELIG
     //------------------------------------------------------
 
 // --- MenuDin = 100 — ALFA — a fonte ---
@@ -1810,13 +1814,13 @@ function Mnu_Alfa() {
     if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > 2) Wz_SubCursor = 0; Update_OLED(); }
     if(event_press(PS5_LEFT)) {
         if(Wz_SubCursor == 0) { Wz_Fonte_Tipo--; if(Wz_Fonte_Tipo < 0) Wz_Fonte_Tipo = 22; }
-        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 1) Wz_Fonte_Passivo = !Wz_Fonte_Passivo;
         if(Wz_SubCursor == 2) { Wz_Delay--; if(Wz_Delay < 0) Wz_Delay = 3; }
         Update_OLED();
     }
     if(event_press(PS5_RIGHT)) {
         if(Wz_SubCursor == 0) { Wz_Fonte_Tipo++; if(Wz_Fonte_Tipo > 22) Wz_Fonte_Tipo = 0; }
-        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 1) Wz_Fonte_Passivo = !Wz_Fonte_Passivo;
         if(Wz_SubCursor == 2) { Wz_Delay++; if(Wz_Delay > 3) Wz_Delay = 0; }
         Update_OLED();
     }
@@ -2494,7 +2498,7 @@ function Aplicar_Acc() {
     if(Acc_16 != 0) set_val(PS5_LEFT,  abs(Acc_16));
     if(Acc_17 != 0) set_val(PS5_RIGHT, abs(Acc_17));
 }
-// Zera o eixo físico de origem (usado no modo VIRT p/ suprimir o sinal cru)
+// Zera o eixo físico de origem (usado no modo PASSIVO p/ suprimir o sinal cru)
 function Set_Btn_Fisico(idx, val) {
     if(idx == 0)  set_val(PS5_L1, val);
     if(idx == 1)  set_val(PS5_L2, val);
@@ -2513,7 +2517,7 @@ function Set_Btn_Fisico(idx, val) {
     if(idx == 14) set_val(PS5_TOUCH, val);
     if(idx == 15) set_val(PS5_SHARE, val);
 }
-// Suprime o clique cru de cada botão marcado na FONTE_2 (VIRT). Fase B: ainda sem a exceção
+// Suprime o clique cru de cada botão marcado na FONTE_2 (PASSIVO). Fase B: ainda sem a exceção
 // "exceto se selecionada como destino" — isso entra na Fase D, quando a FONTE_2 ganhar destinos.
 // Aplica condições do EIXO_Y (thr_in/thr_out/dir/mult/inv) sobre um valor cru.
 // O EIXO_Y está na ZONA ATIVA? (sim/não) — para o ESTATC. ABS inclui zero; POS/NEG estritos.
@@ -2603,7 +2607,7 @@ function Zona_Ativa_Fonte(num) {
     }
     return 1;
 }
-// Suprime o valor bruto da fonte (modo VIRT) — despacha por FONTE_TIPO,
+// Suprime o valor bruto da fonte (modo PASSIVO) — despacha por FONTE_TIPO,
 // reaproveitando Set_Btn_Fisico via o mesmo offset tipo-6 pra botões/gatilho.
 function Suprime_Fonte(num) {
     Work_N = Get_Fonte_Tipo(num);
@@ -2618,7 +2622,7 @@ function Suprime_Fonte(num) {
 }
 // ===== V3-d: RELIG UNIFICADO =====
 // Religa as respostas da instância quando a fonte sobe (por transição), independente de
-// FISC/VIRT, em paralelo aos gatilhos/finalizadores. Só LIGA (nunca desliga). Substitui
+// ATIVO/PASSIVO, em paralelo aos gatilhos/finalizadores. Só LIGA (nunca desliga). Substitui
 // as 3 seções (EIXO_X/EIXO_Y/FONTE_2) da antiga Religa_Pela_Fonte por 1 só, já que agora há
 // apenas 1 fonte por instância. Nome próprio (não "Religa_Pela_Fonte") pra não colidir com a
 // função antiga, que o Run_Instance atual (v2, ainda ativo) continua chamando — troca de nome
@@ -3606,14 +3610,14 @@ function Executar_Turbo_Fonte(num) {
 // DIRECT sem fonte. Prioridade 2CLK > HOLD > FINALIZA > FINAL_AFTER > BLOK (o primeiro
 // configurado manda). Com nenhum configurado devolve 100 (a instância só está de pé pelo
 // INIC, então o destino fica cheio). Work_N é seguro: Ler_Btn_Fisico/Get_Gatilho_* são puras.
-// v3zk: a supressao dos botoes de gatilho agora segue o FISC/VIRT da secao ALFA,
+// v3zk: a supressao dos botoes de gatilho agora segue o ATIVO/PASSIVO da secao ALFA,
 // em vez de ser sempre ligada. Antes, todo botao usado como gatilho perdia a funcao
 // nativa no jogo — caro, porque com poucos botoes alcancaveis dedicar um a um MOD que
 // dorme a maior parte do tempo e desperdicio.
-//   VIRT -> suprime a fonte E os gatilhos (comportamento anterior)
+//   PASSIVO -> suprime a fonte E os gatilhos (comportamento anterior)
 //   ATIVO   -> nao suprime nada; o botao continua servindo ao jogo
 // Efeito colateral assumido: em ATIVO, o toque que LIGA o MOD tambem chega ao jogo.
-// Ganho de tabela: o FISC/VIRT deixa de ser inerte quando a fonte e "---", porque
+// Ganho de tabela: o ATIVO/PASSIVO deixa de ser inerte quando a fonte e "---", porque
 // passa a governar os gatilhos — antes nao tinha o que suprimir e o campo ficava morto.
 // SEGURO quanto a destinos: esta supressão escreve direto via set_val AQUI dentro do
 // Run_Instance, enquanto os destinos só acumulam em Acc_* e são escritos por Aplicar_Acc,
@@ -3956,9 +3960,9 @@ function Run_Instance_v3(num) {
     // hora, e o FINAL_AFTER armava sozinho. Mesmo fenômeno do anti-loop, pela porta da fonte.
     // Agora a instância só volta a operar depois de TUDO passar por repouso — fonte fora da
     // zona e nenhum botão de gatilho pressionado. Enquanto travada, ela ainda suprime (senão
-    // o botão de gatilho/fonte VIRT vazaria pro jogo), mas não detecta nem responde.
+    // o botão de gatilho/fonte PASSIVO vazaria pro jogo), mas não detecta nem responde.
     if((Ent_Trava >> (num - 1)) & 1) {
-        if(Get_Fonte_Virt(num)) { Suprime_Gatilhos(num); Suprime_Fonte(num); }
+        if(Get_Fonte_Passivo(num)) { Suprime_Gatilhos(num); Suprime_Fonte(num); }
         if(Ent_Livre(num)) Ent_Trava = Ent_Trava & (~(1 << (num - 1)));
         return;
     }
@@ -3968,14 +3972,14 @@ function Run_Instance_v3(num) {
     BTN_FN_Finaliza_v3(num);
     BTN_FN_FinalAfter_v3(num);
     Ve_On = FALSE;   // 1.0.23: daqui em diante todo mundo le o fisico
-    // v3zk: a supressao dos gatilhos passou a depender do VIRT (ver Suprime_Gatilhos).
+    // v3zk: a supressao dos gatilhos passou a depender do PASSIVO (ver Suprime_Gatilhos).
     // Continua vindo DEPOIS da deteccao — que usa get_ival e nao e afetada por set_val —
     // e antes de qualquer return, para valer com a instancia ligada ou desligada.
-    if(Get_Fonte_Virt(num)) Suprime_Gatilhos(num);
+    if(Get_Fonte_Passivo(num)) Suprime_Gatilhos(num);
     // Religar pela fonte (por transição; internamente só religa se suprimida)
     Religa_Fonte(num);
-    // Supressão VIRT — independente do estado das respostas, roda sempre que ON+VIRT
-    if(Get_Fonte_Virt(num)) Suprime_Fonte(num);
+    // Supressão PASSIVO — independente do estado das respostas, roda sempre que ON+PASSIVO
+    if(Get_Fonte_Passivo(num)) Suprime_Fonte(num);
     // Só executa respostas se a instância estiver ativa
     if(!Inst_Esta_Ativa(num)) return;
     if((Bloq_Mask  >> (num - 1)) & 1) {
@@ -4094,7 +4098,7 @@ function Run_Instance_v3(num) {
         // O zero de PROPOSITO continua sendo afirmado onde ele faz parte da resposta:
         // a latencia do TURBO segue escrevendo 0 via Trb_Valor_Eixo. Para destino
         // DIGITAL nada muda — Aplicar_Acc ja ignorava acumulador zerado.
-        // Fonte VIRT com destino no PROPRIO eixo continua suprimida por Suprime_Fonte.
+        // Fonte PASSIVO com destino no PROPRIO eixo continua suprimida por Suprime_Fonte.
     }
     if(Get_F1_Tipo(num) == DST_TIPO_ESTATC) Executar_Estatc_Fonte(num);
     if(Get_F1_Tipo(num) == DST_TIPO_TURBO)  Executar_Turbo_Fonte(num);
@@ -4244,7 +4248,7 @@ function Set_Fa(num, v) {
 // FINAL_AFTER (FBTN3): ao SOLTAR o botão, conta FTMP; ao fim, desliga. Reapertar cancela.
 // Estado empacotado em Fa: bit 0 = armado (botão foi pressionado); bits 1+ = janela (ms) restante.
 // Religar pela fonte: se a instância está desligada e um eixo ATIVO sobe (passa THR_IN), religa.
-// Fonte VIRT não religa. Vale para instâncias com finalizador/gatilho.
+// Fonte PASSIVO não religa. Vale para instâncias com finalizador/gatilho.
 // Inicializa o estado lig/desl de todas as instâncias a partir do INIC
 function Inicializar_Estado() {
     Inst_Ativa = 0;
@@ -4307,7 +4311,7 @@ function Inicializar_Estado() {
 // Trata só os 16 botões físicos (sem NATIVO).
 // Executa uma instância (Subfase 3A: FONTE_1, EIXO_X, TIPO DIRECT)
 // ATIVO:   eixo cru passa nativo (não tocamos); destinos recebem valor condicionado.
-// VIRT: eixo cru é suprimido, EXCETO se o próprio eixo estiver marcado em DESTINO.
+// PASSIVO: eixo cru é suprimido, EXCETO se o próprio eixo estiver marcado em DESTINO.
 // 1.0.27: o Estatc_Escrever_Dst, que escrevia 100 fixo, saiu. O STATIC sem ALFA passou a
 // usar o Estatc_Escrever_Dst_Val, com a intensidade do MULT e o sinal do DIR.
 // Igual à Estatc_Escrever_Dst, mas com o valor parametrizável — usada pelo TURBO pra
@@ -5730,15 +5734,15 @@ function Load_Wz(num) {
 }
 // Carrega variáveis RAM da FONTE_1 → wizard
 // Aplica wizard → variáveis RAM da FONTE_1
-// EIXO, ON e VIRT ficam no SPVAR_A — tratados em Commit_Wz
-// Grava eixo, ON e VIRT no SPVAR_A (chamado ao sair do passo 4)
+// EIXO, ON e PASSIVO ficam no SPVAR_A — tratados em Commit_Wz
+// Grava eixo, ON e PASSIVO no SPVAR_A (chamado ao sair do passo 4)
 // Carrega EIXO_X do SPVAR_A e RAM para wizard
 // Grava seleção EIXO_X no SPVAR_A
 // Grava condições EIXO_X na RAM
 // Carrega EIXO_Y da RAM para wizard
 // Grava seleção EIXO_Y na RAM
 // Grava condições EIXO_Y na RAM
-// Cicla o estado de uma instância num MOD: vazio → ATIVO → VIRT → vazio
+// Cicla o estado de uma instância num MOD: vazio → ATIVO → PASSIVO → vazio
 // Entrada: sel/modo (máscaras atuais), p (posição do bit, 0-15)
 // Saída: máscaras de seleção e modo atualizadas
 // Primeira instância válida para MOD (menor índice 1..Total_Inst que não seja WzSlot)
@@ -6045,13 +6049,13 @@ function Set_Fonte_Tipo(num, v) {
     Work_A = Work_A | ((v & 0x1F) << SHIFT_FONTE_TIPO);
     Set_Spvar_A(num, Work_A);
 }
-function Get_Fonte_Virt(num) {
-    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_VIRT) & 1; }   // v7l: MOD em execucao
-    return (Get_Spvar_A(num) >> SHIFT_FONTE_VIRT) & 1;
+function Get_Fonte_Passivo(num) {
+    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_PASSIVO) & 1; }   // v7l: MOD em execucao
+    return (Get_Spvar_A(num) >> SHIFT_FONTE_PASSIVO) & 1;
 }
-function Set_Fonte_Virt(num, v) {
-    Work_A = Get_Spvar_A(num) & (~(1 << SHIFT_FONTE_VIRT));
-    if(v) Work_A = Work_A | (1 << SHIFT_FONTE_VIRT);
+function Set_Fonte_Passivo(num, v) {
+    Work_A = Get_Spvar_A(num) & (~(1 << SHIFT_FONTE_PASSIVO));
+    if(v) Work_A = Work_A | (1 << SHIFT_FONTE_PASSIVO);
     Set_Spvar_A(num, Work_A);
 }
 // 1.0.27: a categoria que o MENU usa para o BETA. Igual a Get_Fonte_Categoria, menos a
@@ -6304,12 +6308,12 @@ function Set_Turbo_Modo(num, v) {
 // --- Load/Commit do wizard (FONTE ÚNICA v3) ---
 function Load_Wz_Fonte(num) {
     Wz_Fonte_Tipo    = Get_Fonte_Tipo(num);
-    Wz_Fonte_Virt = Get_Fonte_Virt(num);
+    Wz_Fonte_Passivo = Get_Fonte_Passivo(num);
     Wz_Delay         = Get_Delay(num);
 }
 function Commit_Wz_Fonte(num) {
     Set_Fonte_Tipo(num,    Wz_Fonte_Tipo);
-    Set_Fonte_Virt(num, Wz_Fonte_Virt);
+    Set_Fonte_Passivo(num, Wz_Fonte_Passivo);
     Set_Delay(num,         Wz_Delay);
 }
 function Load_Wz_Cond(num) {
@@ -6512,13 +6516,13 @@ function Update_OLED() {
         rect_oled(0, 11, 128, 1, 0, 1);
         if(Wz_SubCursor == 0) print(2, 17, 0, 1, SCR_SEL[0]);
         Print_Fonte_Label(10, 17, Wz_Fonte_Tipo);
-        // v7m: a linha ganhou rotulo. Antes aparecia so "ATIVO"/"VIRT", solto, e era
+        // v7m: a linha ganhou rotulo. Antes aparecia so "ATIVO"/"PASSIVO", solto, e era
         // facil confundir com o nome da fonte da linha de cima. Agora fica alinhada com a
         // linha do DELAY: rotulo em x=10, valor em x=70.
         if(Wz_SubCursor == 1) print(2, 26, 0, 1, SCR_SEL[0]);
         print(10, 27, 0, 1, F1_MODO_LBL[0]);
-        if(Wz_Fonte_Virt) print(70, 27, 0, 1, F1_VIRT[0]);
-        else              print(70, 27, 0, 1, F1_FISC[0]);
+        if(Wz_Fonte_Passivo) print(70, 27, 0, 1, F1_PASSIV[0]);
+        else                 print(70, 27, 0, 1, F1_ATIVO[0]);
         // v5: o DELAY vive na tela do ALFA porque e sobre QUANDO a resposta comeca —
         // mas vale para qualquer caminho de acionamento, nao so o da fonte.
         if(Wz_SubCursor == 2) print(2, 39, 0, 1, SCR_SEL[0]);
@@ -6926,7 +6930,7 @@ function Print_Sinal_Row(y) {
 // Imprime uma linha de modificador do EIXO_Y (idx 0-4) com rolagem
 // Imprime tempo do gatilho HPHOLD (índice 0-10 → 1.5-2.5s)
 // Lista de instâncias de um MOD: 2 linhas ao redor do cursor.
-// Cada linha: [X]/[ ] + INTRS_NN + (FISC/VIRT se marcada)
+// Cada linha: [X]/[ ] + INTRS_NN + (ATIVO/PASSIVO se marcada)
 // sel = máscara de seleção, modo = máscara de modo
 // Uma linha da lista de MOD. foco=1 mostra ">". inst=0 → nada.
 // Imprime TAIL_TIME (0=OFF, 1-25 → 0.1-2.5s passo 0.1)

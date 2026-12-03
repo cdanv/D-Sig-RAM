@@ -287,7 +287,7 @@ print('--- ROTULOS: as mesmas palavras no app e no OLED ---')
 # Provado contra sabotagem: mudar a string so no script, ou so no app, reprova aqui. Antes
 # desta verificacao o portao passava verde com o script em FISC e o app em FISICO.
 ROTULOS = [
-    ('MODOP', ['F1_FISC', 'F1_VIRT'],         'MODO do ALFA (FISC/VIRT)'),
+    ('MODOP', ['F1_ATIVO', 'F1_PASSIV'],      'MODO do ALFA (ATIVO/PASSIVO)'),
     ('VEOP',  ['GTL_VE_FIS', 'GTL_VE_DLT'],   'VE do GAMA (FISC/FISC+DLT)'),
 ]
 _cs = dict(re.findall(r'const string\s+(\w+)\s*=\s*"([^"]*)"', g))

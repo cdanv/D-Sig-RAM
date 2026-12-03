@@ -36,7 +36,7 @@ const image DS_TIMBRE[] = {
 const string DS_N1 = "1"; const string DS_N2 = "2";
 const string DS_N3 = "3"; const string DS_N4 = "4";
 const string DS_TITULO    = "D-Sig";
-const string DS_VERSAO    = "D-Sig RAM 1.0.3";
+const string DS_VERSAO    = "D-Sig RAM 1.0.4";
 const string DS_NOVO      = "[+] NOVA";
 const string DS_RAM       = "[RAM]";
 const string IND_RAM      = "R";
@@ -74,8 +74,8 @@ const string F1_AX_LY  = "LY";
 const string F1_AX_RX  = "RX";
 const string F1_AX_RY  = "RY";
 const string F1_MODO_LBL= "MODO:";
-const string F1_FISC    = "FISC";
-const string F1_VIRT    = "VIRT";
+const string F1_ATIVO   = "ATIVO";
+const string F1_PASSIV  = "PASSIVO";
 const string F1_TIN_LBL  = "THR_IN:";
 const string F1_TOUT_LBL = "THR_OUT:";
 const string F1_DIR_LBL  = "DIR:";
@@ -221,7 +221,7 @@ define BIT_S4            = 4;
 define SHIFT_F1_DST_TIPO = 11;
 define SHIFT_F1_DST      = 13;
 define SHIFT_FONTE_TIPO    = 5;
-define SHIFT_FONTE_VIRT = 10;
+define SHIFT_FONTE_PASSIVO = 10;
 define FONTE_NENHUMA  = 0;
 define FONTE_FINGER_X = 1;
 define FONTE_FINGER_Y = 2;
@@ -454,7 +454,7 @@ int DS_TrbSt_X_17=0; int DS_TrbSt_X_18=0; int DS_TrbSt_X_19=0; int DS_TrbSt_X_20
 int Esx_01=0; int Esx_02=0; int Esx_03=0; int Esx_04=0; int Esx_05=0; int Esx_06=0; int Esx_07=0; int Esx_08=0; int Esx_09=0; int Esx_10=0; int Esx_11=0;
 int Esx_12=0; int Esx_13=0; int Esx_14=0; int Esx_15=0; int Esx_16=0; int Esx_17=0; int Esx_18=0; int Esx_19=0; int Esx_20=0;
 int Wz_Fonte_Tipo    = 0;
-int Wz_Fonte_Virt = 0;
+int Wz_Fonte_Passivo = 0;
 int Wz_Cond_Mult     = 9;
 int Wz_Cond_ThrIn    = 1;
 int Wz_Cond_ThrOut   = 0;
@@ -776,13 +776,13 @@ function Mnu_Alfa() {
     if(event_press(PS5_DOWN)) { Wz_SubCursor++; if(Wz_SubCursor > 2) Wz_SubCursor = 0; Update_OLED(); }
     if(event_press(PS5_LEFT)) {
         if(Wz_SubCursor == 0) { Wz_Fonte_Tipo--; if(Wz_Fonte_Tipo < 0) Wz_Fonte_Tipo = 22; }
-        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 1) Wz_Fonte_Passivo = !Wz_Fonte_Passivo;
         if(Wz_SubCursor == 2) { Wz_Delay--; if(Wz_Delay < 0) Wz_Delay = 3; }
         Update_OLED();
     }
     if(event_press(PS5_RIGHT)) {
         if(Wz_SubCursor == 0) { Wz_Fonte_Tipo++; if(Wz_Fonte_Tipo > 22) Wz_Fonte_Tipo = 0; }
-        if(Wz_SubCursor == 1) Wz_Fonte_Virt = !Wz_Fonte_Virt;
+        if(Wz_SubCursor == 1) Wz_Fonte_Passivo = !Wz_Fonte_Passivo;
         if(Wz_SubCursor == 2) { Wz_Delay++; if(Wz_Delay > 3) Wz_Delay = 0; }
         Update_OLED();
     }
@@ -2380,7 +2380,7 @@ function Run_Instance_v3(num) {
     if(CurrentMode == 0) return;
     if(!((Work_A >> CurrentMode) & 1)) return;
     if((Ent_Trava >> (num - 1)) & 1) {
-        if(Get_Fonte_Virt(num)) { Suprime_Gatilhos(num); Suprime_Fonte(num); }
+        if(Get_Fonte_Passivo(num)) { Suprime_Gatilhos(num); Suprime_Fonte(num); }
         if(Ent_Livre(num)) Ent_Trava = Ent_Trava & (~(1 << (num - 1)));
         return;
     }
@@ -2389,9 +2389,9 @@ function Run_Instance_v3(num) {
     BTN_FN_Finaliza_v3(num);
     BTN_FN_FinalAfter_v3(num);
     Ve_On = FALSE;
-    if(Get_Fonte_Virt(num)) Suprime_Gatilhos(num);
+    if(Get_Fonte_Passivo(num)) Suprime_Gatilhos(num);
     Religa_Fonte(num);
-    if(Get_Fonte_Virt(num)) Suprime_Fonte(num);
+    if(Get_Fonte_Passivo(num)) Suprime_Fonte(num);
     if(!Inst_Esta_Ativa(num)) return;
     if((Bloq_Mask  >> (num - 1)) & 1) {
         return;
@@ -3824,13 +3824,13 @@ function Set_Fonte_Tipo(num, v) {
     Work_A = Work_A | ((v & 0x1F) << SHIFT_FONTE_TIPO);
     Set_Spvar_A(num, Work_A);
 }
-function Get_Fonte_Virt(num) {
-    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_VIRT) & 1; }
-    return (Get_Spvar_A(num) >> SHIFT_FONTE_VIRT) & 1;
+function Get_Fonte_Passivo(num) {
+    if(num == Spv_N) { return (Spv_A >> SHIFT_FONTE_PASSIVO) & 1; }
+    return (Get_Spvar_A(num) >> SHIFT_FONTE_PASSIVO) & 1;
 }
-function Set_Fonte_Virt(num, v) {
-    Work_A = Get_Spvar_A(num) & (~(1 << SHIFT_FONTE_VIRT));
-    if(v) Work_A = Work_A | (1 << SHIFT_FONTE_VIRT);
+function Set_Fonte_Passivo(num, v) {
+    Work_A = Get_Spvar_A(num) & (~(1 << SHIFT_FONTE_PASSIVO));
+    if(v) Work_A = Work_A | (1 << SHIFT_FONTE_PASSIVO);
     Set_Spvar_A(num, Work_A);
 }
 function Beta_Cat(tipo) {
@@ -4007,12 +4007,12 @@ function Set_Turbo_Modo(num, v) {
 }
 function Load_Wz_Fonte(num) {
     Wz_Fonte_Tipo    = Get_Fonte_Tipo(num);
-    Wz_Fonte_Virt = Get_Fonte_Virt(num);
+    Wz_Fonte_Passivo = Get_Fonte_Passivo(num);
     Wz_Delay         = Get_Delay(num);
 }
 function Commit_Wz_Fonte(num) {
     Set_Fonte_Tipo(num,    Wz_Fonte_Tipo);
-    Set_Fonte_Virt(num, Wz_Fonte_Virt);
+    Set_Fonte_Passivo(num, Wz_Fonte_Passivo);
     Set_Delay(num,         Wz_Delay);
 }
 function Load_Wz_Cond(num) {
@@ -4126,8 +4126,8 @@ function Update_OLED() {
         Print_Fonte_Label(10, 17, Wz_Fonte_Tipo);
         if(Wz_SubCursor == 1) print(2, 26, 0, 1, SCR_SEL[0]);
         print(10, 27, 0, 1, F1_MODO_LBL[0]);
-        if(Wz_Fonte_Virt) print(70, 27, 0, 1, F1_VIRT[0]);
-        else              print(70, 27, 0, 1, F1_FISC[0]);
+        if(Wz_Fonte_Passivo) print(70, 27, 0, 1, F1_PASSIV[0]);
+        else                 print(70, 27, 0, 1, F1_ATIVO[0]);
         if(Wz_SubCursor == 2) print(2, 39, 0, 1, SCR_SEL[0]);
         print(10, 39, 0, 1, DLY_LBL[0]);
         if(Wz_Delay == 0) print(70, 39, 0, 1, DLY_0[0]);
