@@ -700,13 +700,46 @@ em vez de medir, e tinha os dois scripts em mão para medir.
 
 O Daniel pediu o teto em 30. Ganha duas coisas: uma cota inteira de MOD de folga no
 bytecode, e o **bit 30 fora da conta** — parando em 30 ele não pertence a MOD nenhum, e a
-máscara fica a dois bits do sinal em vez de um.
+máscara fica a dois bits do sinal em vez de um. **E ganha menos do que parece em tamanho:
+0,8 ponto percentual.**
 
-**E ganha menos do que parece em tamanho: 0,8 ponto percentual.** Vale dizer com clareza,
-porque a razão fonte→compilado usada (0,2724) foi medida na **linha antiga**, na D-Sig
-1.0.17, e nunca foi conferida nesta. A 88,7% a margem continua fina, e se o compilador
-real for 10% menos eficiente do que a razão diz, nem 30 cabem. O Build do Zen Studio é o
-único número que resolve isso.
+#### A razão 0,2724 era um ajuste de UM ponto, e havia dois
+
+Enquanto o Daniel instalava o Windows para o Build, dei de cara com isto no LEIAME da
+linha antiga: a auditoria da **D-Sig 1.0.16** compilou dez scripts no Zen Studio de
+verdade e registrou **dois** tamanhos, da mesma sessão e do mesmo compilador — o avulso,
+`52.032` bytes, e o extremo de 20 MODs, `53.216`. As fontes correspondentes estão no
+próprio repositório: 188.096 e 195.339 bytes.
+
+Eu vinha usando só o segundo par, como razão simples. Dois pontos dão uma reta:
+
+> compilado ≈ **21.284 + 0,1635 × fonte**
+
+Ela bate exata nos dois pontos (é um ajuste de dois pontos, tinha de bater) e revela o que
+a razão simples escondia: **há ~21 KB de parte fixa**. Uma razão ajustada no ponto alto
+**superestima** ao extrapolar para cima — ela já erra 789 bytes no outro ponto medido.
+
+| | fonte | pela reta | pela razão 0,2724 |
+|---|---:|---:|---:|
+| RAM 20 MODs | 183.444 B | ~51.272 B (78,2%) | ~49.975 B (76,3%) |
+| RAM 30 MODs | 213.372 B | **~56.164 B (85,7%)** | ~58.129 B (88,7%) |
+| pior caso 30 | 216.198 B | **~56.626 B (86,4%)** | ~58.899 B (89,9%) |
+
+**Nenhum dos dois é medição**, e a reta tem defeito próprio: a inclinação de 0,1635 saiu de
+código de `Config_Inicial` — chamadas `Set_` — e o que cresce aqui são árvores de despacho,
+outro tipo de código. Os dois modelos foram ajustados na **outra linha** e extrapolam ~18 KB
+além do maior ponto medido.
+
+O que eles concordam é que **cabe**. A faixa honesta é **86% a 90%**, e a dúvida é de
+quanta folga sobra para o próximo recurso, não de viabilidade.
+
+#### E a contagem de variáveis deixou de ser estimativa
+
+A mesma auditoria registrou `Variable slots 481/1024`. Contando as declarações `int` do
+`D-Sig.gpc` daquele commit com a regra que eu uso hoje, dá **481** — exato. É a validação
+da contagem contra o compilador real, e condena de vez o "198" dos kits antigos, que era
+contagem de **linhas**. Logo os **627** da 1.0.7 são número, não palpite: o Zen Studio tem
+de informar 627.
 
 #### As 28 árvores ganharam um ramo por fora, e nenhuma linha antiga foi tocada
 

@@ -125,24 +125,40 @@ vez de um — o dia em que alguém errar um deslocamento, erra num bit que não 
 configuração.
 
 Memória nunca foi o gargalo: o script usa **627 das 1.024** variáveis do Cronus com 30
-MODs, contra 487 com 20. O gargalo é **tamanho de código**:
+MODs, contra 487 com 20. Esse número não é estimativa — a mesma contagem aplicada à linha
+antiga dá **481**, e é exatamente o `Variable slots 481/1024` que o Zen Studio informou na
+auditoria da 1.0.16. O gargalo é **tamanho de código**:
 
-| | fonte | compilado estimado | de 64 KB |
+Cada MOD a mais custa cerca de **3.000 bytes de fonte**.
+
+**Quanto isso dá compilado depende do modelo, e há dois.** O compilador do Zen Studio
+mediu a linha antiga em duas configurações na mesma sessão (auditoria da D-Sig 1.0.16):
+o avulso, 188.096 B de fonte → **52.032** compilados; e o extremo de 20 MODs, 195.339 B →
+**53.216**. Dois pontos dão uma reta:
+
+> compilado ≈ **21.284 + 0,1635 × fonte**
+
+Ou seja, há cerca de **21 KB de parte fixa** — e por isso a razão simples 0,2724, que é
+esses mesmos 53.216 divididos pela fonte, **superestima** quando se extrapola para cima:
+ela erra 789 bytes para baixo já no outro ponto medido.
+
+| | fonte | pela reta | pela razão 0,2724 |
 |---|---:|---:|---:|
-| 20 MODs (1.0.6) | 183.444 B | ~49.970 B | **76,2%** |
-| 30 MODs (1.0.7) | 213.372 B | ~58.123 B | **88,7%** |
+| 20 MODs (1.0.6) | 183.444 B | ~51.272 B (78,2%) | ~49.975 B (76,3%) |
+| 30 MODs (1.0.7) | 213.372 B | **~56.164 B (85,7%)** | ~58.129 B (88,7%) |
+| pior caso, 30 MODs | 216.198 B | **~56.626 B (86,4%)** | ~58.899 B (89,9%) |
 
-Cada MOD a mais custa cerca de **3.000 bytes de fonte** e **815 compilados** — quase todo
-o custo está nas 28 árvores de despacho e nos dez laços desenrolados, que crescem 50%.
+⚠️ **A faixa honesta é 86% a 90%, e nenhum dos dois modelos é medição.** Os dois foram
+ajustados na **outra linha** do projeto e extrapolam ~18 KB além do maior ponto medido. E
+a reta tem um defeito próprio: a inclinação de 0,1635 foi medida sobre código de
+`Config_Inicial` (chamadas `Set_`), enquanto o que cresce aqui são árvores de despacho —
+outro tipo de código. **O número do Build é o que decide.**
 
-⚠️ **Os 88,7% são estimativa, e a margem é fina.** A razão usada (0,2724) foi medida na
-**outra linha**, na D-Sig 1.0.17, e nunca foi conferida nesta. Parar em 30 em vez de 31
-devolveu menos de **um ponto percentual** — não resolve a questão, só guarda uma cota de
-MOD de folga. Se o compilador real for 10% menos eficiente do que a razão diz, nem 30
-cabem. **O número do Build é o que decide**, e é por isso que ele é pedido antes de
-confiar nesta versão.
+O que os dois modelos concordam é que **cabe**: a dúvida é de quanta folga sobra para o
+próximo recurso, não de viabilidade. Parar em 30 em vez de 31 devolveu menos de **um ponto
+percentual** — guarda uma cota de MOD, não resolve a questão.
 
-O Cronus guarda **256 KB** de script no total: com ~58,1 KB cabem **4** D-Sig RAM de 30
+O Cronus guarda **256 KB** de script no total: com 56 a 59 KB cabem **4** D-Sig RAM de 30
 MODs, contra 5 de 20 MODs. Mais MODs e mais slots são objetivos que se contrariam, e a
 conta acima é a que decide entre eles.
 
