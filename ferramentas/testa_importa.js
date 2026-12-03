@@ -28,7 +28,7 @@ if (modo === 'gera') {
       Object.assign(m, { d1: r(2), d2: r(2), d3: r(2), d4: r(2), fonte: 1 + r(22), passivo: r(2),
         tipo: r(3), dst: [r(19), r(19), r(19), r(19)], tmp: [r(8), r(8), r(8), r(8)], mult: r(19),
         dir: r(3), tin: r(21), tout: r(20), gHoldM: r(2), gHoldT: r(63), delay: r(4), gAfterT: r(8),
-        modo: r(4), gHold: r(17), g2clk: r(17), gTog: r(17), gAfter: r(17), lat: r(16), ciclos: r(8) });
+        modo: r(4), gHold: r(17), g2clk: r(17), gTog: r(17), gAfter: r(17), lat: r(16), ciclos: r(8), autofim: r(16) });
       // 1.0.1: a massa tem de obedecer ao MODELO, senao esta verificacao mede uma
       // configuracao que o app nao sabe mais produzir. Fora do TURBO so existem duas
       // saidas, e o gerador zera as outras duas — um MOD DIRECT com dst[2]/dst[3]
@@ -36,6 +36,13 @@ if (modo === 'gera') {
       // que nao e divergencia. A faixa inteira dos 17 bits continua coberta pelos
       // MODs TURBO, que sao ~1/3 e recebem os quatro destinos aleatorios.
       if (m.tipo !== 2) { m.dst[2] = 0; m.dst[3] = 0; }
+      // 1.0.5: os bits 18-21 sao UM CAMPO POR TIPO — o LAT no TURBO, o AUTO-FIM no
+      // STATIC, nada no DIRECT. O que nao pertence ao tipo nao chega aos SPVARs e volta
+      // do importador com o padrao do modVazio, entao a massa tem de ja trazer o padrao
+      // — senao a comparacao acusa divergencia que nao e divergencia. A faixa inteira
+      // dos 16 valores continua coberta: o LAT pelos MODs TURBO, o AUTO-FIM pelos STATIC.
+      if (m.tipo !== 2) m.lat = 4;       // o padrao do modVazio
+      if (m.tipo !== 1) m.autofim = 0;
       sv.push(...w.spvars(m)); ms.push(m);
     }
     sv.push(r(1e9), r(1e9), r(1e9), r(1e9));

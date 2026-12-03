@@ -100,11 +100,23 @@ def confere(readme, gpc, app, n_verif=None, raiz=None):
     i_fn = g.find('function Mnu_Delta_Dst')
     i_el = g.find('DST_TIPO_TURBO', i_fn) if i_fn >= 0 else -1
     corpo = g[i_el:g.find('\nfunction ', i_el)] if i_el >= 0 else ''
-    m_cur = re.search(r"if\(Wz_SubCursor > (\d+)\) Wz_SubCursor = 0;", corpo)
-    n_ds_gpc = (int(m_cur.group(1)) + 1) if m_cur else None
+    # 1.0.5: o limite deixou de ser literal — o STATIC ganhou uma TERCEIRA linha (o
+    # AUTO-FIM) e o DIRECT continua com duas, entao o script calcula o limite por tipo.
+    # A base (Work_B = N) e o limite do DIRECT; o degrau para o ESTATC e a linha extra.
+    m_cur = re.search(r"Work_B = (\d+);\s*if\(Wz_Tipo == DST_TIPO_ESTATC\) Work_B = (\d+);",
+                      corpo)
+    n_ds_gpc   = (int(m_cur.group(1)) + 1) if m_cur else None
+    extra_gpc  = (int(m_cur.group(2)) - int(m_cur.group(1))) if m_cur else None
     ver('saidas por MOD: DIRECT/STATIC', nums_doc[:1] == [n_ds_app] and n_ds_app == n_ds_gpc,
         f'README {nums_doc[0] if nums_doc else None}',
         f'app {n_ds_app}, cursor do script {n_ds_gpc}')
+    # 1.0.5: a linha a mais do STATIC e o AUTO-FIM, e ela tem de existir nos DOIS lados.
+    # Sem este laco o script podia ganhar a linha e o app nao oferecer o campo (ou o
+    # contrario), que e a divergencia app<->script que mais caro custou neste projeto.
+    tem_campo_app = bool(re.search(r"m\.tipo===1\)\{[^}]*'Auto-fim'", a, re.S))
+    ver('o AUTO-FIM do STATIC existe no app e no script',
+        extra_gpc == 1 and tem_campo_app,
+        f'script: {extra_gpc} linha a mais no STATIC', f'app oferece o campo: {tem_campo_app}')
     ver('passos por MOD: TURBO',
         len(nums_doc) > 1 and nums_doc[1] == n_turbo_app == ndst_app,
         f'README {nums_doc[1] if len(nums_doc) > 1 else None}',

@@ -82,7 +82,7 @@ else:
 # A lista segue explicita de proposito: ela e uma PROMESSA. O que mudou e que agora
 # ela e conferida nos DOIS sentidos — ver a checagem de sobras, abaixo.
 SIMFILES = ['gpc2c.py', 'gpcrt.h', 'harness.c', 'fuzz.c', 'tri.c', 'zeta.c',
-            'beta.c', 'gama.c', 'delta.c']
+            'beta.c', 'gama.c', 'delta.c', 'autofim.c']
 
 RAIZ = [
     'index.html', 'D-Sig.gpc', 'manifest.json', 'sw.js',

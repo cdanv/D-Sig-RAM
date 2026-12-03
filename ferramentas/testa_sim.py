@@ -157,7 +157,7 @@ def constroi(gpc, nome, tmp):
     if r.returncode != 0:
         return False, 'transpilar: ' + (r.stderr.strip().split('\n')[-1] if r.stderr else '?')
     exes = {}
-    for prog in ('harness', 'fuzz', 'tri', 'zeta', 'beta', 'gama', 'delta'):
+    for prog in ('harness', 'fuzz', 'tri', 'zeta', 'beta', 'gama', 'delta', 'autofim'):
         fonte = os.path.join(SIM, prog + '.c')
         if not os.path.exists(fonte):
             return False, f'{prog}.c nao existe em ../sim'
@@ -333,6 +333,21 @@ try:
               ('%d conferencias' % sum(1 for _x in _ld if _x.strip().startswith('ok')))
               if r.returncode == 0 else
               '; '.join(_x.strip()[5:70] for _x in _ld if _x.strip().startswith('NAO'))[:150])
+
+        # O AUTO-FIM DO STATIC (1.0.5). O recurso entrou sem variavel nova: o tempo mora
+        # nos bits do LAT do TURBO e o cronometro na celula de estado do TURBO. O
+        # reaproveitamento e seguro so enquanto ninguem le o campo do outro tipo, e o app
+        # poe lat:4 de padrao em QUALQUER MOD — os 11 MODs STATIC da biblioteca ja
+        # chegavam com 4 ali. Quando esta verificacao foi escrita, as 27 outras passavam
+        # com os hashes de comportamento INALTERADOS: nenhuma tocava no recurso novo.
+        # Ver o cabecalho do sim/autofim.c.
+        r = roda([res['autofim']])
+        _la = (r.stdout or '').strip().split('\n')
+        passo('o AUTO-FIM solta o STATIC no prazo, renova no reacionamento e respeita o OFF',
+              r.returncode == 0,
+              ('%d conferencias' % sum(1 for _x in _la if _x.strip().startswith('ok')))
+              if r.returncode == 0 else
+              '; '.join(_x.strip()[5:70] for _x in _la if _x.strip().startswith('NAO'))[:150])
 
     # --- 2. o gerado pelo app, com O TEMPLATE QUE VAI SER PUBLICADO ----------
     # O index.html real ainda tem o template antigo neste ponto do embutir.py, entao

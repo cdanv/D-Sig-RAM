@@ -128,6 +128,33 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
+**Versão 1.0.6.** O **STATIC ganhou um auto-finalizador.**
+
+O STATIC trava o destino e só cai por gatilho finalizador, por outro MOD ou pelo teto do
+THR_OUT. Agora ele pode ter um **prazo**: vencido, solta-se sozinho. O padrão é `---`
+(desligado), e a tabela é a mesma da Latência do TURBO — 16 valores, de 10 a 750 ms. Cada
+acionamento novo dentro da janela **renova** o prazo, como os outros tempos do projeto.
+
+**Não custou memória nova, e isso foi medido.** O tempo mora nos bits 18-21 do SPVAR_C,
+que são o `LAT` do TURBO: num MOD STATIC esses bits são lixo, porque `Get_Turbo_Lat` só é
+lido dentro de `Executar_Turbo_Fonte` e do `Disparo_Unico`, ambos atrás de
+`DST_TIPO_TURBO`. O cronômetro mora no `DS_TrbSt_X_nn`, a célula opaca de estado do TURBO,
+que fora dele só é tocada por um `Set_TrbSt_X(num, 0)` no `Aplicar_RespOff_Inst` — que é
+exatamente o zerar certo ao finalizar. Nenhuma variável nova, nenhuma árvore de despacho
+nova: o script está em ~76% do limite de 64 KB por slot, e os 31 MODs vão engordar todas
+as árvores em 55%.
+
+**Os bits viraram um campo por tipo**, e isso não era opcional: o app põe `lat: 4` de
+padrão em **qualquer** MOD, então os 11 MODs STATIC da biblioteca já chegavam com 4
+gravado ali. Sem o guarda, os onze passariam a se soltar sozinhos em 40 ms. É a mesma
+armadilha dos destinos fantasma da 1.0.1, e o conserto é o mesmo: quem não é dono do campo
+escreve zero.
+
+Na tela do aparelho, o DELTA do STATIC passou a ter **três linhas** — as duas saídas mais
+o `AUTO-FIM:` — e por isso rola, pelo mesmo mecanismo da tela do TURBO. Não cabia uma
+terceira linha fixa: com `ROW0_Y=16`, `ROW1_Y=36` e `FOOTER_Y=52`, ela começaria em 46 e
+invadiria o rodapé. **As saídas continuam sendo duas** nos dois tipos.
+
 **Versão 1.0.4.** O **MODO do ALFA voltou a ser `ATIVO` / `PASSIVO`.**
 
 A 1.0.2 tinha trocado para `FISC` / `VIRT` querendo que o nome dissesse o que o campo
@@ -182,7 +209,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **27 verificações** que executam o script num
+Cada publicação passa por um portão de **28 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -227,7 +254,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 27 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 28 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 

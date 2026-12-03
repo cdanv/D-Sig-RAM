@@ -28,7 +28,7 @@ ferramentas/        nada disto vai ao ar; é a bancada
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado. É o único arquivo que se edita à mão** |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação.** Limpa, publica, embute, propaga a versão e recusa entregar algo errado |
 | `ferramentas/limpar.py` | o removedor de comentários e a lista das 11 âncoras que o app usa |
-| `ferramentas/testa_sim.py` | o portão de comportamento: 27 verificações que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão de comportamento: 28 verificações que **executam** o script |
 | `ferramentas/gera_molde.py` | **gera o molde sintético do portão** e declara os 34 itens de cobertura que ele tem de sustentar |
 | `ferramentas/testa_tabelas.py` | confere tabela por tabela entre o app e o script, por valor |
 | `ferramentas/testa_a11y.js` | nome acessível e alvo de toque, no Chromium de verdade |
@@ -658,6 +658,94 @@ permutação. Incremente o `LAYOUT_VER` apenas quando um campo mudar de
 posição ou tamanho — e, ao fazer isso, atualize o app junto. App e
 script divergindo em silêncio é o único jeito deste sistema falhar sem
 dar sinal.
+
+## A linha RAM
+
+As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem numeração
+própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
+fica só o que precisa quem vai mexer no código.
+
+### 1.0.6 — o auto-finalizador do STATIC (03/12/2026)
+
+**O script mudou.** Continua sem passar pelo Zen Studio nem pelo aparelho.
+
+O STATIC travava até que algo o desligasse. Agora ele pode ter um prazo próprio. O pedido
+do Daniel foi explícito em dois pontos: o padrão é **desligado**, e a regra dentro da
+janela é a **mesma dos outros tempos do projeto** — cada acionamento renova o prazo em vez
+de ser ignorado ou de encerrar antes.
+
+#### Não custou um bit nem uma variável, e isso foi conferido antes de escrever
+
+Não havia onde pôr um campo novo: o registro de 96 bits em três SPVARs está cheio, e o
+próprio fonte diz isso — *"Nao ha bit livre. Qualquer campo novo exige tirar de outro
+lugar."* A saída foi reusar o que num STATIC é lixo:
+
+| recurso | dono original | por que sobra no STATIC |
+|---|---|---|
+| bits 18-21 do SPVAR_C | `LAT` do TURBO | `Get_Turbo_Lat` só é lido em `Executar_Turbo_Fonte` e `Disparo_Unico`, ambos atrás de `DST_TIPO_TURBO` |
+| `DS_TrbSt_X_nn` | cronômetro do TURBO | fora do TURBO só é tocado por um `Set_TrbSt_X(num, 0)` no `Aplicar_RespOff_Inst` — que é o zerar certo ao finalizar |
+
+Os acessores novos são casca sobre os mesmos bits, de propósito, para que não exista uma
+segunda representação do mesmo campo:
+
+```c
+function Get_Estatc_Autofim(num)    { return Get_Turbo_Lat(num); }
+function Set_Estatc_Autofim(num, v) { Set_Turbo_Lat(num, v); }
+```
+
+Isso importa porque o script está em ~76% do limite de 64 KB por slot e os 31 MODs vão
+engordar **todas** as árvores de despacho em 55%. Um campo novo custaria duas árvores.
+
+#### A armadilha: os 11 STATIC da biblioteca já tinham valor ali
+
+O `modVazio()` do app põe `lat: 4` em **qualquer** MOD, e o `spvars()` gravava esses bits
+sem olhar o tipo. Medido na biblioteca real do Daniel antes de publicar: dos 11 MODs
+STATIC, **dez chegavam com 4** (40 ms) e um com 2 (20 ms). Publicar o auto-fim sem guarda
+teria feito os onze começarem a se soltar sozinhos — um deles no Mad Max, outro no FIFA.
+
+É a mesma armadilha dos destinos fantasma da 1.0.1 e o conserto é o mesmo: **os bits
+viraram um campo por tipo**, e quem não é dono escreve zero. Em quatro lugares, porque é
+onde o campo é tocado — `spvars()` e `deSpvars()` no app, `Commit_Wz_Tipo` no script e o
+`decodifica.py` da bancada:
+
+```js
+C|=((m.tipo===2?m.lat:(m.tipo===1?m.autofim:0))&15)<<18;
+```
+
+#### A suposição errada: o STATIC sem ALFA não passa por onde eu achei que passava
+
+A primeira versão chamava o contador de um lugar só, dentro de `Executar_Estatc_Fonte`,
+usando `Estatc_Travado` para saber que o MOD subiu. A conferência reprovou e a
+instrumentação mostrou `travado=0` com o destino em 100: o STATIC **sem ALFA** escreve por
+`Estatc_Escrever_Dst_Val(...)` e dá `return` ainda dentro do ramo `FONTE_NENHUMA` — nunca
+chega em `Executar_Estatc_Fonte` e nunca acende aquela trava.
+
+Daí os dois modos do `Estatc_Autofim(num, modo)`: o modo 0, com ALFA, solta a trava e
+levanta o teto (que é o mecanismo que já existia para não re-subir com a fonte parada); o
+modo 1, sem ALFA, tira o bit do `Inst_Ativa` e chama `Aplicar_RespOff_Inst`. O caminho de
+saída é diferente porque o caminho de entrada é diferente.
+
+#### A tela cresceu e por isso passou a rolar
+
+O DELTA do STATIC tem três linhas agora — duas saídas e o `AUTO-FIM:`. Uma terceira linha
+fixa não cabe: com `ROW0_Y=16`, `ROW1_Y=36` e `FOOTER_Y=52`, ela começaria em 46 e
+invadiria o rodapé. Então a tela do DIRECT/STATIC rola pelo mesmo `Wz_ScrTop` da tela do
+TURBO, e o `Print_Dst2_Row` recusa o índice 2 fora do STATIC. **As saídas continuam sendo
+duas** nos dois tipos.
+
+#### O portão foi a 28, e a 28ª foi escrita porque as 27 passaram
+
+Quando o recurso ficou pronto, o portão fechou em 27/27 **com os dois hashes de
+comportamento inalterados** — ou seja, nenhuma das 27 tocou no auto-fim. Pela regra do
+projeto, portão que não pode reprovar não prova nada, então a verificação foi escrita:
+`sim/autofim.c` monta dois MODs gravando `DS_A/B/C` com valores **gerados pelo `spvars()`
+do próprio app**, e mede que o STATIC com prazo sobe, fica e cai na hora; que o de
+controle em `---` nunca cai; que ele volta a subir depois; e que reacionar dentro da
+janela empurra o prazo.
+
+Provada contra três sabotagens: tirar a chamada do ramo sem ALFA → 5 reprovações;
+quebrar o `---` → 2; e fazer o app voltar a gravar `m.lat` num STATIC → os 11 MODs da
+biblioteca reaparecem com prazo, que é a falha real que o guarda impede.
 
 ### 1.0.10 — validada em hardware (06/10/2026)
 
@@ -1423,6 +1511,6 @@ voltas com 20 MODs sem ALFA sorteados, sem saída fora da faixa nem gravação n
 python3 ferramentas/embutir.py
 ```
 
-Ele audita a estrutura **e** roda o portão de comportamento: 25
+Ele audita a estrutura **e** roda o portão de comportamento: 28
 verificações, cada uma conferida contra uma sabotagem deliberada. Se
 fechar, não publicou nada.

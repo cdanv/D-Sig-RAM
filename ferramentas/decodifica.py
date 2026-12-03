@@ -72,7 +72,12 @@ def mod(a, b, c):
     v = _faixa('TRIO', (c >> 5) & 0x1FFF, 17 ** 3)
     m['g2clk'], r = divmod(v, 17 * 17)
     m['gTog'], m['gAfter'] = divmod(r, 17)
-    m['lat'] = (c >> 18) & 15
+    # 1.0.5: os bits 18-21 sao UM CAMPO POR TIPO — o LAT no TURBO, o AUTO-FIM no
+    # STATIC, nada no DIRECT. Quem nao e dono do campo volta com o padrao do
+    # modVazio() do app, que e lat=4 e autofim=0 — e o espelho exato do deSpvars().
+    _v = (c >> 18) & 15
+    m['lat'] = _v if m['tipo'] == 2 else 4
+    m['autofim'] = _v if m['tipo'] == 1 else 0
     m['ciclos'] = (c >> 22) & 7
     return m
 
