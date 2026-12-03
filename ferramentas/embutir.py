@@ -103,6 +103,69 @@ if _ruins:
     sys.exit(1)
 assert _escadas >= 25, f'so {_escadas} escadas reconhecidas; o detector deve ter quebrado'
 
+# --- 3i. as LISTAS DESENROLADAS tambem vao de 1 a MAX_INST ------------------------
+# A 3h conta escadas da forma 'param == N)'. Ha tres outras formas de percorrer os slots
+# a mao neste script, e nenhuma delas e uma escada:
+#
+#   a) despacho por mascara   if(Msk_Run & 1048576) Run_Instance_v3(20);
+#   b) lista de chamadas      Ajust_Ref_Slot(20, num);   Recalc_Um(20);
+#   c) cadeia de compactacao  if(num <= 19 && Total_Inst > 19) Compact_Pos(19, 20);
+#
+# Entrou na 1.0.7, com o alargamento de 20 para 31. O motivo e o mesmo que a 3h declara, e
+# aqui ele e mais agudo: o fuzz exercita uma configuracao de 17 MODs, entao um degrau
+# faltando no slot 31 — ou um 'if(Msk_Run & 1073741824)' apontando para o MOD errado —
+# nao muda comportamento nenhum no portao e o hash passa batido. Sao 6 despachos por
+# mascara, 3 listas e 1 cadeia: dez lugares, e alargar a mao e exatamente a situacao em
+# que um escapa.
+#
+# A alinea (a) confere TAMBEM a potencia de dois: o bit tem de ser 1 << (k-1). Um
+# 'if(Msk_Run & 536870912) Run_Instance_v3(31)' passaria por qualquer contagem de degraus
+# e rodaria o MOD_31 quando o MOD_30 estivesse apto.
+_i_ruins = []
+for _msk, _fn in [('Msk_Perf', 'Snap_Um_v3'), ('Msk_Bloq', 'Computar_Bloq_Instancia_v3'),
+                  ('Msk_Excl', 'Computar_Excl_Instancia_v3'), ('Msk_Orfao', 'Adotar_Orfao'),
+                  ('Msk_Assoc', 'Computar_Assoc_Instancia_v3'), ('Msk_Run', 'Run_Instance_v3')]:
+    _vis = {}
+    for _bit, _k in re.findall(
+            r'if\(\s*%s\s*&\s*(\d+)\s*\)\s*%s\(\s*(\d+)\s*\);' % (_msk, _fn), limpo):
+        _vis[int(_k)] = int(_bit)
+    _falta = [k for k in range(1, MAX_INST + 1) if k not in _vis]
+    _errado = [f'{k}:bit {_vis[k]} (esperava {1 << (k - 1)})'
+               for k in sorted(_vis) if _vis[k] != 1 << (k - 1)]
+    _sobra = [k for k in _vis if k > MAX_INST]
+    if _falta or _errado or _sobra:
+        _i_ruins.append(f'{_msk}/{_fn}: falta {_falta or "-"}, '
+                        f'bit errado {_errado or "-"}, sobra {_sobra or "-"}')
+# o \s* nao e enfeite: os slots 1-9 sao escritos alinhados ('Ajust_Ref_Slot(1,  num);',
+# dois espacos). Com ' ' fixo esta auditoria acusou 1..9 faltando em duas listas que
+# estavam inteiras — falso positivo que levaria a "consertar" codigo que estava certo.
+for _pad, _rot in [(r'Ajust_Ref_Slot\(\s*(\d+)\s*,\s*num\s*\);', 'Ajust_Ref_Slot'),
+                   (r'Recalc_Um\(\s*(\d+)\s*\);', 'Recalc_Um'),
+                   (r'Swap_Ref_Slot\(\s*(\d+)\s*,\s*pa\s*,\s*pb\s*\);', 'Swap_Ref_Slot')]:
+    _vis = sorted({int(x) for x in re.findall(_pad, limpo)})
+    if _vis != list(range(1, MAX_INST + 1)):
+        _falta = [k for k in range(1, MAX_INST + 1) if k not in _vis]
+        _i_ruins.append(f'{_rot}: falta {_falta or "-"}, '
+                        f'sobra {[k for k in _vis if k > MAX_INST] or "-"}')
+# a cadeia do Compact vai de (1,2) ate (MAX_INST-1, MAX_INST)
+_cad = sorted({(int(a), int(b)) for a, b in
+               re.findall(r'if\(\s*num\s*<=\s*(\d+)\s*&&\s*Total_Inst\s*>\s*\d+\s*\)'
+                          r'\s*Compact_Pos\(\s*\d+\s*,\s*(\d+)\s*\);', limpo)})
+_esp = [(k, k + 1) for k in range(1, MAX_INST)]
+if _cad != _esp:
+    _i_ruins.append(f'Compact_Pos: cadeia {_cad[:3]}..{_cad[-3:] if _cad else []} '
+                    f'nao e 1..{MAX_INST}')
+# e o sentinela do ZETA tem de ficar FORA da faixa de slots
+_zn = re.search(r'define ZETA_NENHUM\s*=\s*(\d+);', limpo)
+if not _zn or int(_zn.group(1)) <= MAX_INST:
+    _i_ruins.append(f'ZETA_NENHUM = {_zn.group(1) if _zn else "?"} nao e > MAX_INST '
+                    f'({MAX_INST}): as tres ancoras do Config_Zeta deixariam de ser nada')
+if _i_ruins:
+    print(f'  ERRO: {len(_i_ruins)} lista(s) desenrolada(s) fora de 1..{MAX_INST}:')
+    for _r in _i_ruins:
+        print(f'        {_r}')
+    sys.exit(1)
+
 # --- 1.1.0: NADA DE EEPROM, EM LUGAR NENHUM --------------------------------------
 # Esta checagem substitui a que vigiava as SPVARs altas (as 61-64, reservadas a
 # permutacao e ao selo) dentro do Load_All e do Save_Instance. As tres coisas deixaram de

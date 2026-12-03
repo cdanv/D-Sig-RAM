@@ -109,24 +109,102 @@ combate e exploração.
 
 | | |
 |---|---|
-| MODs por script | **20** |
+| MODs por script | **30** |
 | Saídas por MOD | **2** no DIRECT e no STATIC; **4 passos** no TURBO |
 | Domínios | **4** |
 | Nome do jogo no OLED | 34 caracteres (17 por linha, quebrados na palavra) |
 | Nome de domínio no OLED | 9 caracteres |
 
-São 20 MODs por script. O número **não** vem mais da memória do aparelho: vem do tamanho
-do script compilado e da largura das máscaras de estado, que guardam um bit por MOD num
-inteiro de 32 — o que põe a parede em 31, com o bit do sinal de fora.
+São **30** MODs por script. A parede dura é 31, e ela não é escolha: as máscaras de
+estado guardam um bit por MOD num inteiro de 32, e o bit 31 é o do sinal — uma máscara
+negativa envenena todo deslocamento e toda comparação do script. Sobram os bits 0 a 30.
 
-O Cronus guarda **256 KB** de script no total, e um D-Sig RAM com 20 MODs ocupa cerca de
-**49,6 KB** estimados: cabem **5**. Cada MOD a mais custa perto de 950 bytes, então 30 MODs
-seriam ~59 KB e caberiam **4**. Mais MODs e mais slots são objetivos que se contrariam, e a
+**Para em 30 por dois motivos.** O primeiro é tamanho (a tabela abaixo). O segundo é o bit
+30: parando em 30, ele não pertence a MOD nenhum, e a máscara fica a dois bits do sinal em
+vez de um — o dia em que alguém errar um deslocamento, erra num bit que não carrega
+configuração.
+
+Memória nunca foi o gargalo: o script usa **627 das 1.024** variáveis do Cronus com 30
+MODs, contra 487 com 20. O gargalo é **tamanho de código**:
+
+| | fonte | compilado estimado | de 64 KB |
+|---|---:|---:|---:|
+| 20 MODs (1.0.6) | 183.444 B | ~49.970 B | **76,2%** |
+| 30 MODs (1.0.7) | 213.372 B | ~58.123 B | **88,7%** |
+
+Cada MOD a mais custa cerca de **3.000 bytes de fonte** e **815 compilados** — quase todo
+o custo está nas 28 árvores de despacho e nos dez laços desenrolados, que crescem 50%.
+
+⚠️ **Os 88,7% são estimativa, e a margem é fina.** A razão usada (0,2724) foi medida na
+**outra linha**, na D-Sig 1.0.17, e nunca foi conferida nesta. Parar em 30 em vez de 31
+devolveu menos de **um ponto percentual** — não resolve a questão, só guarda uma cota de
+MOD de folga. Se o compilador real for 10% menos eficiente do que a razão diz, nem 30
+cabem. **O número do Build é o que decide**, e é por isso que ele é pedido antes de
+confiar nesta versão.
+
+O Cronus guarda **256 KB** de script no total: com ~58,1 KB cabem **4** D-Sig RAM de 30
+MODs, contra 5 de 20 MODs. Mais MODs e mais slots são objetivos que se contrariam, e a
 conta acima é a que decide entre eles.
 
 **O que não sobrevive ao desligamento:** tudo. É o ponto do projeto.
 
 ## Estado
+
+**Versão 1.0.7.** O teto subiu de **20 para 30 MODs.**
+
+A parede dura é 31 — a largura da máscara. Para em 30 por tamanho de código e para deixar
+o bit 30 fora da conta; ver [Limites](#limites-sem-letra-miúda) acima, que traz os números
+e o aviso sobre a margem.
+
+**Nenhuma linha do caminho dos MODs 1 a 20 foi mexida.** Cada uma das 28 árvores de
+despacho ganhou um ramo **por fora** (`if(num > 20) { ...21..30... } else { ...o que já
+estava... }`), e o ramo antigo ficou idêntico byte a byte. Isso custa uma comparação a mais
+para os MODs antigos e dá quatro para os novos; a alternativa era reescrever 28 árvores que
+já passaram pelo aparelho, para ganhar nada. E a prova de que funcionou é direta: os **dois
+hashes de comportamento do fuzz ficaram inalterados** — 60.000 voltas no avulso e 60.000 no
+configurado, com o mesmo resultado de todas as versões desde a 1.0.0.
+
+**O que não era árvore foi mais perigoso que as árvores.** Dez listas desenroladas
+percorrem os slots à mão: seis despachos por máscara (`if(Msk_Run & 524288)`), três listas
+de chamadas e a cadeia do `Compact_Pos`. Mais quatro laços com o teto escrito a mão, agora
+amarrados ao `MAX_INST`. E três achados que o portão de então não pegaria:
+
+- O `ZETA_NENHUM` valia **21**, que era `MAX_INST + 1` e por isso "um nada que se prova
+  pela aritmética". Com 30 MODs o 21 virou slot válido, e as três chamadas-âncora do
+  `Config_Zeta` passariam a zerar o ZETA do MOD_21 em vez de retornar na primeira linha.
+  Ficou em **32**, e não em 31 (`MAX_INST + 2`), de propósito: 31 é a parede dura, e um dia
+  em que o teto suba para lá o 31 repetiria exatamente esta armadilha.
+- O `Shift_Mask_Del` limitava a máscara a **20 bits** (`0xFFFFF`). É a mesma falha que o
+  comentário dele já registra de uma vez anterior, quando o limite era 15 bits e truncava
+  referências aos MODs 16-21 a cada deleção — uma largura adiante.
+- As três máscaras de "todas as instâncias travadas" do `Reset_Perfil` também tinham 20
+  bits. Os MODs 21-30 nasceriam destravados na troca de perfil, e um TOGGLE no próprio
+  L1/R1 da troca dispararia sozinho, que é exatamente o que elas existem para impedir.
+
+**Por isso o portão ganhou a auditoria 3i.** A 3h já contava os degraus das escadas
+`param == N`; a 3i cobre as outras três formas de percorrer slots à mão, confere que o bit
+de cada despacho é `1 << (k-1)` — um bit errado rodaria o MOD errado e passaria por
+qualquer contagem — e exige que o `ZETA_NENHUM` fique fora da faixa de slots. O motivo é o
+que a 3h já declarava: o fuzz exercita uma configuração de 17 MODs, então um degrau
+faltando no slot 30 não muda comportamento nenhum e o hash passa batido.
+
+**E o portão ganhou uma 29ª verificação, que é a que importa.** Os dois hashes do fuzz
+ficarem inalterados prova que os MODs 1 a 20 não mudaram — e confessa que nada no portão
+tocava nos slots novos: o molde tem 20 MODs e o fuzz exercita 17. Teste que não consegue
+reprovar não prova nada. A verificação nova (`ferramentas/sim/trinta.c`) monta **30 MODs**
+pelos próprios `Set_Spvar_*`, com os inteiros saindo do `spvars()` do app, e cobre a
+**fronteira** dos dois ramos de cada árvore (o slot 20), o **primeiro** slot novo (21) e o
+**último** (30) — este de propósito como órfão adotado por ZETA, para exercitar o bit mais
+alto em três máscaras e não só na de execução. São 17 conferências, e **nove sabotagens
+foram provadas contra ela**: reverter o `Shift_Mask_Del` aos 20 bits, derrubar o teto de
+volta a 20, tirar o slot 30 de cada uma das três máscaras, tirar o 21 da de execução,
+quebrar duas folhas de árvore e apagar o rótulo do slot 30. Todas as nove reprovaram.
+
+No app, o `importaSpvars` teve o teto **fixado em 20, de propósito**. Ele lê backup da
+linha antiga, cujo slot tem 64 palavras: 60 são 20 MODs, as 61-63 guardam a permutação e a
+64 o selo. Com o teto no `NMOD` ele passou a ler a permutação como se fosse o MOD_21 — e
+não falhou em silêncio, reprovou. O limite é do formato de origem, não de quantos slots
+este app tem hoje.
 
 **Versão 1.0.6.** O **STATIC ganhou um auto-finalizador.**
 
@@ -141,8 +219,8 @@ lido dentro de `Executar_Turbo_Fonte` e do `Disparo_Unico`, ambos atrás de
 `DST_TIPO_TURBO`. O cronômetro mora no `DS_TrbSt_X_nn`, a célula opaca de estado do TURBO,
 que fora dele só é tocada por um `Set_TrbSt_X(num, 0)` no `Aplicar_RespOff_Inst` — que é
 exatamente o zerar certo ao finalizar. Nenhuma variável nova, nenhuma árvore de despacho
-nova: o script está em ~76% do limite de 64 KB por slot, e os 31 MODs vão engordar todas
-as árvores em 55%.
+nova: o script está em ~76% do limite de 64 KB por slot, e os 30 MODs vão engordar todas
+as árvores em 50%.
 
 **Os bits viraram um campo por tipo**, e isso não era opcional: o app põe `lat: 4` de
 padrão em **qualquer** MOD, então os 11 MODs STATIC da biblioteca já chegavam com 4
@@ -209,7 +287,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **28 verificações** que executam o script num
+Cada publicação passa por um portão de **29 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -254,7 +332,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 28 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 29 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 

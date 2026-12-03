@@ -157,7 +157,8 @@ def constroi(gpc, nome, tmp):
     if r.returncode != 0:
         return False, 'transpilar: ' + (r.stderr.strip().split('\n')[-1] if r.stderr else '?')
     exes = {}
-    for prog in ('harness', 'fuzz', 'tri', 'zeta', 'beta', 'gama', 'delta', 'autofim'):
+    for prog in ('harness', 'fuzz', 'tri', 'zeta', 'beta', 'gama', 'delta', 'autofim',
+                 'trinta'):
         fonte = os.path.join(SIM, prog + '.c')
         if not os.path.exists(fonte):
             return False, f'{prog}.c nao existe em ../sim'
@@ -348,6 +349,23 @@ try:
               ('%d conferencias' % sum(1 for _x in _la if _x.strip().startswith('ok')))
               if r.returncode == 0 else
               '; '.join(_x.strip()[5:70] for _x in _la if _x.strip().startswith('NAO'))[:150])
+
+        # OS MODs 21 A 30 (1.0.7). O alargamento fechou o portao em 28/28 com os DOIS
+        # hashes de comportamento INALTERADOS. Isso prova que os MODs 1..20 nao mudaram
+        # — e confessa que nada aqui tocava nos slots novos: o molde tem 20 MODs e o fuzz
+        # exercita 17. Esta verificacao monta 30 MODs pelos proprios Set_Spvar_*, com os
+        # inteiros saindo do spvars() do app, e cobre a FRONTEIRA dos dois ramos de cada
+        # arvore (o slot 20), o primeiro slot novo (21) e o ULTIMO (30, o bit 29 das
+        # mascaras) — este ultimo de proposito como orfao adotado por ZETA, para exercitar
+        # o bit mais alto em tres mascaras e nao so na de execucao.
+        # Nove sabotagens foram provadas contra ela. Ver o cabecalho do sim/trinta.c.
+        r = roda([res['trinta']])
+        _lt = (r.stdout or '').strip().split('\n')
+        passo('os MODs 21 a 30 sobem, respondem, se relacionam por ZETA e sobrevivem a um delete',
+              r.returncode == 0,
+              ('%d conferencias' % sum(1 for _x in _lt if _x.strip().startswith('ok')))
+              if r.returncode == 0 else
+              '; '.join(_x.strip()[5:70] for _x in _lt if _x.strip().startswith('NAO'))[:150])
 
     # --- 2. o gerado pelo app, com O TEMPLATE QUE VAI SER PUBLICADO ----------
     # O index.html real ainda tem o template antigo neste ponto do embutir.py, entao

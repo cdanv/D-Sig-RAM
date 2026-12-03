@@ -28,7 +28,7 @@ ferramentas/        nada disto vai ao ar; é a bancada
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado. É o único arquivo que se edita à mão** |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação.** Limpa, publica, embute, propaga a versão e recusa entregar algo errado |
 | `ferramentas/limpar.py` | o removedor de comentários e a lista das 11 âncoras que o app usa |
-| `ferramentas/testa_sim.py` | o portão de comportamento: 28 verificações que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão de comportamento: 29 verificações que **executam** o script |
 | `ferramentas/gera_molde.py` | **gera o molde sintético do portão** e declara os 34 itens de cobertura que ele tem de sustentar |
 | `ferramentas/testa_tabelas.py` | confere tabela por tabela entre o app e o script, por valor |
 | `ferramentas/testa_a11y.js` | nome acessível e alvo de toque, no Chromium de verdade |
@@ -665,6 +665,176 @@ As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem nume
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
 
+### 1.0.7 — o teto subiu para 30 MODs (03/12/2026)
+
+**O script mudou.** Continua sem passar pelo Zen Studio nem pelo aparelho — e aqui isso
+pesa mais que de costume, porque esta é a primeira versão em que o **tamanho** do script
+virou questão aberta.
+
+#### Onde estavam os dois tetos
+
+Sem EEPROM, o teto deixou de ser de memória persistente. Sobraram dois:
+
+- **Largura de máscara**, o teto duro. Cada MOD ocupa um bit nas máscaras de execução e de
+  relação; um `int` tem 32 bits e o bit 31 é o sinal. Uma máscara negativa envenena todo
+  deslocamento e toda comparação do arquivo. Máximo absoluto: **31 MODs**, bits 0 a 30.
+- **Tamanho de código**, o que dói. São 14 famílias de variáveis por MOD, 28 árvores de
+  despacho e dez listas desenroladas.
+
+Memória de variável nunca foi o gargalo: **627 das 1.024** a 30 MODs, contra 487 a 20.
+
+#### Por que 30 e não 31
+
+O alargamento foi escrito a 31 primeiro, e medido:
+
+| | fonte limpa | compilado estimado | de 64 KB |
+|---|---:|---:|---:|
+| 20 MODs | 183.444 B | ~49.970 B | 76,2% |
+| 31 MODs | 215.411 B | ~58.677 B | **89,5%** |
+| 30 MODs | 213.372 B | ~58.123 B | **88,7%** |
+
+**A minha estimativa anterior estava errada por muito.** Eu havia previsto ~81,5% a partir
+de um custo chutado de 1.150 bytes por MOD. O custo medido é **~3.000 bytes de fonte** por
+MOD, quase três vezes mais. Está registrado aqui porque o erro era de método: eu estimei
+em vez de medir, e tinha os dois scripts em mão para medir.
+
+O Daniel pediu o teto em 30. Ganha duas coisas: uma cota inteira de MOD de folga no
+bytecode, e o **bit 30 fora da conta** — parando em 30 ele não pertence a MOD nenhum, e a
+máscara fica a dois bits do sinal em vez de um.
+
+**E ganha menos do que parece em tamanho: 0,8 ponto percentual.** Vale dizer com clareza,
+porque a razão fonte→compilado usada (0,2724) foi medida na **linha antiga**, na D-Sig
+1.0.17, e nunca foi conferida nesta. A 88,7% a margem continua fina, e se o compilador
+real for 10% menos eficiente do que a razão diz, nem 30 cabem. O Build do Zen Studio é o
+único número que resolve isso.
+
+#### As 28 árvores ganharam um ramo por fora, e nenhuma linha antiga foi tocada
+
+```c
+if(num > 20) {
+    ...os slots 21..30...
+} else {
+    ...o que já estava, idêntico byte a byte...
+}
+```
+
+Custa uma comparação a mais para os MODs antigos e dá quatro para os novos. A alternativa
+era regerar 28 árvores que já passaram pelo aparelho, para ganhar nada — e perder a prova:
+os **dois hashes de comportamento do fuzz ficaram inalterados**, 60.000 voltas no avulso e
+60.000 no configurado, iguais aos de todas as versões desde a 1.0.0.
+
+A primeira tentativa de alargar por script quebrou uma árvore: o ponto de inserção
+procurava a primeira linha que mencionava a família, e achou uma **folha três níveis
+abaixo** — `if(num <= 11) { if(num <= 6) { if(num <= 3) {` ficou fora do `else`. Restaurado
+do backup e consertado com uma função que procura a primeira linha da **estrutura**
+(um `if(p <= N)` ou uma folha, o que vier primeiro).
+
+#### O que não era árvore foi mais perigoso que as árvores
+
+Dez listas desenroladas percorrem os slots à mão: seis despachos por máscara
+(`if(Msk_Run & 524288) Run_Instance_v3(20);`), três listas de chamadas
+(`Ajust_Ref_Slot`, `Recalc_Um`, `Swap_Ref_Slot`) e a cadeia do `Compact_Pos`. Mais quatro
+laços com o teto escrito à mão, agora amarrados ao `MAX_INST` — o mais caro deles, o
+`Esp_I`, passou de 80 para 120 testes no pior caso.
+
+E três defeitos que o portão de então **não** pegaria:
+
+- **`ZETA_NENHUM` valia 21.** Era `MAX_INST + 1` e por isso "um nada que se prova pela
+  aritmética": as três chamadas-âncora do `Config_Zeta` retornavam na primeira linha. Com
+  o teto em 30 o 21 virou slot válido, e elas passariam a **zerar o ZETA do MOD_21**. No
+  avulso isso é inofensivo — já está zerado — e por isso nenhuma verificação reclamaria.
+  Ficou em **32**, e não em 31, de propósito: 31 é a parede dura, e se um dia o teto subir
+  para lá, um `ZETA_NENHUM = 31` repetiria exatamente esta armadilha. Escrito como
+  literal, e não como `MAX_INST + 2`, porque nenhum dos 121 `define` deste arquivo
+  referencia outro — o simulador aceitaria (transpila para C) e o portão passaria verde;
+  quem reprovaria seria o Zen Studio, longe daqui.
+- **`Shift_Mask_Del` limitava a máscara a 20 bits** (`0xFFFFF`). É a mesma falha que o
+  comentário dele já registra de uma vez anterior, quando o limite era 15 bits e truncava
+  referências aos MODs 16-21 a cada deleção. A mesma falha, uma largura adiante. Ficou em
+  `0x7FFFFFFF` e **não** em 30 bits de propósito: ali a máscara só precisa limpar o sinal,
+  e escrita assim ela sobrevive a um `MAX_INST` maior.
+- **As três máscaras de "todas travadas" do `Reset_Perfil`** também tinham 20 bits. Os
+  MODs 21-30 nasceriam destravados na troca de perfil, e um TOGGLE no próprio L1/R1 da
+  troca dispararia sozinho — que é precisamente o que aquelas três linhas existem para
+  impedir.
+
+#### A auditoria 3i, porque a 3h já dizia por quê
+
+A 3h conta os degraus das escadas `param == N` e exige que vão de 1 a `MAX_INST`. O
+raciocínio dela é explícito: o fuzz exercita uma configuração de 17 MODs, então um degrau
+faltando no slot 30 não muda comportamento nenhum e o hash passa batido. Esse mesmo
+raciocínio vale para as **dez listas desenroladas**, que a 3h não cobre.
+
+A 3i cobre as três formas restantes de percorrer slots à mão, e confere que o bit de cada
+despacho é `1 << (k-1)` — um bit errado rodaria o MOD errado e passaria por qualquer
+contagem. Também exige que o `ZETA_NENHUM` fique fora da faixa de slots.
+
+Ela deu um falso positivo na estreia: acusou os slots 1-9 de faltarem no `Ajust_Ref_Slot`
+e no `Swap_Ref_Slot`. A causa era alinhamento — `Ajust_Ref_Slot(1,  num);` tem dois espaços
+para alinhar com os de dois dígitos — e a regex pedia um. Investigado antes de "consertar"
+código correto; as regexes ficaram tolerantes a espaço.
+
+#### A 29ª verificação: os slots novos não eram exercitados por nada
+
+Com o alargamento pronto o portão fechou em 28/28, com os dois hashes inalterados. Isso
+prova que os MODs 1 a 20 não mudaram — e **confessa** que nada no portão toca nos slots
+novos: o molde tem 20 MODs e o fuzz exercita 17. Teste que não consegue reprovar não prova
+nada.
+
+`sim/trinta.c` monta **30 MODs** chamando os próprios `Set_Spvar_A/B/C` antes do boot — e
+não escrevendo em `DS_*` direto, de propósito, para que as seis árvores novas de SPVAR
+entrem na conta. Os 90 inteiros saem do `spvars()` do app, não da minha mão, porque é o par
+app↔script que erra caro neste projeto. O desenho:
+
+| slot | o que é | para que serve |
+|---|---|---|
+| 1 | STATIC sem ALFA, TOGGLE no CROSS → SQUARE | o ramo antigo continua vivo |
+| 2-20, 22-29 | ocupados e inertes | o `Total_Inst` chegar a 30 com slots contíguos |
+| 20 | o inerte da **fronteira** | o slot onde os dois ramos de cada árvore se encostam |
+| 21 | STATIC sem ALFA, TOGGLE no CIRCLE → TRIANGLE | o primeiro slot novo, bit 20 |
+| 30 | STATIC **sem gatilho**, ASSOC → MOD_01, destino R1 | órfão adotado por ZETA: o bit 29 em **três** máscaras (`Msk_Orfao`, `Msk_Assoc`, `Msk_Run`), não só na de execução |
+
+Mais uma chamada **direta** a `Shift_Mask_Del` com uma referência ao slot 30, que é o teste
+preciso do conserto dos 20 bits, e o `Print_Inst_Label` dos slots 21 e 30.
+
+Duas coisas foram descobertas ao escrevê-la, e ambas estão comentadas no arquivo:
+
+- **MOD sem ALFA tem de ser STATIC, não DIRECT.** Com `tipo:0` e nenhuma fonte, o DIRECT
+  não tem valor nenhum para repassar — quem escreve destino sem fonte é o ramo
+  `FONTE_NENHUMA` do STATIC. A primeira rodada reprovou em quatro conferências por isso.
+- **O ZETA entra depois do boot, as SPVARs antes.** O `Config_Zeta()` do avulso chama
+  `Zeta_Limpar()` no `init`, que zera as três máscaras de relação dos 30 slots; semear
+  antes não sobrevive. Semeando depois, resta marcar `Cfg_Sujo` para o `Recalc_Mascaras`
+  refazer `Msk_Orfao`/`Msk_Assoc` na volta seguinte.
+
+**Nove sabotagens provadas contra ela**, todas reprovaram:
+
+| sabotagem | o que caiu |
+|---|---|
+| `Shift_Mask_Del` volta a `0xFFFFF` | as 2 conferências da máscara |
+| `MAX_INST` volta a 20 | `Total_Inst` |
+| tira o slot 30 do `Msk_Run` | o MOD_30 não sobe |
+| tira o slot 30 do `Msk_Orfao` | o MOD_30 não é adotado |
+| tira o slot 30 do `Msk_Assoc` | o MOD_30 não cai junto |
+| tira o slot 21 do `Msk_Run` | o MOD_21 não sobe |
+| folha do slot 30 na árvore do SPVAR_A devolve 0 | 3 conferências |
+| folha do slot 30 na árvore do ZETA ASSOC devolve 0 | 2 conferências |
+| apaga o rótulo do slot 30 | `Print_Inst_Label` |
+
+#### No app, o importador foi fixado em 20 de propósito
+
+O `importaSpvars` lê backup `.znbk` da **linha antiga**, cujo slot tem 64 palavras: 60 são
+20 MODs × 3, as 61-63 guardam a permutação e a 64 a migração mais o selo. Com o teto no
+`NMOD` ele passou a ler a permutação como se fosse o MOD_21 — e não falhou calado,
+reprovou na hora ("1 jogos e 7 pulos; esperava 4 e 4"). O limite ali é do **formato de
+origem**, não de quantos slots este app tem hoje, e o comentário diz isso.
+
+#### O que falta
+
+O **Build no Zen Studio**, que agora é questão de viabilidade e não de calibração: 0 erros,
+0 avisos, e os tamanhos compilados do `0_AVULSO` e do `PIOR_CASO`. Se o número real bater
+perto dos 58 KB estimados, o teto de 30 está confirmado; se passar muito, ele tem de cair.
+
 ### 1.0.6 — o auto-finalizador do STATIC (03/12/2026)
 
 **O script mudou.** Continua sem passar pelo Zen Studio nem pelo aparelho.
@@ -693,8 +863,8 @@ function Get_Estatc_Autofim(num)    { return Get_Turbo_Lat(num); }
 function Set_Estatc_Autofim(num, v) { Set_Turbo_Lat(num, v); }
 ```
 
-Isso importa porque o script está em ~76% do limite de 64 KB por slot e os 31 MODs vão
-engordar **todas** as árvores de despacho em 55%. Um campo novo custaria duas árvores.
+Isso importa porque o script está em ~76% do limite de 64 KB por slot e os 30 MODs vão
+engordar **todas** as árvores de despacho em 50%. Um campo novo custaria duas árvores.
 
 #### A armadilha: os 11 STATIC da biblioteca já tinham valor ali
 
@@ -1511,6 +1681,6 @@ voltas com 20 MODs sem ALFA sorteados, sem saída fora da faixa nem gravação n
 python3 ferramentas/embutir.py
 ```
 
-Ele audita a estrutura **e** roda o portão de comportamento: 28
+Ele audita a estrutura **e** roda o portão de comportamento: 29
 verificações, cada uma conferida contra uma sabotagem deliberada. Se
 fechar, não publicou nada.
