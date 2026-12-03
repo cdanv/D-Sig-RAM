@@ -665,6 +665,77 @@ As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem nume
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
 
+### 1.0.8 — o AUTO-FIM ganhou tabela própria (03/12/2026)
+
+**O script mudou.** Continua sem passar pelo Zen Studio nem pelo aparelho.
+
+O pedido do Daniel foi direto: os tempos do AUTO-FIM do STATIC passam a ser
+`50 100 250 500 1000 1500 2000 2500 3000 3500 4000` ms. Com o `---` do desligado, são
+**12 valores** — e os bits do campo comportam 16, então coube sem tirar nada de ninguém.
+
+#### Por que a tabela emprestada era errada, e não só curta
+
+Na 1.0.5 o AUTO-FIM nasceu reusando a `Trb_Lat_Ms`, a tabela da Latência do TURBO. O
+argumento era bom e continua valendo para os **bits**: os dois campos moram em SPVAR_C
+18-21, e o que distingue um do outro é o tipo do DELTA, que já era consultado.
+
+O que estava errado era reusar também os **valores**. A Latência mede o intervalo *entre
+disparos* de um TURBO — dezenas de milissegundos. O AUTO-FIM mede *quanto tempo um destino
+fica travado* — segundos. Com teto de 750 ms, o AUTO-FIM era um pulso, não um prazo. Eu já
+tinha registrado isso como pendência quando o recurso entrou; o pedido do Daniel resolveu.
+
+A separação custou duas funções (`Afim_Ms` e `Print_Afim_Val`), doze `const string` e
+**nenhum bit**. Os getters continuam sendo casca sobre `Get_Turbo_Lat`/`Set_Turbo_Lat`.
+
+#### A janela de mexer de graça está aberta, e fecha sozinha
+
+Trocar uma tabela de tempo **reinterpreta todo índice já gravado**: o campo guarda a
+posição, não o tempo. Esta troca não migrou nada porque a biblioteca real tem **zero** MODs
+usando o campo — os 11 STATIC estão todos em `---`. Conferido antes de mexer, não depois.
+
+O mesmo vale para os **4 valores que sobram** dos 16: incluí-los ou trocá-los é de graça
+hoje e deixa de ser no instante em que o primeiro MOD for salvo com AUTO-FIM. Se a lista
+vai mudar, é agora.
+
+Para comparação, o que **não** dá para mexer de graça: `lat` tem 9 MODs reais usando
+índices 1, 2, 4, 5 e 7; `gHoldT` tem 27; `gAfterT` e `delay`, um cada.
+
+#### Onde o cursor para, e o MOD que troca de tipo
+
+A tela do DELTA tem dois trechos que mexem no mesmo `Wz_Turbo_Lat`: o do TURBO, onde ele é
+Latência e vai até 15, e o do DIRECT/STATIC, onde é AUTO-FIM e agora para em **11**. São
+trechos distintos no arquivo, então só o segundo mudou.
+
+Mas o `Wz_Turbo_Lat` é carregado de `Get_Turbo_Lat(num)` seja qual for o tipo. Um MOD que
+era TURBO com Latência 15 e vira STATIC chega à tela com 15, fora da tabela nova. Por isso
+`Afim_Ms` e `Print_Afim_Val` são **funções totais**: o último ramo é `>= 11`, não `== 11`.
+Custa nada e fecha um caminho que existe de verdade.
+
+#### O portão não sabia que havia um par novo para conferir
+
+A verificação das tabelas compara app e script valor por valor, e é ela que existe
+justamente para pegar divergência de tabela. Na primeira rodada depois da mudança ela
+passou **verde** — porque a lista de pares é escrita à mão, e `TAFIM`/`Afim_Ms` não estava
+nela. Tabela nova entrando nos dois lados ao mesmo tempo é o caso em que ela não tem como
+saber sozinha.
+
+O par entrou na lista, e quatro sabotagens provaram que ele morde:
+
+| sabotagem | o que a verificação disse |
+|---|---|
+| o app muda `2.00s` para `2.50s` | `idx 7: app 2500 ms, script 2000 ms` |
+| o script muda `1000` para `1200` | `idx 5: app 1000 ms, script 1200 ms` |
+| o app perde o último valor | `app tem 11 valores, script tem 12` |
+| o `Estatc_Autofim` volta a usar `Trb_Lat_Ms` | 6 reprovações no `sim/autofim.c` |
+
+A última é a que importa: ela prova que a conferência de comportamento mede a tabela
+**nova**, e não apenas que algo cai no prazo.
+
+#### Custo
+
++1.396 bytes de fonte (213.372 → 214.768), 290 funções, 627 variáveis, 259 `const string`.
+Pela reta, ~56.392 compilados (86,0%); pela razão, ~58.503 (89,3%).
+
 ### 1.0.7 — o teto subiu para 30 MODs (03/12/2026)
 
 **O script mudou.** Continua sem passar pelo Zen Studio nem pelo aparelho — e aqui isso

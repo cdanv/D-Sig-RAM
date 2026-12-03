@@ -10,7 +10,7 @@ Ja aconteceu neste projeto, em escala menor: o Football tinha tmp=250/50 ms no s
 150/30 ms na biblioteca, porque o script era mais novo que a exportacao.
 
 O QUE SE CONFERE:
-  - as tabelas de TEMPO, valor por valor: TPASSO, TLAT, TAFTER, TDELAY, THOLD;
+  - as tabelas de TEMPO, valor por valor: TPASSO, TLAT, TAFIM, TAFTER, TDELAY, THOLD;
   - as tabelas de ESCOLHA, pelo TAMANHO contra o radix do empacotamento: um indice fora
     do radix transborda para o campo vizinho, que foi o defeito do THR_OUT;
   - os limites do editor do OLED contra o que o app oferece.
@@ -79,6 +79,12 @@ PARES = [
     ('TPASSO', 'Trb_Tempo_Ms',    'tempo de cada passo do TURBO'),
     ('TLAT',   'Trb_Lat_Ms',      'latencia entre passos do TURBO'),
     ('TAFTER', 'After_Ms',        'atraso do GAMA AFTER'),
+    # 1.0.8: o AUTO-FIM ganhou tabela propria. Ela divide os BITS com o LAT mas nao
+    # divide mais os VALORES, e um par app<->script que ninguem confere e exatamente o
+    # tipo de divergencia que este arquivo existe para pegar. Repare que ela passou
+    # despercebida na primeira rodada: a tabela entrou nos dois lados e o portao nao
+    # tinha como saber que havia um par novo para conferir.
+    ('TAFIM',  'Afim_Ms',         'AUTO-FIM do DELTA STATIC'),
     ('TDELAY', 'Delay_Ms',        'DELAY do MOD'),
 ]
 for nome_app, fn, desc in PARES:

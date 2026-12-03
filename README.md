@@ -166,6 +166,25 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
+**Versão 1.0.8.** O **AUTO-FIM do STATIC ganhou tabela de tempo própria**, de `0.05s` a
+`4.00s`.
+
+Até a 1.0.7 ele reusava a tabela da Latência do TURBO, que vai de 10 a 750 ms. Isso fazia
+sentido para economizar — os dois campos moram nos **mesmos bits** (SPVAR_C 18-21) — mas
+não fazia sentido para quem usa: a Latência mede o intervalo *entre disparos* de um TURBO,
+e o AUTO-FIM mede *quanto tempo um destino fica travado*. São ordens de grandeza
+diferentes, e um teto de 750 ms fazia do AUTO-FIM um pulso, não um prazo.
+
+Os bits continuam os mesmos e **nenhum bit novo foi gasto**. O que é próprio de cada tipo
+é a leitura, e ela já era por tipo desde que o recurso nasceu. A nova tabela:
+
+`---` · `0.05s` · `0.10s` · `0.25s` · `0.50s` · `1.00s` · `1.50s` · `2.00s` · `2.50s` · `3.00s` · `3.50s` · `4.00s`
+
+**E não migrou nada**, porque nenhum MOD da biblioteca usava o campo — os 11 STATIC
+estavam todos em `---`. Sobram 4 dos 16 valores que os bits comportam; eles são de graça
+**enquanto ninguém usar o campo**, porque mexer na tabela depois reinterpreta o que já
+está gravado.
+
 **Versão 1.0.7.** O teto subiu de **20 para 30 MODs.**
 
 A parede dura é 31 — a largura da máscara. Para em 30 por tamanho de código e para deixar

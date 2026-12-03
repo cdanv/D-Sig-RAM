@@ -48,7 +48,7 @@ int main(void){
      minha mao: assim esta verificacao mede o par app<->script, que e onde moram os bugs
      mais caros deste projeto. */
   memset(PVAR,0,sizeof(PVAR));
-  DS_A_01=1073817603; DS_B_01=-1525086948; DS_C_01=-1238363904;
+  DS_A_01=1073817603; DS_B_01=-1525086948; DS_C_01=-1240723200;
   DS_A_02=1073752067; DS_B_02=-1525086948; DS_C_02=-1241510176;
   gpc_init(); step(40); Switch_Mode(1); step(3);
   ver("os dois MODs entraram", Total_Inst==2);
