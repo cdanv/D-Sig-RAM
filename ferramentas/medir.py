@@ -111,12 +111,16 @@ def roda(roteiro):
     r = subprocess.run([EXE], input=roteiro, capture_output=True, text=True, timeout=180)
     if r.returncode: raise SystemExit('banco saiu %d: %s' % (r.returncode, r.stderr[-300:]))
     ev, marcas, cham = [], [], None
+    estado = []
     for l in r.stdout.split('\n'):
         p = l.split()
         if not p: continue
         if   p[0] == '@': marcas.append(int(p[1]))
         elif p[0] == '#': cham = (int(p[2]), int(p[4]))
+        elif p[0] == '$': estado.append(dict([('t', int(p[1]))] +
+                          [(x.split('=')[0], int(x.split('=')[1])) for x in p[2:]]))
         else: ev.append((int(p[0]), int(p[1]), int(p[2])))
+    roda.estado = estado
     return ev, marcas, cham
 
 def cena(sp, ordens, watch=(), zeta=(), slot=1):
@@ -363,19 +367,44 @@ def b_zeta(T):
     print('     a cadeia SOBE um elo por quadro, e CAI toda no mesmo quadro.')
 
 def b_menu(T):
-    print('O MENU. Com ele aberto o motor dos MODs PARA — e isso e desenho, nao defeito:')
-    print('o Rodar_Mods exige MenuLevel == 0.')
+    """OS DOIS MENUS, e eles fazem o OPOSTO um do outro.
+
+    A primeira versao desta bateria usava R1+OPTIONS chamando aquilo de "o menu", e com
+    isso mediu o menu de CONFIGURACAO acreditando medir o de STATUS — e publicou no
+    COMPORTAMENTO.md que "abrir o menu solta o que estava travado", que e verdade de um e
+    falso do outro. Os gestos estao no Menu_Nivel: OPTIONS sozinho (no RELEASE, e so com o
+    R1 livre) e o menu de status; R1 + OPTIONS e o de configuracao."""
+    print('OS DOIS MENUS. Nos dois o motor dos MODs para (Rodar_Mods exige MenuLevel == 0')
+    print('e MenuDin == 0) e a saida CAI, porque nada e escrito enquanto ele nao roda. O')
+    print('que difere e o ESTADO:')
     sp = sp1(**TOG)
-    abre = ['I %d 100' % R1, 'I %d 100' % g('OPTIONS'), 'S 60',
-            'I %d 0' % g('OPTIONS'), 'I %d 0' % R1, 'S 100']
-    for rot, pre in (('fechado', []), ('aberto', abre), ('aberto e fechado', abre + abre)):
-        ev, _, _ = roda(cena(sp, pre + toque(CI, 20, 300), watch=[SQ]))
-        print('   menu %-18s -> %s' % (rot,
-              'responde em %d ms' % subiu(ev, SQ) if subiu(ev, SQ) is not None else 'calado'))
-    ev, _, _ = roda(cena(sp, toque(CI, 20, 200) + abre + ['S 200'], watch=[SQ]))
-    print('   destino de pe e o menu abre -> %s' %
-          ('solta em %d ms' % caiu(ev, SQ) if caiu(ev, SQ) else 'fica de pe'))
-    print('   (nada fica preso: abrir o menu solta o que estava travado)')
+    OP = g('OPTIONS')
+    status = ['I %d 100' % OP, 'S 40', 'I %d 0' % OP, 'S 60']
+    cfg = ['I %d 100' % R1, 'S 20', 'I %d 100' % OP, 'S 40',
+           'I %d 0' % OP, 'S 20', 'I %d 0' % R1, 'S 60']
+    for rot, gesto in (('STATUS (OPTIONS sozinho)', status),
+                       ('CONFIGURACAO (R1 + OPTIONS)', cfg)):
+        ev, _, _ = roda(cena(sp, ['V'] + toque(CI, 20, 200) + gesto + ['S 100', 'V']
+                             + gesto + ['S 100', 'V'], watch=[SQ]))
+        st = roda.estado
+        print('\n   menu de %s' % rot)
+        print('     saida: %s' % ' '.join('%d:%s' % (t, 'sobe' if v else 'cai')
+                                          for t, b, v in ev if not (t == 0 and v == 0)))
+        for e in st:
+            print('     t=%-5d menu=%d cfg=%d MODs ativos=%d' %
+                  (e['t'], e['menu'], e['cfg'], e['ativos']))
+        volta = len([1 for t, b, v in ev if v]) > 1
+        print('     o estado %s, e a saida %s ao fechar' % (
+              'SOBREVIVE' if st[-1]['ativos'] else 'e ZERADO',
+              'VOLTA sozinha' if volta else 'nao volta'))
+    print('\n   O de status CONGELA: o estado fica de pe e a resposta recomeca de onde')
+    print('   parou. O de configuracao ZERA o estado na SAIDA (Reset_Perfil), porque o que')
+    print('   estava rodando pode nao existir mais depois da edicao.')
+    print('   Nos dois casos nada fica preso: a saida cai no mesmo quadro em que o menu abre.')
+    ev, _, _ = roda(cena(sp, toque(CI, 20, 200) + status + ['S 100'] + status
+                         + ['S 100', 'M'] + toque(CI, 20, 300), watch=[SQ]))
+    print('   e o primeiro gesto depois de fechar o menu custa um quadro a mais que o')
+    print('   normal (as mascaras estaticas sao refeitas na saida).')
 
 def b_carga(T):
     print('A CARGA. O MOD_01 medido e sempre o mesmo; os outros sao carga real — ocupados,')
