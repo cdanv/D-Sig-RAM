@@ -145,8 +145,9 @@ ela erra 789 bytes para baixo já no outro ponto medido.
 | | fonte | pela reta | pela razão 0,2724 |
 |---|---:|---:|---:|
 | 20 MODs (1.0.6) | 183.444 B | ~51.272 B (78,2%) | ~49.975 B (76,3%) |
-| 30 MODs (1.0.7) | 213.372 B | **~56.164 B (85,7%)** | ~58.129 B (88,7%) |
-| pior caso, 30 MODs | 216.198 B | **~56.626 B (86,4%)** | ~58.899 B (89,9%) |
+| 30 MODs (1.0.7) | 213.372 B | ~56.164 B (85,7%) | ~58.129 B (88,7%) |
+| 30 MODs (1.0.9) | 211.314 B | **~55.827 B (85,2%)** | ~57.562 B (87,8%) |
+| pior caso, 30 MODs | 214.140 B | **~56.289 B (85,9%)** | ~58.332 B (89,0%) |
 
 ⚠️ **A faixa honesta é 86% a 90%, e nenhum dos dois modelos é medição.** Os dois foram
 ajustados na **outra linha** do projeto e extrapolam ~18 KB além do maior ponto medido. E
@@ -166,8 +167,28 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.8.** O **AUTO-FIM do STATIC ganhou tabela de tempo própria**, de `0.05s` a
-`4.00s`.
+**Versão 1.0.9.** **Todo tempo, no app e no Cronus, agora é escrito em milissegundos** —
+e o aparelho deixou de ter uma segunda cópia desses números.
+
+Eram seis notações convivendo: `30ms`, `1.0s`, `0.25s`, `2.0s`, `OFF`, `---`. Agora é uma
+só: `1000ms`, `250ms`, `4000ms`, com `---` para desligado.
+
+A parte que importa não é o texto. **Sumiram 44 `const string` e quatro escadas de
+`print`** do script — `TRBT_0..7`, `LATT_0..15`, `AFIM_0..11`, `AFT_0..7`. Cada uma era
+uma *segunda cópia* de um número que já existia na função `*_Ms` correspondente, e o
+comentário que ficava em cima delas registrava o defeito: *"foi esquecer isso que fez a
+tela mentir na v3zc"*. O portão compara a tabela do **app** com a função do **script**; a
+string do OLED não entrava nessa comparação e podia divergir das duas em silêncio.
+
+Agora a tela imprime o próprio retorno da função, por `Print_Num_Ms`. **O número que a
+tela mostra é o número que o motor usa** — não há o que divergir. O script encolheu
+**3.454 bytes** e perdeu 4 funções com isso: 211.314 B contra 214.768 B da 1.0.8.
+
+E o portão ganhou uma verificação de **notação**: toda entrada das seis tabelas de tempo
+tem de casar com `^\d+ms$`, `---` ou `OFF`. Quatro sabotagens provaram que ela morde.
+
+**Versão 1.0.8.** O **AUTO-FIM do STATIC ganhou tabela de tempo própria**, de `50ms` a
+`4000ms`.
 
 Até a 1.0.7 ele reusava a tabela da Latência do TURBO, que vai de 10 a 750 ms. Isso fazia
 sentido para economizar — os dois campos moram nos **mesmos bits** (SPVAR_C 18-21) — mas
@@ -178,7 +199,7 @@ diferentes, e um teto de 750 ms fazia do AUTO-FIM um pulso, não um prazo.
 Os bits continuam os mesmos e **nenhum bit novo foi gasto**. O que é próprio de cada tipo
 é a leitura, e ela já era por tipo desde que o recurso nasceu. A nova tabela:
 
-`---` · `0.05s` · `0.10s` · `0.25s` · `0.50s` · `1.00s` · `1.50s` · `2.00s` · `2.50s` · `3.00s` · `3.50s` · `4.00s`
+`---` · `50ms` · `100ms` · `250ms` · `500ms` · `1000ms` · `1500ms` · `2000ms` · `2500ms` · `3000ms` · `3500ms` · `4000ms`
 
 **E não migrou nada**, porque nenhum MOD da biblioteca usava o campo — os 11 STATIC
 estavam todos em `---`. Sobram 4 dos 16 valores que os bits comportam; eles são de graça
