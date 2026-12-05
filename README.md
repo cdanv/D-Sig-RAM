@@ -167,7 +167,30 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.18.** **O SINAL vale com fonte de botão.**
+**Versão 1.0.19.** **A biblioteca viaja sozinha entre os seus aparelhos.**
+
+Editar no celular e depois reeditar tudo no PC acabou. O app guarda uma cópia da sua
+biblioteca num **gist privado** da sua conta do GitHub, e a mantém em dia nos dois lados:
+cada edição sobe sozinha alguns segundos depois, e o app puxa o que houver de novo quando
+você o abre ou volta para ele.
+
+**No primeiro aparelho** você cria um token clássico no GitHub marcando **só o escopo
+`gist`**, cola em `Exportar / importar` e toca em **Criar o gist**. **Nos outros** você não
+repete isso: copia a **chave do aparelho** e cola. O token fica **só naquele navegador** —
+não vai para o repositório, não aparece no `Exportar / importar`, e com o escopo `gist` não
+alcança mais nada da sua conta.
+
+**Se os dois lados mudarem** desde a última sincronização, o app **pergunta** qual manter e
+não funde nada: fundir sem saber qual jogo é "o mesmo jogo" perderia edição em silêncio.
+
+**Não usei Telegram** nem bot nenhum, e a razão é concreta: um bot só fala com a API dele
+usando o **token do bot**, que num app estático fica legível no código-fonte — e quem o
+tiver lê e escreve a sua biblioteca inteira. Aqui o token é **seu**, no **seu** aparelho.
+
+Continue exportando de vez em quando: esta cópia vive na sua conta do GitHub, e conta do
+GitHub também se perde.
+
+### 1.0.18 — o SINAL vale com fonte de botão
 
 Um `CROSS` como ALFA travando o `LY` só conseguia travar **para a frente**. O campo que
 escolhe o sentido existia, estava gravado no MOD, e o motor o jogava fora em silêncio na
@@ -526,7 +549,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **35 verificações** que executam o script num
+Cada publicação passa por um portão de **36 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -571,7 +594,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 35 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 36 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 
