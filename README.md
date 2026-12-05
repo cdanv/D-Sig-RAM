@@ -167,7 +167,38 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.12.** **Um GAMA marcado FINALIZA voltou a finalizar.**
+**Versão 1.0.13.** **Um GAMA em ALTERNA voltou a ser chave.**
+
+Num MOD que tem ALFA, a opção **ALTERNA / FINALIZA** do GAMA não significava nada: os dois
+modos faziam a mesma coisa, e nenhum dos dois conseguia manter o MOD desligado. Medido
+antes, com o ALFA no `CIRCLE` e o TOGGLE no `TRIANGLE`, tocando o `TRIANGLE` com o `CIRCLE`
+solto — onde só uma chave pode mudar algo:
+
+| | o que o `SQUARE` fez |
+|---|---|
+| **ALTERNA**, antes | respondeu ao `CIRCLE` **as três vezes** — o `TRIANGLE` não fez nada |
+| **ALTERNA**, agora | respondeu, o `TRIANGLE` **desligou a chave**, a 2ª vez não respondeu, o `TRIANGLE` religou |
+| **FINALIZA** | responde sempre, e só derruba resposta **de pé** — como deve |
+
+E com o ALFA **segurado**, que é onde o FINALIZA age, a diferença fica nítida: os dois
+cortam, mas o FINALIZA deixa o ALFA religar e o ALTERNA não.
+
+```
+ALTERNA   corta aos 100 ms e MANTEM                (só o gatilho a levanta)
+FINALIZA  corta aos 100 ms e o ALFA religa aos 270
+```
+
+Vale para os quatro gestos — 2CLK, TOGGLE, HOLD e AFTER.
+
+É a regra do Daniel: *"quando ALFA e GAMA estão no mesmo MOD, GAMA vira uma chave de
+ativação/desativação do ALFA no modo alterna, ou só finaliza no modo finalizar."*
+
+**Nada a reconfigurar.** Um MOD com ALFA **nasce ligado**, inclusive a cada troca de
+domínio, então ele continua funcionando sem que você precise armar nada; a chave serve para
+desligá-lo quando você quiser. Na biblioteca é **1 MOD em 140** que passa a fazer o que
+pedia: *GPs e Rally* MOD 06, "Freio de mão Rally", cujo duplo-clique no `R3` não fazia nada.
+
+### 1.0.12 — um GAMA marcado FINALIZA voltou a finalizar
 
 Num MOD que tem ALFA, marcar um gatilho como **FINALIZA** não fazia absolutamente nada.
 Os quatro — 2CLK, TOGGLE, HOLD e AFTER — ficavam inertes: o botão era lido, o gesto era
@@ -403,7 +434,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **30 verificações** que executam o script num
+Cada publicação passa por um portão de **31 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -448,7 +479,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 30 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 31 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 

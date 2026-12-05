@@ -591,10 +591,10 @@ publicação. Dessa string saem, automaticamente:
 - o que aparece no **OLED**, no menu de status (OPTIONS);
 - o título e a tela de Informações do **app**, que lê a string do próprio
   template embutido;
-- o nome do cache do service worker (`dsig-ram-1.0.12`).
+- o nome do cache do service worker (`dsig-ram-1.0.13`).
 
-Assim os três nunca discordam. Se o OLED diz `1.0.11` e o app diz
-`1.0.12`, o Cronus está com uma versão anterior gravada — e a resposta é
+Assim os três nunca discordam. Se o OLED diz `1.0.12` e o app diz
+`1.0.13`, o Cronus está com uma versão anterior gravada — e a resposta é
 olhar a tela, não abrir arquivo.
 
 ### De letra para número
@@ -669,6 +669,73 @@ dar sinal.
 As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem numeração
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
+
+### 1.0.13 — a chave voltou a ser chave (05/12/2026)
+
+**Só o script mudou.** O app não mudou uma linha. Continua sem passar pelo Zen Studio nem
+pelo aparelho.
+
+O modelo do Daniel para o GAMA, em nove afirmações, foi medido uma por uma. Oito batiam.
+Esta não:
+
+> *"Quando ALFA e GAMA estão no mesmo mod, GAMA vira uma 'chave' de ativação/desativação do
+> ALFA no modo alterna, ou só finaliza no modo finalizar."*
+
+Medido antes, `ALFA CIRCLE` + `TOGGLE TRIANGLE`, o `TRIANGLE` tocado com o `CIRCLE` solto:
+
+```
+ALTERNA  0:100 150:0 300:100 450:0 600:100 750:0   <- o TRIANGLE nao fez nada
+FINALIZA 0:100 150:0 300:100 450:0 600:100 750:0   <- identico
+```
+
+**Duas linhas, as duas no caminho do estado.**
+
+A primeira, no `Gatilho_Alterna_G`, dizia que havendo ALFA o gatilho **nunca** alterna:
+
+```c
+if((Get_Fin(num) >> g) & 1) return 0;
+if(Get_Fonte_Tipo(num) == FONTE_NENHUMA) return 1;   // <- esta
+return 0;
+```
+
+A segunda, no `Religa_Fonte`, remarcava o `Inst_Ativa` **incondicionalmente** na borda de
+entrada do ALFA. Mesmo que a primeira fosse corrigida sozinha, a chave seria desfeita na
+entrada seguinte do ALFA e não manteria nada desligado. Por isso as duas vêm em par:
+
+```c
+if(!Tem_Gatilho_Estado(num)) Inst_Ativa = Inst_Ativa | (1 << (num - 1));
+```
+
+`Tem_Gatilho_Estado` é exatamente *"tem gatilho não marcado FINALIZA"*. Tendo um, o
+`Inst_Ativa` pertence a ele. Marcado FINALIZA, a função devolve 0, a linha roda como sempre
+e o ALFA segue sendo quem religa — a outra metade do modelo.
+
+O `Resp_Off_Fonte` e o `Excl_Veto` continuam sendo limpos **nos dois casos**: com a chave
+desligada o `Inst_Esta_Ativa` já barra a resposta, e não tocar no `Excl_Veto` deixa o
+MOD_EXCL exatamente como estava.
+
+**O nascimento não precisou de nada.** A regra `v3zc` do `Inicializar_Estado` já diz "com
+fonte nasce LIGADA, sem fonte nasce DESLIGADA", e ela roda a cada troca de domínio. Então
+um MOD com ALFA continua nascendo funcional e a chave só serve para desligá-lo — que é o
+único arranjo aceitável para quem não quer armar nada antes de jogar.
+
+**Custo: zero variável.**
+
+**O portão ganhou a 31ª verificação**, e o par com a do FINALIZA é o que a torna barata: o
+MOD_17 é o MOD_16 com o modo trocado e a mesma entrada, e **um só roteiro** separa os dois.
+Rodada contra o script anterior, reprova com o traço exato (`500:100 600:0 1000:100
+1100:0` — o ALFA ressuscitou a resposta aos 1000).
+
+**O fuzz não pegou isto**, e vale registrar: o hash configurado não mudou. A combinação
+ALFA + gatilho em ALTERNA não aparece no corpus, e é por isso que a verificação dirigida
+existe.
+
+**Impacto na biblioteca: 1 MOD em 140** — *GPs e Rally* MOD 06, "Freio de mão Rally", ALFA
+no `TOUCH` com 2CLK no `R3` não marcado, onde o duplo-clique efetivamente não fazia nada.
+
+**Em aberto**, para a seção 4 do manual: a tela oferece ALTERNA/FINALIZA e agora a escolha
+importa sempre — mas ela não explica que com ALFA o modo decide *quem religa*, e sem ALFA
+decide *se liga*.
 
 ### 1.0.12 — o FINALIZA com ALFA não finalizava nada (05/12/2026)
 
