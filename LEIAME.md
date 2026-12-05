@@ -591,10 +591,10 @@ publicação. Dessa string saem, automaticamente:
 - o que aparece no **OLED**, no menu de status (OPTIONS);
 - o título e a tela de Informações do **app**, que lê a string do próprio
   template embutido;
-- o nome do cache do service worker (`dsig-ram-1.0.13`).
+- o nome do cache do service worker (`dsig-ram-1.0.14`).
 
-Assim os três nunca discordam. Se o OLED diz `1.0.12` e o app diz
-`1.0.13`, o Cronus está com uma versão anterior gravada — e a resposta é
+Assim os três nunca discordam. Se o OLED diz `1.0.13` e o app diz
+`1.0.14`, o Cronus está com uma versão anterior gravada — e a resposta é
 olhar a tela, não abrir arquivo.
 
 ### De letra para número
@@ -669,6 +669,82 @@ dar sinal.
 As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem numeração
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
+
+### 1.0.14 — o AUTO-FIM do STATIC renova (05/12/2026)
+
+**Só o script mudou.** O app não mudou uma linha.
+
+Medindo o modelo do DELTA para a seção 5 do [`MANUAL.md`](MANUAL.md). O Daniel fechou o
+modelo com uma regra sobre **todos** os auto-finalizadores:
+
+> *"Ao finalizar, fazem que as fontes voltem para o estado de nova chamada e não outro
+> encerramento. Se dentro da janela de tempo de encerramento vier outra chamada de ativação,
+> o tempo se renova. Somente GAMA com finaliza ou ZETA EXCL que interrompe o processo dentro
+> da janela de tempo de encerramento."*
+
+Três afirmações. Medidas: a 1ª e a 3ª conferiam; a 2ª não, e só no STATIC.
+
+```
+STATIC AUTO-FIM 500 ms, 2o toque aos 300:  0:100 500:0   <- identico ao controle
+TURBO por ciclos, 2o toque aos 120:        reinicia a sequencia   <- ja renovava
+```
+
+**A causa.** O relógio do auto-fim mora no `TrbSt_X` e **só acumula** `get_rtime()` por
+quadro. Com a trava do STATIC já de pé, não existia evento nenhum que o zerasse — e não
+existia porque a trava é posta na *entrada* da fonte, e depois disso o `Estatc_Autofim` só
+conta.
+
+**Duas correções, uma para cada fonte.**
+
+*Com ALFA*, quem sabe que a fonte **entrou agora** é o `Religa_Fonte`: ele compara o
+`Src_Acima_Fonte` da volta passada. A renovação mora lá, de graça, e **fora** do `if` do
+`Resp_Off_Fonte` de propósito — renovar vale com a resposta de pé, que é justamente o caso
+em que há janela correndo.
+
+```c
+if(Work_E && !((Src_Acima_Fonte >> (num - 1)) & 1)
+   && Get_F1_Tipo(num) == DST_TIPO_ESTATC && Get_Estatc_Autofim(num)) Set_TrbSt_X(num, 0);
+```
+
+*Sem ALFA*, o segundo acionamento do gatilho **desligava** o MOD. O `Disparo_Unico` já
+resolvia isso para o TURBO de ciclos desde a 1.0.21 — "o DELTA se encerra sozinho, logo o
+gatilho só ativa" — e o STATIC com AUTO-FIM é a mesma situação. A generalização reaproveita
+o predicado que já existia:
+
+```c
+function Delta_Se_Encerra(num) {
+    if(Disparo_Unico(num)) return 1;
+    if(Get_Fonte_Tipo(num) != FONTE_NENHUMA) return 0;
+    if(Get_F1_Tipo(num) != DST_TIPO_ESTATC) return 0;
+    if(Get_Estatc_Autofim(num) == 0) return 0;
+    return Tem_Gatilho_Estado(num);
+}
+```
+
+O `Disparo_Unico` **não** mudou: ele continua sendo o que o ramo do ZETA ASSOC chama, com a
+semântica própria da 1.0.21. O `Toggle_Inst` é que passou a perguntar pelo predicado mais
+largo.
+
+**Custo: zero variável.**
+
+**O portão ganhou a 32ª verificação.** Rodada contra o script anterior, reprova com o traço exato:
+`500:100 1000:0` — a janela venceu no prazo original, sem renovar.
+
+**Impacto na biblioteca: 0 MOD em 140.** Nenhum usa STATIC com AUTO-FIM. É correção do
+modelo, e vale registrar que foi feita sabendo disso.
+
+**O que o BLOK revelou, de graça:** medindo a afirmação 3, o BLOK dentro da janela cai aos
+300, volta aos 320, e a janela de 1000 ms vence aos **1020**. Ele **congela o relógio** — o
+auto-fim não avança enquanto a resposta está suspensa. Ninguém projetou isso
+explicitamente; cai da decisão da `v3zm` de o BLOK suspender em vez de desmontar, e é
+coerente com a definição de BLOQ. Está medido e escrito.
+
+**Um defeito no próprio instrumento, encontrado no caminho:** o bloco do DIRECT na bateria
+`delta` **não imprimia nada** desde a 1.0.13. Ele usava ALFA + TOGGLE, e com a chave
+funcionando o MOD nasce ligado e o primeiro toque o **desliga** — a bateria media um MOD
+desligado, nas duas linhas, e a comparação entre elas dizia "idêntico" porque as duas
+estavam igualmente vazias. Reescrito. Serve de lembrete: **duas linhas que concordam podem
+estar as duas erradas.**
 
 ### 1.0.13 — a chave voltou a ser chave (05/12/2026)
 

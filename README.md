@@ -167,7 +167,31 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.13.** **Um GAMA em ALTERNA voltou a ser chave.**
+**Versão 1.0.14.** **O AUTO-FIM do STATIC renova.**
+
+Uma chamada nova dentro da janela de encerramento **renova o tempo**, em vez de ser
+ignorada. Antes, um STATIC com AUTO-FIM de 500 ms caía aos 500 mesmo que você acionasse a
+fonte de novo aos 300:
+
+| | antes | agora |
+|---|---|---|
+| um toque só | cai aos 500 | cai aos 500 |
+| 2º toque aos 300 | cai aos 500 | **cai aos 800** |
+| 2º e 3º, aos 300 e 600 | cai aos 500 | **cai aos 1100** |
+
+E **sem ALFA**, com o GAMA como fonte, o 2º acionamento **renova** em vez de desligar o MOD
+no meio da janela — *"o auto encerramento do STATIC coloca a fonte ALFA ou GAMA praticamente
+só para ativar"*. O TURBO por ciclos já fazia isso desde a 1.0.21; agora os dois
+auto-finalizadores do D-Sig seguem a mesma regra.
+
+O que **não** mudou, e é a outra metade da regra: um GAMA marcado **FINALIZA** continua
+interrompendo dentro da janela, e o **BLOK** continua *suspendendo sem interromper* — ele
+congela o relógio e a janela termina depois, descontado o tempo suspenso.
+
+**Nenhum dos 140 MODs da biblioteca usa STATIC com AUTO-FIM**, então nada muda no que você
+já tem. É correção do modelo, não de sintoma.
+
+### 1.0.13 — um GAMA em ALTERNA voltou a ser chave
 
 Num MOD que tem ALFA, a opção **ALTERNA / FINALIZA** do GAMA não significava nada: os dois
 modos faziam a mesma coisa, e nenhum dos dois conseguia manter o MOD desligado. Medido
@@ -434,7 +458,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **31 verificações** que executam o script num
+Cada publicação passa por um portão de **32 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -479,7 +503,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 31 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 32 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 
