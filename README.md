@@ -167,7 +167,27 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.11.** **Um GAMA em `L2` ou `R2` passou a obedecer ao THR_IN e ao THR_OUT.**
+**Versão 1.0.12.** **Um GAMA marcado FINALIZA voltou a finalizar.**
+
+Num MOD que tem ALFA, marcar um gatilho como **FINALIZA** não fazia absolutamente nada.
+Os quatro — 2CLK, TOGGLE, HOLD e AFTER — ficavam inertes: o botão era lido, o gesto era
+reconhecido, e a resposta continuava de pé como se nada tivesse acontecido. Medido antes de
+mexer, com o ALFA no `CIRCLE` e o gatilho no `TRIANGLE`:
+
+| gatilho | em ALTERNA | marcado FINALIZA |
+|---|---|---|
+| 2CLK | corta em 130 ms | **não corta** |
+| TOGGLE | corta em 100 ms | **não corta** |
+| HOLD | corta em 150 ms | **não corta** |
+| AFTER | corta em 170 ms | **não corta** |
+
+Na biblioteca do Daniel era **1 MOD em 140**: o *Mad Max* MOD 08, "Ajuste vertical da
+mira" — `LY` PASSIVO com TOGGLE no `L1` em FINALIZA, que nunca finalizou. Agora corta, e
+quem devolve a resposta é a próxima entrada do ALFA, como sempre foi a regra.
+
+Quem não usa FINALIZA não vê diferença nenhuma: nada mais mudou de comportamento.
+
+### 1.0.11 — um GAMA em `L2` ou `R2` passou a obedecer ao THR_IN e ao THR_OUT
 
 Antes, um MOD sem ALFA com o GAMA num gatilho analógico ligava com **qualquer** toque. Um
 `THR_IN` escrito no MOD ficava gravado e ignorado: o gatilho usa `event_press`, que é
@@ -383,7 +403,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **29 verificações** que executam o script num
+Cada publicação passa por um portão de **30 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -428,7 +448,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 29 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 30 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 

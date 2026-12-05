@@ -591,10 +591,10 @@ publicação. Dessa string saem, automaticamente:
 - o que aparece no **OLED**, no menu de status (OPTIONS);
 - o título e a tela de Informações do **app**, que lê a string do próprio
   template embutido;
-- o nome do cache do service worker (`dsig-1.0.10`).
+- o nome do cache do service worker (`dsig-ram-1.0.12`).
 
-Assim os três nunca discordam. Se o OLED diz `1.0.10` e o app diz
-`1.0.11`, o Cronus está com uma versão anterior gravada — e a resposta é
+Assim os três nunca discordam. Se o OLED diz `1.0.11` e o app diz
+`1.0.12`, o Cronus está com uma versão anterior gravada — e a resposta é
 olhar a tela, não abrir arquivo.
 
 ### De letra para número
@@ -669,6 +669,67 @@ dar sinal.
 As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem numeração
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
+
+### 1.0.12 — o FINALIZA com ALFA não finalizava nada (05/12/2026)
+
+**Só o script mudou.** O app não mudou uma linha. Continua sem passar pelo Zen Studio nem
+pelo aparelho.
+
+Achado medindo o GAMA para a seção 4 do [`MANUAL.md`](MANUAL.md), não relatado: a tabela
+ALTERNA × FINALIZA saiu com uma coluna inteira em branco.
+
+```
+gesto      ALTERNA                FINALIZA
+2CLK       cortou em 130 ms       NAO CORTOU
+TOGGLE     cortou em 100 ms       NAO CORTOU
+HOLD       cortou em 150 ms       NAO CORTOU
+AFTER      cortou em 170 ms       NAO CORTOU
+```
+
+**A causa.** O `Aplicar_RespOff_Inst` nunca foi um "desliga": ele **sincroniza** a
+supressão com o que o `Inst_Esta_Ativa` responde. Os cinco pontos em que um gatilho em
+FINALIZA desliga a instância fazem sempre o mesmo par de linhas:
+
+```c
+Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
+Aplicar_RespOff_Inst(num);
+```
+
+E aí a `v7b` fechou o círculo sem que se notasse. O `Tem_Gatilho_Estado` passou a
+**descontar** os gatilhos marcados FINALIZA — e com razão: um FINALIZA não liga nada, logo
+não gata a instância. Só que, **havendo ALFA**, uma instância sem gatilho de estado é
+*sempre ativa*. Então o `Inst_Esta_Ativa` respondia `1` no mesmo quadro, o
+`Aplicar_RespOff_Inst` tomava o ramo de **limpar** a supressão, e desfazia — uma linha
+depois — o desligamento que o gatilho acabara de fazer.
+
+Duas correções certas, cada uma no seu lugar, produzindo um terceiro comportamento que
+nenhuma das duas quis.
+
+**A correção.** Não mexe na sincronização, que está certa onde é usada. Parte a função nas
+suas duas metades e faz os cinco pontos do FINALIZA chamarem a metade "desligar" **direto**
+— que é o que eles sempre quiseram dizer:
+
+```c
+function Resp_Off_Desligar(num) { ...o ramo else de sempre... }
+function Aplicar_RespOff_Inst(num) {
+    if(Inst_Esta_Ativa(num)) { ...limpa... }
+    else                     { Resp_Off_Desligar(num); }
+}
+```
+
+Existe um **sexto** ponto com o mesmo par de linhas: o autoencerramento do gatilho sem
+ALFA, no `Run_Instance_v3`. Esse fica como está, de propósito — ali não há ALFA, a
+instância não é "sempre ativa", e a sincronização já acerta. Trocar os seis seria mexer em
+um que não estava quebrado.
+
+**Custo: zero variável.** É um corte de função, não código novo.
+
+**Consequência a registrar:** com ALFA, ALTERNA e FINALIZA agora fazem a mesma coisa — as
+duas só desligam, e quem religa é a borda de entrada do ALFA. Isso não é novidade da
+correção: é o que o comentário do `Gatilho_Alterna_G` já prometia (*"com ALFA -> so desliga
+(o ALFA religa)"*). A opção da tela só tem efeito **sem** ALFA, onde ALTERNA é o único
+caminho que existe para ligar. A tela não diz isso; está anotado em aberto para a seção 4
+do manual.
 
 ### 1.0.11 — o GAMA analógico obedece ao BETA (05/12/2026)
 
