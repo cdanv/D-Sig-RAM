@@ -167,7 +167,21 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.17.** **A janela do 2º clique é sua.**
+**Versão 1.0.18.** **O SINAL vale com fonte de botão.**
+
+Um `CROSS` como ALFA travando o `LY` só conseguia travar **para a frente**. O campo que
+escolhe o sentido existia, estava gravado no MOD, e o motor o jogava fora em silêncio na
+borda do travamento. Agora ele vale.
+
+E o BETA com fonte de botão passa a **mostrar o que serve e dizer o que não serve**: o
+`SINAL` aparece (só no DELTA STATIC com destino de eixo, que é onde ele faz diferença), o
+`MULT` continua escondido — um botão não tem intensidade, o STATIC trava sempre em 100% —
+e a tela agora **explica por quê**, em vez de deixar a seção vazia.
+
+Nada muda em nenhum MOD existente: todos estão gravados com o sentido positivo, que é o
+que o motor já fazia.
+
+### 1.0.17 — a janela do 2º clique é sua
 
 Eram **três números fixos** no script: 250 ms para trocar de domínio, 250 ms para o
 duplo-toque do touchpad e 300 ms para o gatilho 2CLK de um MOD. **A mão é a mesma nos
@@ -512,7 +526,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **34 verificações** que executam o script num
+Cada publicação passa por um portão de **35 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -557,7 +571,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 34 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 35 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 
