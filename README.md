@@ -167,7 +167,16 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.19.** **A biblioteca viaja sozinha entre os seus aparelhos.**
+**Versão 1.0.20.** **O app se oferece para atualizar sozinho, mesmo sem ser fechado.**
+
+O aviso de versão nova já existia, mas só aparecia **na carga** — e um app instalado fica
+aberto dias, num tablet semanas. Quem não fechava o app nunca via versão nova. Agora ele
+pergunta também **ao voltar** para o app e, se ficar aberto, **de hora em hora**.
+
+Nada atualiza por si: perguntar ao servidor não troca nada. Quando houver versão nova
+aparece a barra de sempre, e **atualizar continua sendo o seu toque**.
+
+### 1.0.19 — a biblioteca viaja sozinha entre os seus aparelhos
 
 Editar no celular e depois reeditar tudo no PC acabou. O app guarda uma cópia da sua
 biblioteca num **gist privado** da sua conta do GitHub, e a mantém em dia nos dois lados:
