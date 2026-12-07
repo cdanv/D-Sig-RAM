@@ -167,7 +167,25 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.21.** **A tela CONFIRMAR do Cronus avisa que o ajuste vive até desligar.**
+**Versão 1.0.22.** **Com o menu de configuração aberto, nada mais chega ao jogo.**
+
+São dois menus no Cronus, e eles sempre tiveram propósitos diferentes:
+
+| | o que faz |
+|---|---|
+| **OPTIONS** sozinho — o painel | **congela os MODs**, e o controle fica **normal** |
+| **R1 + OPTIONS** — o editor | **suprime tudo**: nada chega ao jogo |
+
+O primeiro já era assim. O segundo **só suprimia os catorze botões** de navegação — e os
+dois analógicos, o touchpad, o `SHARE` e o `PS` continuavam chegando ao jogo. Na prática:
+editar um MOD com o polegar encostado no analógico **mexia a câmera**, e o dedo apoiado no
+touchpad voltava a desviá-la.
+
+Agora o editor suprime as 25 entradas. O painel continua sem suprimir nenhuma, que é a
+razão de ele existir: o aparelho para de intervir e o jogo responde como responderia sem o
+Zen.
+
+### 1.0.21 — a tela CONFIRMAR avisa que o ajuste vive até desligar
 
 Configurar um MOD pelo próprio aparelho sempre funcionou, e continua. O que faltava era a
 tela dizer o que acontece depois: nesta linha **não há EEPROM**, então o ajuste feito no

@@ -672,6 +672,51 @@ As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem nume
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
 
+### 1.0.22 — a regra dos dois menus, cumprida (07/12/2026)
+
+A regra e do Daniel, dita em 07/12/2026:
+
+| | |
+|---|---|
+| menu de STATUS (`OPTIONS`) | congela os MODs, e o controle fica NORMAL |
+| menu de CONFIGURACAO (`R1`+`OPTIONS`) | suprime TUDO |
+
+**O primeiro ja era assim, e esta medido** (cena T21 do `mede_tela.py`): com o menu de
+status aberto as **24 entradas chegam ao jogo, nenhuma e bloqueada**, e o MOD congela.
+
+**O segundo suprimia 14 das 24.** O `Menu_Din_Bloqueia` zerava os catorze BOTOES de
+navegacao, e ficavam de fora, sem nenhuma razao escrita em lugar nenhum:
+
+| | |
+|---|---|
+| os quatro EIXOS | editar com o polegar encostado mexia a camera do jogo |
+| o TOUCHPAD inteiro | as mesmas quatro entradas que o `Util_Touchpad` anula |
+| o `TOUCH` e o `SHARE` | o `SHARE` abre a tela de captura e TIRA VOCE DO JOGO |
+| o `PS` | nunca era calado, em funcao nenhuma |
+
+**O `SHARE` tinha razao e ela morreu:** era a tela CONFIRMAR que o usava para gravar na
+EEPROM, e o `SHARE 1s` saiu na 1.1.0 junto com a EEPROM. O comentario da funcao ainda
+dizia "nao inclui o SHARE: quem o bloqueia e a tela CONFIRMAR, que o usa para gravar".
+
+**O `OPTIONS` nao entrou, e nao e esquecimento:** as doze telas o zeram, cada uma na sua
+primeira linha. Zera-lo em bloco tambem seria inofensivo; deixa-lo onde esta mantem
+visivel que ele e tratado por tela.
+
+**Zerar um eixo e o repouso dele**, nao um valor falso: centro. Nao ha borda inventada nem
+para o jogo nem para o `Religa_Fonte` — e os MODs estao congelados de todo modo, porque o
+`Rodar_Mods` sai no `MenuDin > 0`.
+
+**VERIFICACAO NOVA, no `testa_tabelas.py`:** sao onze linhas identicas de `set_val` numa
+funcao de vinte e cinco. Apagar uma passa por acidente de edicao, e o efeito e invisivel
+em teste de MOD nenhum — **supressao nao produz saida, ela TIRA**. O portao confere as 25
+no `Menu_Din_Bloqueia` e confere tambem que o `Menu_Nivel` NAO suprime nada, porque a
+regra e dos dois. Reprovou no script da 1.0.21 nomeando exatamente os onze que faltavam.
+
+**ARMADILHA DA VARREDURA, registrada no banco:** o `R1` do COMBO DE ABERTURA chega ao jogo
+nos ~20 ms antes de o `OPTIONS` fechar a combinacao — ele e botao normal ate o combo
+disparar. A primeira varredura contou isso e relatou "o `R1` passa com o menu aberto", que
+e falso: o `R1` esta na lista desde sempre. As cenas T21 e T22 cortam por tempo.
+
 ### 1.0.21 — a tela CONFIRMAR avisa, e quatro comentarios param de mentir (07/12/2026)
 
 Era o unico item do `MANUAL.md` (secao 8.6, item 1) que pedia CONSERTO e nao decisao: a
