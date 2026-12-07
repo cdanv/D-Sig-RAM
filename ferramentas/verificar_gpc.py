@@ -81,12 +81,22 @@ def checa(path):
     for x in sorted(set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', c)) - fn - gpc):
         prob.append((0, f"chamada sem definicao: {x}", ""))
 
+    # LINHA RAM: a persistencia nao existe, e isso e uma REGRA, nao um estado.
+    # O teto de 30 MODs foi comprado com as 60 SPVARs da EEPROM; uma unica chamada de
+    # volta traz de novo o selo, a migracao de layout e a permutacao — e o MANUAL.md §8.1
+    # afirma "zero, e e verificada". Esta e a verificacao.
+    for alvo in ('set_pvar', 'get_pvar'):
+        for m in re.finditer(r'\b' + alvo + r'\s*\(', c):
+            ln = c[:m.start()].count('\n') + 1
+            prob.append((ln, f"{alvo} na linha RAM: a persistencia foi removida "
+                             f"(MANUAL.md 8.1); 60 SPVARs sao o teto de 30 MODs", ""))
+
     print(f"--- {path.split('/')[-1]}")
     if prob:
         for ln, msg, tx in prob:
             print(f"  linha {ln:5d}  {msg}" + (f"  |  {tx}" if tx else ""))
         return 1
-    print("  ok — sem else orfao, chaves equilibradas, sem chamada perdida")
+    print("  ok — sem else orfao, chaves equilibradas, sem chamada perdida, sem pvar")
     return 0
 
 sys.exit(sum(checa(p) for p in sys.argv[1:]))
