@@ -159,7 +159,7 @@ def constroi(gpc, nome, tmp):
         return False, 'transpilar: ' + (r.stderr.strip().split('\n')[-1] if r.stderr else '?')
     exes = {}
     for prog in ('harness', 'fuzz', 'tri', 'zeta', 'beta', 'gama', 'delta', 'autofim',
-                 'trinta'):
+                 'trinta', 'tela'):
         fonte = os.path.join(SIM, prog + '.c')
         if not os.path.exists(fonte):
             return False, f'{prog}.c nao existe em ../sim'
@@ -322,6 +322,26 @@ try:
               ('%d conferencias' % sum(1 for _x in _lg if _x.strip().startswith('ok')))
               if r.returncode == 0 else
               '; '.join(_x.strip()[5:70] for _x in _lg if _x.strip().startswith('NAO'))[:150])
+        # A NAVEGACAO ATE A TELA DO BETA. Medindo o conteudo das telas (MANUAL.md 7.8) a
+        # BETA de uma fonte de BOTAO aparecia oferecendo MULT, THR_IN e THR_OUT — que o
+        # app esconde desde a 1.0.18 — e com um quarto campo em branco que o cursor
+        # alcanca. Parecia defeito, e NAO E: os dois unicos lugares que escrevem
+        # MenuDin = 101 no script inteiro — o R1 da ALFA e o L1 da GAMA — desviam quando
+        # Beta_Cat e CAT_BOTAO. A tela existe no despacho e nao e alcancavel. O que
+        # faltava era isso ser VERIFICADO em vez de lido: a guarda vive em DOIS lugares,
+        # e e exatamente o que uma edicao futura quebra num e nao no outro. O instrumento
+        # nao escolhe tela nenhuma: poe o aparelho na ALFA, troca a fonte como o usuario
+        # troca, aperta o R1, e relata onde caiu.
+        r = roda([res['tela'], 'nav'])
+        _ln = [x.split() for x in (r.stdout or '').strip().split('\n')[1:]]
+        _bot = [x for x in _ln if len(x) == 4 and x[1] == '3']
+        _mal = [x[0] for x in _bot if x[2] != '102' or x[3] != '100']
+        passo('nenhuma fonte de botao alcanca a tela do BETA',
+              r.returncode == 0 and len(_bot) >= 10 and not _mal,
+              f'{len(_bot)} fontes de botao, todas desviando (R1->102, L1->100)'
+              if not _mal and _bot else
+              (f'fontes que caem na 101: {",".join(_mal)}' if _mal else
+               f'so {len(_bot)} fontes de botao vistas'))
         # A TELA DO DELTA (1.0.1). O DIRECT e o STATIC passaram de quatro destinos para
         # dois, mas o CAMPO nao encolheu: segue o pack de 19^4 em 17 bits, compartilhado
         # com o TURBO. A regra de quem pode gravar o que vive na tela E no Commit, e o
