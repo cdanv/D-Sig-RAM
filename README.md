@@ -167,7 +167,25 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.20.** **O app se oferece para atualizar sozinho, mesmo sem ser fechado.**
+**Versão 1.0.21.** **A tela CONFIRMAR do Cronus avisa que o ajuste vive até desligar.**
+
+Configurar um MOD pelo próprio aparelho sempre funcionou, e continua. O que faltava era a
+tela dizer o que acontece depois: nesta linha **não há EEPROM**, então o ajuste feito no
+OLED vale **até o Cronus desligar**. A tela CONFIRMAR era igual à da linha antiga, onde
+"confirmar" gravava de verdade — e nada avisava da diferença.
+
+Agora ela diz, nas duas linhas que cabem nos 128 pixels do visor:
+
+```
+VALE ATE DESLIGAR
+GUARDE NO APP
+```
+
+O menu do aparelho continua inteiro, e é ótimo para **experimentar** — mexer no DELAY, no
+limiar, no gatilho, e sentir o resultado na hora. O que você quiser manter, guarde no app:
+é ele que gera o script.
+
+### 1.0.20 — o app se oferece para atualizar sozinho, mesmo sem ser fechado
 
 O aviso de versão nova já existia, mas só aparecia **na carga** — e um app instalado fica
 aberto dias, num tablet semanas. Quem não fechava o app nunca via versão nova. Agora ele

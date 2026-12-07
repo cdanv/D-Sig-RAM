@@ -358,6 +358,41 @@ diz(f'nenhuma string de fonte 1 passa dos {OLED_W}px', not _estouros,
     'todas cabem' if not _estouros else '; '.join(sorted(set(_estouros))[:4]))
 
 print()
+print('--- 1.0.21: a tela CONFIRMAR avisa que o ajuste vive ate desligar ---')
+# A tela CONFIRMAR e identica a da linha antiga, onde "confirmar" grava na EEPROM. Aqui
+# nao ha EEPROM: o ajuste vive ate desligar, e nada na tela dizia isso (MANUAL.md 8.6).
+# O aviso e TEXTO, entao e exatamente o tipo de coisa que se apaga sem ninguem notar —
+# por isso ele tem portao. A largura ja e medida pela verificacao de cima; aqui se
+# confere que as duas linhas EXISTEM e que elas sao IMPRESSAS no ramo do MenuDin == 37.
+_av = []
+for n in ('RAM_AVISO1', 'RAM_AVISO2'):
+    if n not in _cs:
+        _av.append('falta a const string ' + n)
+# o ramo de DESENHO da tela CONFIRMAR, do 'if(MenuDin == 37) {' ate o 'return;'.
+# HA DOIS 'if(MenuDin == 37)' no script: o do DESPACHO, que chama Mnu_Confirmar() e
+# retorna na mesma linha, e o do DESENHO. Uma primeira versao desta verificacao usou
+# re.search e pegou o despacho — reprovava o arquivo correto. Entao percorre TODOS e
+# aceita se algum ramo imprime os dois avisos.
+_r37 = [m.group(1) for m in
+        re.finditer(r'if\(MenuDin == 37\)\s*\{(.*?)return;', g, re.S)]
+if not _r37:
+    _av.append('nao achei o ramo de desenho da tela CONFIRMAR (MenuDin == 37)')
+elif not any(all(n + '[0]' in r for n in ('RAM_AVISO1', 'RAM_AVISO2')) for r in _r37):
+    for n in ('RAM_AVISO1', 'RAM_AVISO2'):
+        if not any(n + '[0]' in r for r in _r37):
+            _av.append(n + ' nao e impresso na tela CONFIRMAR')
+    if not _av:
+        _av.append('os dois avisos existem, mas nao no MESMO ramo da tela CONFIRMAR')
+# e o texto tem de dizer as duas coisas: que acaba, e onde guardar
+if 'RAM_AVISO1' in _cs and 'DESLIGAR' not in _cs['RAM_AVISO1'].upper():
+    _av.append('o aviso nao diz que vale ate DESLIGAR: "%s"' % _cs['RAM_AVISO1'])
+if 'RAM_AVISO2' in _cs and 'APP' not in _cs['RAM_AVISO2'].upper():
+    _av.append('o aviso nao diz onde guardar: "%s"' % _cs['RAM_AVISO2'])
+diz('a tela CONFIRMAR diz que e so ate desligar e onde guardar', not _av,
+    '"%s" + "%s", impressas no ramo 37' % (_cs.get('RAM_AVISO1', ''), _cs.get('RAM_AVISO2', ''))
+    if not _av else '; '.join(_av))
+
+print()
 print('--- 1.0.15: o THR_IN nunca e oferecido em 0, nem no app nem no aparelho ---')
 # Com limiar zero a zona da fonte fica ativa desde o boot, o Religa_Fonte so religa as
 # respostas na BORDA de entrada na zona, e sem borda elas nunca voltam: o MOD cala. O app

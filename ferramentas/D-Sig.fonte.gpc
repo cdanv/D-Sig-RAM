@@ -64,7 +64,7 @@
 *   R1 + OPTIONS    abre / fecha o MenuDin
 *   X               confirma (grava em RAM)         CIRCLE  volta um nivel
 *   UP / DOWN       navega                          LEFT / RIGHT  ajusta valor
-*   L1 / R1         muda de tela                    SHARE 1s  salva na EEPROM
+*   L1 / R1         muda de tela                    (nao ha o que salvar: e RAM)
 *   TRIANGLE 1s     deleta o MOD                    L2 + UP/DOWN  reordena
 *   SQUARE 1s       na tela de DOMINIOS do MOD, ZERA O MOD INTEIRO (so ali tem efeito)
 *
@@ -262,23 +262,19 @@ const string DS_TITULO    = "D-Sig";   // v3zz
 // a 1.0d gravada mostrar uma letra MAIOR que a do app, e o LEIAME diz que letra maior no
 // aparelho significa app desatualizado — o selo passaria a mentir exatamente na pergunta
 // que ele existe para responder.
-const string DS_VERSAO    = "D-Sig RAM 1.0.20";
+const string DS_VERSAO    = "D-Sig RAM 1.0.21";
 const string DS_NOVO      = "[+] NOVA";
 const string DS_RAM       = "[RAM]";
-// v3z7: indicadores de ESTADO na lista de MODs (substituem o [EEP]/[RAM] fixo, que so
-// dizia em qual faixa de slot a instancia caia — informacao inutil desde que as 21 viraram
-// EEPROM). Agora dizem o que o usuario precisa saber de relance:
+// v3z7: indicador de ESTADO na lista de MODs (substituiu o [EEP]/[RAM] fixo, que so dizia
+// em qual faixa de slot a instancia caia). Diz o que o usuario precisa saber de relance:
 //   (nada) = so foi aberta, nada confirmado — tudo no default
-//   R      = configurada e confirmada, vive em RAM, NAO salva
-//   E      = salva na EEPROM e sem alteracao pendente
+//   R      = configurada e confirmada nesta sessao
+// 1.0.21: ERAM TRES, e a legenda continuou descrevendo os tres. O E ("salva na EEPROM, sem
+// alteracao pendente") e o M ("gravado por MOVIMENTACAO, nao por decisao de salvar")
+// existiam para distinguir QUEM mandou gravar; sem EEPROM nao ha gravacao e nao ha o que
+// distinguir — os dois sairam na 1.1.0 e nao ha const string para nenhum deles. A legenda
+// que ficou prometia ao leitor do codigo um estado "salvo" que esta linha nao tem.
 const string IND_RAM      = "R";
-// v3zv: terceiro indicador. O E dizia so "esta na EEPROM", sem distinguir QUEM mandou
-// grava-la. Reordenar e deletar GRAVAM por necessidade — a EEPROM precisa refletir as
-// posicoes novas ou o proximo boot carrega tudo trocado —, e isso fazia MODs que o
-// usuario nunca salvou aparecerem como salvos. O M separa as duas coisas:
-//   R = alterado e confirmado, ainda nao gravado
-//   M = gravado por MOVIMENTACAO (reordenacao ou delecao), nao por decisao de salvar
-//   E = salvo deliberadamente, sem alteracao pendente
 // --- Labels de instâncias ---
 const string LBL_01 = "MOD_01"; const string LBL_02 = "MOD_02";
 const string LBL_03 = "MOD_03"; const string LBL_04 = "MOD_04";
@@ -317,6 +313,16 @@ const string DEL_CONF  = "DELETAR?";
 const string DEL_SIM   = "X_SIM O_NAO";
 const string DEL_AVISO = "REFS AJUSTADAS";
 const string NAV_WZ    = "LT/RT X_OK O_SAI";
+// 1.0.21: O AVISO DO QUE NAO SE GUARDA. A tela CONFIRMAR e identica a da linha antiga,
+// onde "confirmar" grava na EEPROM; aqui nao ha EEPROM, e o ajuste vive ate desligar.
+// Nada na tela dizia a diferenca, e era o unico item do MANUAL.md que pedia conserto e
+// nao decisao (secao 8.6, item 1). Dezessete caracteres e o teto a x=5: o portao mede
+// 7px por caractere nos 128px do OLED, e "VALE ATE DESLIGAR" tem exatamente 17.
+// SO na tela CONFIRMAR, e e decisao: e o unico ato deliberado de "pronto, e isto". Na
+// tela de DELETAR a verdade e a mesma, mas as linhas livres colidem com o DEL_SIM, que
+// e fonte 1 — e aviso que nao cabe inteiro e pior que aviso nenhum.
+const string RAM_AVISO1 = "VALE ATE DESLIGAR";
+const string RAM_AVISO2 = "GUARDE NO APP";
 // --- Passos do wizard ---
 // --- Indicadores de scroll ---
 const string SCR_UP = "^";
@@ -1725,7 +1731,7 @@ function Util_ShareToque() {
 //  105  DELTA (destinos) ..... 2 saidas no DIRECT/STATIC; 4 passos e seus tempos no TURBO
 //  106  ZETA (selecao) ....... quais MODs entram na relacao em edicao
 //  107  ZETA (lista) ......... EXCL / ASSOC / BLOQ; X entra na selecao
-//   37  CONFIRMAR ............ X confirma em RAM; SHARE 1s grava na EEPROM
+//   37  CONFIRMAR ............ X confirma em RAM, e a tela avisa que e ate desligar
 //   38  DELETAR? ............. confirmacao da delecao (MENUDIN_DEL_CONF)
 //
 // Cada uma virou UMA funcao Mnu_*. Antes eram doze "else if" com o corpo dentro, e o fim
@@ -2395,10 +2401,10 @@ function Mnu_Del_Conf() {
 }
     //------------------------------------------------------
     // CONFIRMAR (MenuDin=37)
-    // SHARE 1s salva na EEPROM. X confirma sem salvar.
+    // 1.0.21: o comentario dizia "SHARE 1s salva na EEPROM", e o SHARE 1s saiu na 1.1.0.
     //------------------------------------------------------
 
-// --- MenuDin = 37 — CONFIRMAR — X em RAM, SHARE 1s na EEPROM ---
+// --- MenuDin = 37 — CONFIRMAR — X em RAM, e so em RAM ---
 function Mnu_Confirmar() {
     set_val(PS5_OPTIONS, 0);
     // 1.1.0: o SHARE 1s saiu. Ele era o UNICO ato em que o usuario gravava por
@@ -6811,11 +6817,13 @@ function Commit_Wz(num) {
     else                                     Inst_Ativa = Inst_Ativa & (~(1 << (num - 1)));
     Aplicar_RespOff_Inst(num);
     Hp_Travado = Hp_Travado & (~(1 << (num - 1)));
-    // v3z7: marca a instancia como ALTERADA em RAM. Commit_Wz e chamado por exatamente
-    // dois caminhos — o X do CONFIRMAR e o SHARE 1s — que sao os dois atos deliberados
-    // de confirmacao. Entrar no MOD, mexer e sair sem confirmar NAO passa por aqui, que
-    // e a distincao pedida pelo Daniel. No caminho do SHARE o Save_Instance roda logo
-    // depois e limpa este bit, entao o R nunca aparece indevidamente apos salvar.
+    // v3z7: marca a instancia como ALTERADA em RAM. Commit_Wz e chamado por UM caminho —
+    // o X do CONFIRMAR —, que e o ato deliberado de confirmacao. Entrar no MOD, mexer e
+    // sair sem confirmar NAO passa por aqui, que e a distincao pedida pelo Daniel.
+    // 1.0.21: este comentario dizia "exatamente dois caminhos — o X do CONFIRMAR e o
+    // SHARE 1s" e descrevia o Save_Instance limpando este bit depois. Os dois sairam na
+    // 1.1.0 com a EEPROM, e o comentario ficou. Comentario que mente e pior que
+    // comentario nenhum neste arquivo: ele e a documentacao.
     // v3z9: so acende o R se ALGO mudou em relacao ao snapshot da entrada. Confirmar sem
     // ter mexido em nada deixa a instancia como estava — inclusive mantendo o E de quem
     // ja estava salva, que era o outro efeito indesejado do comportamento anterior.
@@ -7598,17 +7606,11 @@ function Commit_Wz_Gatilho(num) {
     Set_FA_Tempo(num,             Wz_Gatilho_FA_Tempo);
 }
 // =============================================================
-// Carrega todos os SPVARs no init — chamado UMA vez
-
-// Salva 3 SPVARs de uma instância — chamado apenas no SHARE 1s
-// Grava um SPVAR SO se o valor for diferente do que ja esta la.
-// A EEPROM do Cronus e "rated for 1000's of" ciclos, segundo a documentacao — e nao ha
-// contador nenhum avisando quantos ja foram. Uma leitura para evitar uma gravacao e
-// sempre um bom negocio: leitura nao desgasta, e o tempo de uma gravacao evitada e
-// maior que o de uma leitura feita.
-// O ganho real esta na regeracao de script pelo app: trocar um MOD e gerar de novo
-// regravava as 21 instancias, 63 SPVARs. Agora regrava so o que mudou.
-
+// 1.0.21: AQUI MORAVAM O Load_All, O Save_Instance E O Grava_Spv, e os onze comentarios
+// que os explicavam continuaram aqui depois que a 1.1.0 levou as funcoes. Falavam do
+// desgaste da EEPROM ("rated for 1000's of" ciclos) e de regravar so o que mudou — nada
+// disso existe nesta linha. O portao de hoje recusa qualquer get_pvar ou set_pvar neste
+// arquivo (MANUAL.md 8.1), entao o lugar fica vazio de proposito e assim documentado.
 
 
 // =============================================================
@@ -7931,6 +7933,8 @@ function Update_OLED() {
         Print_Inst_Label(WzSlot, 78, 2);
         rect_oled(0, 11, 128, 1, 0, 1);
         print(5, 20, 0, 1, DS_RAM[0]);
+        print(5, 30, 0, 1, RAM_AVISO1[0]);
+        print(5, 40, 0, 1, RAM_AVISO2[0]);
         print(5, FOOTER_Y, 0, 1, NAV_WZ[0]);
         return;
     }

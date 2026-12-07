@@ -672,6 +672,51 @@ As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem nume
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
 
+### 1.0.21 — a tela CONFIRMAR avisa, e quatro comentarios param de mentir (07/12/2026)
+
+Era o unico item do `MANUAL.md` (secao 8.6, item 1) que pedia CONSERTO e nao decisao: a
+tela CONFIRMAR e identica a da linha antiga, onde "confirmar" grava na EEPROM. Aqui nao ha
+EEPROM, e nada na tela dizia a diferenca.
+
+```c
+const string RAM_AVISO1 = "VALE ATE DESLIGAR";
+const string RAM_AVISO2 = "GUARDE NO APP";
+```
+
+**Dezessete caracteres e o teto a `x=5`**, e isso nao foi estimado: o portao mede 7px por
+caractere nos 128px do OLED, e `"VALE ATE DESLIGAR"` tem exatamente 17 — termina em 124.
+
+**So na tela CONFIRMAR, e e decisao.** E o unico ato deliberado de "pronto, e isto". Na
+tela de DELETAR a verdade e a mesma, mas as linhas livres colidem com o `DEL_SIM`, que e
+fonte 1 — e aviso que nao cabe inteiro e pior que aviso nenhum.
+
+**VERIFICACAO NOVA, no `testa_tabelas.py`:** o aviso e TEXTO, entao e exatamente o tipo de
+coisa que se apaga sem ninguem notar. O portao confere que as duas `const string` existem,
+que as duas sao IMPRESSAS no ramo do `MenuDin == 37`, e que elas dizem as duas coisas
+(`DESLIGAR` e `APP`). **Reprovou no script da 1.0.20** nas quatro condicoes, que e a prova
+de que ela pode falhar.
+
+#### E quatro comentarios que mentiam desde a 1.1.0
+
+A regra deste arquivo e que comentario que mente e pior que comentario nenhum, porque ele
+e a documentacao. A conversao para RAM levou as funcoes e deixou os comentarios:
+
+| onde | o que dizia | o que e |
+|---|---|---|
+| cabecalho, tabela de teclas | `SHARE 1s salva na EEPROM` | o SHARE 1s saiu na 1.1.0 |
+| indice das telas | `37 CONFIRMAR ... SHARE 1s grava na EEPROM` | o X confirma em RAM |
+| `Commit_Wz` | "chamado por exatamente DOIS caminhos" | um: o X do CONFIRMAR |
+| legenda dos indicadores | descrevia `R`, `E` e `M` | so o `R` existe — nao ha const string para os outros dois |
+
+E onde moravam o `Load_All`, o `Save_Instance` e o `Grava_Spv` ficaram **onze linhas de
+comentario orfao** explicando o desgaste da EEPROM ("rated for 1000's of" ciclos) e a
+economia de regravar so o que mudou. Nada disso existe nesta linha. O lugar agora fica
+vazio de proposito e assim documentado, com a nota de que o portao de hoje recusa qualquer
+`get_pvar` ou `set_pvar` neste arquivo.
+
+A legenda dos indicadores era a pior das quatro: ela prometia a quem le o codigo um estado
+"salvo" que esta linha nao tem.
+
 ### 1.0.20 — o app repergunta a versao depois da carga (05/12/2026)
 
 O aviso de versao nova existia desde cedo, e funcionava. O defeito estava em QUANDO ele era
