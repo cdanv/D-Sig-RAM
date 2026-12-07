@@ -9,3 +9,4 @@ __pycache__/
 *.gcda
 # a biblioteca de jogos e pessoal: ela nao entra no repositorio.
 biblioteca.json
+build-zenstudio/
