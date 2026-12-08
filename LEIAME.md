@@ -30,7 +30,7 @@ ferramentas/        nada disto vai ao ar; é a bancada
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado. É o único arquivo que se edita à mão** |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação.** Limpa, publica, embute, propaga a versão e recusa entregar algo errado |
 | `ferramentas/limpar.py` | o removedor de comentários e a lista das 11 âncoras que o app usa |
-| `ferramentas/testa_sim.py` | o portão de comportamento: 37 verificações que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão de comportamento: 38 verificações que **executam** o script |
 | `ferramentas/gera_molde.py` | **gera o molde sintético do portão** e declara os 34 itens de cobertura que ele tem de sustentar |
 | `ferramentas/testa_tabelas.py` | confere tabela por tabela entre o app e o script, por valor |
 | `ferramentas/medir.py` | **o banco de medição.** Não é teste e não reprova nada: diz em quantos milissegundos cada função responde. Nove baterias; `python3 medir.py` roda todas. O que ele mediu está em [`COMPORTAMENTO.md`](../COMPORTAMENTO.md) |
@@ -671,6 +671,89 @@ dar sinal.
 As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem numeração
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
+
+### 1.0.23 — o GAMA BLOK ganhou MODO e VE (08/12/2026)
+
+Pedido do Daniel, 08/12/2026: *"o GAMA BLOK vai passar a ser bloqueio ou finalizador, vai
+passar a contar com FISICO ou FISC+DLT"*.
+
+**O desenho couber sem tocar no registro de 96 bits** — "nao ha bit livre" continua
+verdade. Os dois campos vao na palavra do FINALIZA/VE (`Fin_nn`), que nunca esteve no
+registro: ela e semeada pelo `Zeta_Fin()` a cada boot.
+
+| bit de `Fin_nn` | o que e |
+|---|---|
+| 0-3 | o MODO dos quatro primeiros gatilhos (ALTERNA/FINALIZA) |
+| 4-7 | o VE deles (`SHIFT_VE`) |
+| **8** | **o VE do BLOK** |
+| **9** | **o MODO do BLOK** (`SHIFT_BLK_FIN`) |
+| 10-31 | livres |
+
+**O bit 8 nao foi escolhido.** `Gatilho_Idx(4)` vale 4, logo `SHIFT_VE + Gatilho_Idx(4)`
+vale 8: o BLOK e o quinto item da lista de gatilhos e o bit que lhe cabia na sequencia ja
+estava vazio. E por isso que o `Ve_Liga`, o `Recalc_Um` e a linha do VE na tela do GAMA
+servem o BLOK **sem uma letra de diferenca** — todos tres indexam por `Gatilho_Idx`. Nao
+ha `define` para o 8 de proposito: seria um segundo nome de um numero que o codigo ja
+calcula, e o portao do `embutir.py` reprova `define` que ninguem le (foi o que aconteceu na
+primeira tentativa).
+
+O **MODO**, sim, precisou de bit fora da sequencia. Para os outros quatro gatilhos o campo
+3 da tela edita o bit `Gatilho_Idx(t)`, e `Gatilho_Idx(4)` vale 4 — que e **o bit do VE do
+2CLK**. Sem o desvio por `Gc_Tipo == 4` no `Mnu_Gama_Cfg`, mexer no modo do BLOK apagaria
+uma opcao de outro gatilho, em outra tela, sem nada denunciando. E um "comando alto
+invisivel", e a verificacao do `sim/gama.c` olha o bit 4 antes e depois de cada toque no
+modo justamente por isso.
+
+**No motor:**
+
+| | |
+|---|---|
+| `Blok_Ler(num, b)` | le fisico ou combinado **por parametro**, nao pelo global `Ve_On` |
+| `BTN_FN_Bloqueia_v3` | devolve 0 quando o bit 9 esta ligado |
+| `BTN_FN_Blok_Fin_v3` | o modo FINALIZA, no estagio dos gatilhos, com trava `Blk_Travado` |
+| `Recalc_Um` | mais uma linha: `Ve_Marcar(i, 4, Get_Blok(i))` |
+
+O `Blok_Ler` existe porque o `G_Ler` decide fisico-ou-combinado pelo **global** `Ve_On`,
+que o estagio dos gatilhos arma e desarma a cada chamada. O BLOK nao roda so ali: o
+`BTN_FN_Bloqueia_v3` e chamado no `Inst_Esta_Ativa` (passo 5) e no portao do DELTA (passo
+9), onde o `Ve_On` ja foi zerado de proposito. Escrever nele ali seria mentir para quem
+viesse depois no mesmo quadro. O preco e repetir duas linhas; o ganho e que a leitura do
+BLOK nao depende de **onde** no quadro ela acontece.
+
+A trava e **propria** (`Blk_Travado`) e nao o `Fz_Travado`: um MOD pode ter FINALIZA e
+BLOK-finalizador em botoes diferentes ao mesmo tempo, e compartilhar a trava faria o
+primeiro a disparar calar o segundo pelo resto do aperto.
+
+**Nao ha ALTERNA no BLOK, e nao vai haver.** Quem quer alternar usa o gatilho que alterna.
+A mesma funcao em dois lugares da tela e o que este projeto evita.
+
+**No app:** `finReal` ganhou `|512` e a lista `VE` ganhou um quinto item — e **so isso**,
+porque o `veReal` desloca `16 << k` e o k do BLOK e 4, ou seja 256, que e o bit 8. As
+chaves `finBlok` e `veBlok` **nao entram no `modVazio()`** e so existem no MOD em que a
+opcao foi marcada, pelo mesmo motivo das quatro chaves de VE: chave nova em todo MOD
+mudaria o selo de todo jogo.
+
+**No portao**, duas verificacoes novas e uma ampliada:
+
+| | |
+|---|---|
+| `sim/gama.c` secao 5 | a tela: tres campos, e o modo **nao** mexe no bit 4 |
+| `testa_sim.py` item 10c | o comportamento: quatro combinacoes e **dois controles** |
+| `testa_tabelas.py` ROTULOS | `BLOKMODO` x `GTL_BLQ`+`GTL_FIN`, e `GATMODO` x `GTL_ALT`+`GTL_FIN` |
+
+As duas primeiras foram provadas contra o script anterior: a da tela da **10 falhas** nele,
+e a de comportamento reprova nas duas cenas (la o BLOK ignora os dois bits, entao o
+finalizador volta quando se solta o botao, e o DELTA nao chega a ninguem). A terceira foi
+provada por sabotagem: trocar `GTL_BLQ` para `"BLOQ"` so no script fecha o portao.
+
+A linha `GATMODO` e aproveitamento: o par ALTERNA/FINALIZA era literal solta no app desde a
+v7 e **nunca estivera** sob a regra dos rotulos, que e a regra do Daniel — *"o app e o
+aparelho nao podem dizer palavras diferentes para o mesmo campo, porque ele usa o controle
+numa mao e o celular na outra"*.
+
+**O que NAO mudou, e e a metade que importa:** `BLOQUEIO` e `FISC` sao o padrao, os dois
+hashes de comportamento do portao ficaram **inalterados**, e um BLOK configurado antes
+desta versao se comporta exatamente como antes.
 
 ### 1.0.22 — a regra dos dois menus, cumprida (07/12/2026)
 

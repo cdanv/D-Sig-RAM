@@ -323,6 +323,10 @@ print('--- ROTULOS: as mesmas palavras no app e no OLED ---')
 ROTULOS = [
     ('MODOP', ['F1_ATIVO', 'F1_PASSIV'],      'MODO do ALFA (ATIVO/PASSIVO)'),
     ('VEOP',  ['GTL_VE_FIS', 'GTL_VE_DLT'],   'VE do GAMA (FISC/FISC+DLT)'),
+    # 1.0.44: os dois campos de MODO. O do BLOK e novo; o dos outros quatro
+    # gatilhos era literal solta no app desde a v7 e nunca esteve sob esta regra.
+    ('GATMODO',  ['GTL_ALT', 'GTL_FIN'],   'MODO do GAMA (ALTERNA/FINALIZA)'),
+    ('BLOKMODO', ['GTL_BLQ', 'GTL_FIN'],   'MODO do BLOK (BLOQUEIO/FINALIZA)'),
 ]
 _cs = dict(re.findall(r'const string\s+(\w+)\s*=\s*"([^"]*)"', g))
 for nome_app, nomes_gpc, desc in ROTULOS:
