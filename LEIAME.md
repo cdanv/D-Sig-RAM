@@ -32,7 +32,7 @@ ferramentas/        nada disto vai ao ar; é a bancada
 | `ferramentas/limpar.py` | o removedor de comentários e a lista das 11 âncoras que o app usa |
 | `ferramentas/testa_sim.py` | o portão de comportamento: 38 verificações que **executam** o script |
 | `ferramentas/gera_molde.py` | **gera o molde sintético do portão** e declara os 34 itens de cobertura que ele tem de sustentar |
-| `ferramentas/testa_tabelas.py` | confere tabela por tabela entre o app e o script, por valor |
+| `ferramentas/testa_tabelas.py` | confere tabela por tabela entre o app e o script, por valor; confere tambem que os **rotulos** dizem as mesmas palavras nos dois lados, e mede se cada um cabe nos 128px do OLED |
 | `ferramentas/medir.py` | **o banco de medição.** Não é teste e não reprova nada: diz em quantos milissegundos cada função responde. Nove baterias; `python3 medir.py` roda todas. O que ele mediu está em [`COMPORTAMENTO.md`](../COMPORTAMENTO.md) |
 | `ferramentas/casos.js` | monta a configuração de uma medição chamando o `spvars()` do app, para o banco medir o par app+script e não o script sozinho |
 | `ferramentas/sim/banco.c` | o instrumento do banco: recebe configuração e roteiro de entrada, devolve cada transição de saída com a hora. Conta também as chamadas de função por quadro |
