@@ -715,6 +715,11 @@ try:
                 # comportamento medido. No padrao (300) ela nao distinguiria um script que
                 # ignora o campo de um que o respeita.
                 _dj['jogos'][0]['dcw'] = 4
+                # 1.0.52: o molde vazio tem 20 slots e os 20 ficam em uso pelos itens
+                # abaixo. O 21o e criado aqui, de uma copia do MOD VAZIO tirada antes de
+                # qualquer _dmod — assim ele nasce com todos os campos que a normalizacao
+                # do app espera, em vez de um dict pela metade.
+                _dm.append(json.loads(json.dumps(_dm[0])))
 
                 def _dmod(i, **k):
                     _dm[i].update(d1=1, **k)
@@ -766,6 +771,28 @@ try:
                 # deste molde, e o unico outro MOD que escreve o LX e o 06, que so escreve
                 # quando o LX fisico passa de 20 — e este roteiro deixa o LX em repouso.
                 _dmod(19, fonte=22, tipo=1, dir=0, dst=[11, 0, 0, 0])
+                # 1.0.52 (item do MODO POR ENTRADA): um MOD PASSIVO com DOIS gatilhos e a
+                # excecao em UM deles. O controle e INTERNO — mesmo MOD, mesmo quadro, uma
+                # entrada calada e a outra passando —, e e isso que o torna difícil de
+                # satisfazer por acidente: um motor que ignore o bit cala as duas, e um que
+                # ignore o PASSIVO solta as duas.
+                # A ESCOLHA DOS DOIS BOTOES, que custou duas tentativas:
+                #   1) TOUCH e SHARE sao os unicos que nenhum MOD deste molde escreve como
+                #      destino, e por isso pareciam os pontos de observacao obvios. Medido:
+                #      o SHARE NAO passa limpo nem com o molde vazio — apertar SHARE produz
+                #      TOUCH na saida, pelo tempo em que ficou apertado mais 190 ms (o
+                #      TIME_TOQUE de 200 menos um quadro). Nao e defeito, e o Util_ShareToque: o
+                #      SHARE abre a tela de captura e tira a pessoa do jogo, entao o D-Sig o
+                #      anula e emite um toque curto no touchpad. Conferido com ZERO MOD
+                #      configurado, que e o jeito de separar o molde dos MODs.
+                #   2) UP e DOWN passam limpos (medidos, com os 16 botoes, no molde vazio),
+                #      nenhuma verificacao deste arquivo observa out10/out11, e os unicos
+                #      MODs que os escrevem (12 e 13) sao ligados pelo L2, que este roteiro
+                #      nao toca. Os MODs 01 e 03 os LEEM como gatilho, e leitura e get_ival:
+                #      nao e afetada por set_val, entao suprimi-los nao mexe nas duas.
+                # Sem destino proprio: assim ele nao escreve nada e nao cruza com nada.
+                _dmod(20, passivo=1, gTog=11, gHold=12, gHoldT=0, atHold=1,
+                      dst=[0, 0, 0, 0])
                 _dc = os.path.join(tmp, 'direct.json')
                 json.dump(_dj, open(_dc, 'w', encoding='utf-8'))
                 _dg = os.path.join(tmp, 'direct.gpc')
@@ -852,6 +879,28 @@ try:
                     passo('o gatilho marcado enxerga o DELTA de outro MOD, e so ele',
                           not _difv, '; '.join(_difv) if _difv else
                           'AFTER ve o R2 escrito; o de controle nao; o proprio DELTA nao conta')
+
+                    # --- 1.0.52: o MODO POR ENTRADA, no MOD_20 -----------------
+                    # O MOD_20 esta em PASSIVO com TOGGLE no UP e HOLD no DOWN, e a excecao
+                    # marcada SO no HOLD. Toca o UP aos 500 e o DOWN aos 1500, observando os
+                    # dois sinais CRUS: o UP nao pode aparecer, o DOWN tem de aparecer.
+                    # O CONTROLE E INTERNO — mesmo MOD, mesma palavra do Fin_NN, um quadro de
+                    # distancia — e e isso que torna a verificacao dificil de satisfazer por
+                    # acidente: um motor que ignore o bit cala os dois (e o que a 1.0.30
+                    # publicada faz, onde esta verificacao reprova na segunda metade), e um
+                    # que ignore o PASSIVO solta os dois.
+                    _tc52 = _du('500 10 100\n700 10 0\n1500 11 100\n1700 11 0\nEND 2200\n',
+                                [10, 11])
+                    _dif52 = []
+                    if _tc52['10'] != [(0, 0)]:
+                        _dif52.append('o UP calado vazou: ' +
+                                      ' '.join('%d:%d' % x for x in _tc52['10']))
+                    if _tc52['11'] != [(0, 0), (1500, 100), (1700, 0)]:
+                        _dif52.append('o DOWN com excecao nao passou: ' +
+                                      ' '.join('%d:%d' % x for x in _tc52['11']))
+                    passo('o MODO por entrada solta so a entrada marcada',
+                          not _dif52, '; '.join(_dif52) if _dif52 else
+                          'no mesmo MOD: UP calado, DOWN com excecao passando')
 
                     # --- 10b. o AFTER SO FINALIZA O QUE ESTAVA ATIVO (1.0.28) --
                     # O achado do Daniel no MOD_07 do GTA VI. O AFTER armava, contava e

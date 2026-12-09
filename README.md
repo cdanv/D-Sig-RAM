@@ -167,7 +167,44 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.30.** **O resumo e a auditoria voltaram a dizer `PASSIVO`.**
+**Versão 1.0.31.** **O `PASSIVO` deixou de ser um interruptor só.**
+
+Um MOD em **PASSIVO** cala do jogo a fonte que escuta **e os botões dos seus gatilhos**.
+Isso é o que quase sempre se quer — e era um interruptor para o MOD inteiro, num MOD que
+pode ter **quatro gatilhos e um BLOK**. Quem queria calar um botão calava os cinco.
+
+Agora cada entrada do GAMA tem o seu próprio **· sinal cru**, `ATIVO` ou `PASSIVO`, abaixo
+do botão a que pertence. `PASSIVO` é o de sempre; `ATIVO` é a exceção: **aquele botão chega
+ao jogo, apesar do PASSIVO do MOD**, e os outros continuam calados.
+
+**Quem pediu foram quatro MODs da biblioteca, contados e não estimados.** Dos 30 MODs em
+PASSIVO, 26 calam uma entrada só e estão certos. Os outros quatro levam carona: um deles
+cala o **TRIANGLE**, que é o gatilho de outro MOD do mesmo domínio; outro cala o **CIRCLE**,
+que é o ALFA do MOD vizinho. Não existe, na biblioteca inteira, um MOD que queira calar
+uma entrada que ele não toca — então o campo contém **só as entradas que o MOD já toca**.
+
+**Não custou variável nenhuma.** Os cinco bits moram no 10 ao 14 de uma palavra que já
+existe (a mesma que guarda o VE e o MODO do BLOK) e que o app reenvia a cada boot. A
+alternativa medida — 30 variáveis novas e duas árvores de despacho — custaria **1.088
+bytes** num script que já está em 92% do teto do Zen Studio.
+
+**E nada do que já está gravado mudou.** O bit **ligado** é a exceção, não o silêncio: a
+palavra nasce em zero, logo todo MOD existente continua exatamente como era. Os dois hashes
+de comportamento do `embutir.py` ficaram **inalterados desde a 1.0.30**.
+
+**Medido, não afirmado.** Doze cenas novas no banco de supressão, cinco delas controles. A
+mais forte é uma igualdade: com as três exceções ligadas, a saída é **byte a byte igual** à
+do mesmo MOD em `ATIVO`. E o avesso também: com o MOD em `ATIVO`, os bits ficam inertes.
+O portão de publicação ganhou a verificação de número **39**, com controle interno — mesmo
+MOD, um gatilho calado e o outro passando —, e no app são 24 afirmações e **nove
+sabotagens**.
+
+**O que ficou de fora, de propósito:** a supressão não ganhou condições. O gatilho precisa
+ficar calado **sempre**, senão o próprio toque que liga o MOD vazaria para o jogo — e em 24
+dos 30 MODs é o gatilho que liga o MOD. A exceção é estática pelo mesmo motivo que o
+PASSIVO é.
+
+### 1.0.30 — o resumo e a auditoria voltaram a dizer `PASSIVO`
 
 O campo **MODO** do ALFA tem duas palavras, `ATIVO` e `PASSIVO`, e elas aparecem no app, no
 OLED e no `MANUAL.md`. Só que o **resumo** de cada MOD e a **auditoria** vinham dizendo uma
@@ -712,7 +749,7 @@ confiar nele, faça o Build e confira 0 erros e 0 avisos. A última versão vali
 hardware é a **D-Sig 1.0.17**, da outra linha, e nenhuma medição dela vale como prova aqui:
 a arquitetura mudou.
 
-Cada publicação passa por um portão de **38 verificações** que executam o script num
+Cada publicação passa por um portão de **39 verificações** que executam o script num
 simulador. Nenhuma delas foi aceita sem antes ser provada contra uma sabotagem deliberada:
 um script quebrado de propósito tem de reprovar nela, senão a verificação não está
 verificando nada.
@@ -757,7 +794,7 @@ não vêm junto.
 | `D-Sig.gpc` | o script avulso, sem comentários, pronto para o Zen Studio |
 | `ferramentas/D-Sig.fonte.gpc` | **o mesmo script, comentado.** É o arquivo que se edita |
 | `ferramentas/embutir.py` | **a única ferramenta de publicação** |
-| `ferramentas/testa_sim.py` | o portão: as 38 verificações, que **executam** o script |
+| `ferramentas/testa_sim.py` | o portão: as 39 verificações, que **executam** o script |
 | `ferramentas/sim/` | o simulador — transpila o GPC para C e roda os cenários |
 | `ferramentas/decodifica.py` | lê um `.znbk` da linha antiga e mostra os MODs de cada slot |
 
