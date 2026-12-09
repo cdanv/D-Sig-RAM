@@ -186,7 +186,9 @@ uma entrada que ele não toca — então o campo contém **só as entradas que o
 **Não custou variável nenhuma.** Os cinco bits moram no 10 ao 14 de uma palavra que já
 existe (a mesma que guarda o VE e o MODO do BLOK) e que o app reenvia a cada boot. A
 alternativa medida — 30 variáveis novas e duas árvores de despacho — custaria **1.088
-bytes** num script que já está em 92% do teto do Zen Studio.
+bytes** num script que já está perto do teto do Zen Studio. O que este custou foi medido
+no compilador: **+80 bytes**, e nenhum slot de variável nem de pilha. O pior caso de 30
+MODs fechou em **60.832 bytes — 92,85%**, com 0 erros e 0 avisos.
 
 **E nada do que já está gravado mudou.** O bit **ligado** é a exceção, não o silêncio: a
 palavra nasce em zero, logo todo MOD existente continua exatamente como era. Os dois hashes
