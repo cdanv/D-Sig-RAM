@@ -167,7 +167,38 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.28.** **O app avisa do gesto fantasma.**
+**Versão 1.0.29.** **O OLED mostra o nome que você deu ao MOD.**
+
+A tela do Cronus dizia `MOD_01`, `MOD_02`, `MOD_03` — e quem tem dez MODs configurados não
+sabe qual é qual com o controle na mão. Agora cada MOD tem um campo **Nome no aparelho**, de
+até **7 caracteres**, e é ele que o OLED escreve: no cabeçalho de cada tela do MOD, na lista
+de MODs, e na lista do ZETA.
+
+**Não custou um byte no Cronus.** Os trinta `const string` dos rótulos já existiam e já eram
+impressos; o app passou a escrever neles, pela mesma estrada que já levava o nome do jogo e
+os quatro nomes de domínio. O script não ganhou uma linha de código — só texto diferente.
+
+**Os 7 são medidos.** O rótulo é impresso em quatro posições, e manda a mais apertada: o
+cabeçalho do wizard, em `x=78`, onde sete caracteres a 7 px terminam em **127** dos 128 px
+da tela. O oitavo sairia. E o `MOD_01` de sempre já ocupava 6 dos 7.
+
+| onde | `x` | cabem |
+|---|---:|---:|
+| **cabeçalho do MOD** | **78** | **7** |
+| cabeçalho, variantes | 72 · 70 | 8 |
+| lista do ZETA | 30 | 14 |
+| lista de MODs | 5 | 13 |
+
+O número não é escolhido nem copiado: o portão **lê os `x` do script** e reprova se o teto
+do app não couber no mais apertado deles — e reprova nas duas direções, subir o teto ou mover
+a coluna.
+
+Vazio, o OLED continua em `MOD_nn`. Acento vira a letra sem acento e aspas saem, pela mesma
+regra do nome do jogo. E a **Nota** continua livre e longa, só no app.
+
+### 1.0.24 — o app avisa do gesto fantasma
+
+**O app avisa do gesto fantasma.**
 
 Suspender um MOD **derruba o destino dele, e devolvê-lo o levanta**. Se esse destino é um
 botão, e outro MOD lê esse botão com **FISC+DLT**, chega lá uma soltura e depois um
