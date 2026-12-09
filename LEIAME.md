@@ -672,6 +672,41 @@ As entradas abaixo são do **D-Sig RAM**, que derivou da D-Sig 1.0.28 e tem nume
 própria. O relato de cada versão para quem usa está no [`README.md`](README.md); aqui
 fica só o que precisa quem vai mexer no código.
 
+### 1.0.30 — a palavra aposentada (09/12/2026)
+
+Achado de passagem, ao preparar o MODO por entrada: o campo **MODO** do ALFA diz
+`ATIVO`/`PASSIVO` no app, no `F1_ATIVO`/`F1_PASSIV` do OLED e no `MANUAL.md` §2.4 — e o
+**resumo** e a **auditoria** do mesmo app diziam `VIRT`, em tres lugares.
+
+`VIRT` e a palavra da **1.0.1**, que trocou `ATIVO/PASSIVO` por `FISC/VIRT`. A **1.0.2**
+desfez e a **1.0.4** registrou que estava desfeito (*"VOLTOU A SER ATIVO/PASSIVO"*, no
+script). O campo, o OLED e o manual voltaram; o resumo e a auditoria nao, e ficaram
+divergentes por **29 versoes**. Pior: o comentario de uma das tres linhas afirmava *"mesma
+palavra do campo e do OLED"* — comentario que mente, que neste projeto e pior que
+comentario nenhum.
+
+#### Por que o portao passava verde
+
+A regra `ROTULOS` do `testa_tabelas.py` compara as **listas**: `MODOP` contra
+`F1_ATIVO`/`F1_PASSIV`. A lista estava certa desde a 1.0.2. A divergencia morava na
+**prosa**, e nenhuma regra lia prosa. Agora uma le: `VIRT` so pode aparecer em linha de
+comentario.
+
+| sabotagem | o portao |
+|---|---|
+| a 1.0.29 inteira, sem tocar em nada | **reprova** — tres linhas, uma no resumo e duas na auditoria |
+| a 1.0.30, com as tres corrigidas | passa |
+
+A checagem imprime numeros de linha do texto **sem o molde** (o `app` do portao tira o
+`<script id="tpl">`), entao eles nao casam com o `index.html` — de proposito, porque e no
+app que se procura, nao no script embutido.
+
+#### Por que so nesta linha
+
+A linha **D-Sig** antiga nao tem `VIRT` em lugar nenhum: a troca da 1.0.1 e historia desta
+linha, nao daquela. Levar a checagem para la seria um teste que nao pode falhar, e um teste
+que nao pode falhar nao prova nada. Fica so aqui, e o motivo fica escrito.
+
 ### 1.0.29 — o nome do MOD no OLED (09/12/2026)
 
 Pedido do Daniel: *"no OLED ao invés de ter MOD_01, MOD_02... poderia ter o nome que é

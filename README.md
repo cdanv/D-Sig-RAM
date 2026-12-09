@@ -167,7 +167,27 @@ conta acima é a que decide entre eles.
 
 ## Estado
 
-**Versão 1.0.29.** **O OLED mostra o nome que você deu ao MOD.**
+**Versão 1.0.30.** **O resumo e a auditoria voltaram a dizer `PASSIVO`.**
+
+O campo **MODO** do ALFA tem duas palavras, `ATIVO` e `PASSIVO`, e elas aparecem no app, no
+OLED e no `MANUAL.md`. Só que o **resumo** de cada MOD e a **auditoria** vinham dizendo uma
+terceira: `VIRT`.
+
+`VIRT` foi a palavra da **1.0.1**, que trocou `ATIVO/PASSIVO` por `FISC/VIRT`. A **1.0.2**
+desfez a troca e a **1.0.4** registrou que estava desfeita. O campo voltou, o OLED voltou, o
+manual voltou — o resumo e a auditoria ficaram atrás, por **29 versões**. Numa ferramenta
+usada com o celular numa mão e o controle na outra, isso é defeito, não detalhe.
+
+**Por que o portão não pegou.** A regra que compara os rótulos do app com os do script
+compara as **listas**: `MODOP` contra `F1_ATIVO`/`F1_PASSIV`. A lista estava certa desde a
+1.0.2. A divergência morava na **prosa**, que nenhuma regra lia. Agora lê: `VIRT` só pode
+aparecer em linha de comentário, onde é história e não promessa. A checagem foi vista
+reprovar a 1.0.29 nas três linhas erradas antes de valer.
+
+A linha **D-Sig** antiga não tem o defeito — lá a troca da 1.0.1 nunca aconteceu, e por isso
+a checagem nova fica só nesta linha: do outro lado ela não poderia reprovar nada.
+
+### 1.0.29 — o OLED mostra o nome que você deu ao MOD
 
 A tela do Cronus dizia `MOD_01`, `MOD_02`, `MOD_03` — e quem tem dez MODs configurados não
 sabe qual é qual com o controle na mão. Agora cada MOD tem um campo **Nome no aparelho**, de

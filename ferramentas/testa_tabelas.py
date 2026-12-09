@@ -539,6 +539,22 @@ diz('o app pergunta por versao nova tambem depois da carga', not _t1,
     'ao voltar ao primeiro plano e de hora em hora, com aviso'
     if not _t1 else '; '.join(_t1))
 
+# 1.0.30: A PALAVRA APOSENTADA, E POR QUE A REGRA ROTULOS NAO BASTAVA.
+# A 1.0.1 trocou ATIVO/PASSIVO por FISC/VIRT; a 1.0.2 desfez. O campo, o OLED e o MANUAL
+# voltaram para PASSIVO — o RESUMO e a AUDITORIA do app, nao. Ficaram com VIRT por 29
+# versoes, e a regra ROTULOS acima passava verde todo esse tempo, porque ela compara as
+# LISTAS (MODOP contra F1_ATIVO/F1_PASSIV) e a lista estava certa. A divergencia estava na
+# PROSA, que nenhuma regra lia.
+# Aqui a prosa conta. VIRT so pode aparecer em linha de COMENTARIO, onde e historia e nao
+# promessa. Esta checagem foi vista falhar contra a 1.0.29: tres linhas, uma no resumo e
+# duas na auditoria. Os numeros que ela imprime sao do texto SEM o molde (o 'app' acima
+# tira o <script id="tpl">), entao nao casam com as linhas do index.html — e de
+# proposito, porque e no app que se procura.
+_virt = [i + 1 for i, l in enumerate(app.split('\n'))
+         if 'VIRT' in l and not l.lstrip().startswith('//')]
+diz('a prosa do app nao usa o rotulo aposentado VIRT', not _virt,
+    ('linhas ' + ', '.join(str(x) for x in _virt)) if _virt else 'so em comentario')
+
 print()
 if falhas:
     print(f'  => {len(falhas)} divergencia(s): ' + '; '.join(falhas))
